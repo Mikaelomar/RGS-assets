@@ -100,6 +100,8 @@ export class Game {
   private fpsAcc = 0;
   private fpsN = 0;
   showFps = false;
+  /** Settings: type card amounts by hand instead of the register sending them. */
+  manualCard = false;
   private endDayBtn!: HTMLElement;
   private endingDay = false;
   onExitToMenu: () => void = () => {};

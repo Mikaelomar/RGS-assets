@@ -61,8 +61,8 @@ for (let i = 0; i < 25; i++) { await tap(); }
 await page.waitForTimeout(800);
 const pay = await g(() => { const c = [...window.game.checkout.counters.values()][0]; return { phase: c.phase, pay: c.serving?.pay, total: c.scannedTotal, given: c.cashGiven }; });
 if (pay.phase === 'pay') {
-  if (pay.pay === 'card') { for (const d of String(Math.round(pay.total * 100))) await page.click(`.pospad .keys button:text-is("${d}")`); await page.click('.pospad .keys button.ok'); }
-  else { let due = Math.round((pay.given - pay.total) * 100); const den = [10000, 5000, 2000, 1000, 500, 100, 25, 10, 5, 1]; const lab = { 10000: '$100', 5000: '$50', 2000: '$20', 1000: '$10', 500: '$5', 100: '$1', 25: '25¢', 10: '10¢', 5: '5¢', 1: '1¢' }; for (const d of den) while (due >= d) { await page.click(`.drawer .cash button:text-is("${lab[d]}")`); due -= d; } await page.click('text=GIVE CHANGE'); }
+  if (pay.pay === 'card') { await page.click('.pospad .charge'); await page.waitForTimeout(1800); }
+  else { let due = Math.round((pay.given - pay.total) * 100); const den = [10000, 5000, 2000, 1000, 500, 100, 25, 10, 5, 1]; const lab = { 10000: '$100', 5000: '$50', 2000: '$20', 1000: '$10', 500: '$5', 100: '$1', 25: '25¢', 10: '10¢', 5: '5¢', 1: '1¢' }; for (const d of den) while (due >= d) { await page.click(`.drawer .cash button:text-is("${lab[d]}")`); due -= d; } await page.click('.drawer .give'); }
 }
 await page.waitForTimeout(1000);
 await log('after sale');

@@ -44,16 +44,14 @@ console.log('pay', JSON.stringify(pay));
 await shot('flow_3_pay');
 if (pay.phase === 'pay') {
   if (pay.pay === 'card') {
-    const digits = String(Math.round(pay.total * 100));
-    for (const d of digits) await page.click(`.pospad .keys button:text-is("${d}")`);
-    await page.click('.pospad .keys button.ok');
+    await page.click('.pospad .charge'); await page.waitForTimeout(1800);
   } else {
     // give exact change greedily
     let due = Math.round((pay.given - pay.total) * 100);
     const den = [10000, 5000, 2000, 1000, 500, 100, 25, 10, 5, 1];
     const labels = { 10000: '$100', 5000: '$50', 2000: '$20', 1000: '$10', 500: '$5', 100: '$1', 25: '25¢', 10: '10¢', 5: '5¢', 1: '1¢' };
     for (const d of den) while (due >= d) { await page.click(`.drawer .cash button:text-is("${labels[d]}")`); due -= d; }
-    await page.click('text=GIVE CHANGE');
+    await page.click('.drawer .give');
   }
 }
 await page.waitForTimeout(1500);

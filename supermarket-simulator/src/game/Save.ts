@@ -20,6 +20,8 @@ export interface Settings {
   showFps: boolean;
   /** Seasonal events (Christmas decorations, snow, specials). */
   seasonal?: boolean;
+  /** Harder checkout: type card amounts on the terminal yourself. */
+  manualCard?: boolean;
   headBob: boolean;
   fov: number;
 }

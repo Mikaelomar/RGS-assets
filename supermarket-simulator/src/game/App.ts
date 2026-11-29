@@ -142,6 +142,7 @@ export async function startApp(canvas: HTMLCanvasElement) {
       game.checkSeason();
     }
     game.showFps = st.showFps;
+    game.manualCard = st.manualCard === true;
     game.engine.camera.fov = st.fov;
     game.engine.camera.updateProjectionMatrix();
   };

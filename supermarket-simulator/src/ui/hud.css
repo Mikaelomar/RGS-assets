@@ -530,3 +530,36 @@
   .coin { width: 34px; height: 34px; font-size: 10px; }
 }
 #ui-root[data-mode="build"] .sidebtns { display: none; }
+
+/* ---------------- professional payment ---------------- */
+.pospad.auto { width: 240px; }
+.pospad .pos-head { display: flex; justify-content: space-between; align-items: center; color: #cfd8dc; font-family: var(--font-display); font-size: 13px; letter-spacing: 1px; margin: 0 2px 6px; }
+.pospad .pos-net { color: #7dff9a; font-size: 11px; font-family: var(--font-body); font-weight: 800; letter-spacing: 0; }
+.pospad .pos-status { font-weight: 800; font-size: 12.5px; color: #e3f2fd; text-align: center; margin: 2px 0 8px; min-height: 16px; }
+.pospad .pos-status.wait { color: #ffd23f; animation: blink 0.6s steps(2) infinite; }
+.pospad .pos-status.ok { color: #7dff9a; font-size: 16px; }
+@keyframes blink { 50% { opacity: 0.35; } }
+.pospad .charge { width: 100%; height: 52px; border: none; border-radius: 10px; background: #22a845; color: #fff; font-family: var(--font-display); font-size: 21px; cursor: pointer; box-shadow: 0 4px 0 #15702c; }
+.pospad .charge:active { transform: translateY(2px); box-shadow: 0 2px 0 #15702c; }
+.pospad .charge.disabled { filter: grayscale(0.6); pointer-events: none; }
+.drawer .info .due { font-size: 1.25em; }
+.drawer .info .due b { color: #7dff9a; }
+.drawer .given em { color: #b0bec5; font-size: 12px; font-weight: 700; font-style: normal; }
+.drawer .cash { margin: 4px 0; }
+.drawer-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+.drawer-btns .btn { padding: 8px 14px; font-size: 16px; }
+.btn.blue { background: #1c9bf0; box-shadow: 0 4px 0 #1273b8; color: #fff; }
+.btn.red { background: #e53935; box-shadow: 0 4px 0 #a82422; color: #fff; }
+@media (max-height: 430px) {
+  .pospad.auto { width: 210px; }
+  .pospad .charge { height: 42px; font-size: 18px; }
+  .pospad .pos-status { margin-bottom: 5px; font-size: 11.5px; }
+}
+@media (max-height: 360px) {
+  .pospad.auto { width: 190px; padding: 6px; }
+  .pospad .pos-head { font-size: 11px; margin-bottom: 3px; }
+  .pospad .charge { height: 36px; font-size: 16px; }
+  .pospad .pos-status { margin: 1px 0 4px; min-height: 13px; }
+  .drawer-btns { margin-top: 3px; gap: 6px; }
+  .drawer-btns .btn { padding: 4px 10px; font-size: 13px; }
+}

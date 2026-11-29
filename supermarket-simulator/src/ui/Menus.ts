@@ -114,6 +114,7 @@ export class Menus {
       toggle('Vibration', () => s.vibration, (v) => (s.vibration = v)),
       toggle('Show FPS', () => s.showFps, (v) => (s.showFps = v)),
       toggle('Seasonal events (Christmas…)', () => s.seasonal !== false, (v) => (s.seasonal = v)),
+      toggle('Type card amounts by hand (harder)', () => s.manualCard === true, (v) => (s.manualCard = v)),
       h('div', { class: 'row', style: { marginTop: '6px' } },
         h('button', { class: 'btn small dark', onclick: () => this.g.ads.showPrivacyOptions() }, '🔒 Ad privacy options'),
         this.g.state?.tutorialDone === false ? h('button', { class: 'btn small orange', onclick: () => { this.g.tutorial.skip(); this.g.ui.toast('Tutorial skipped', 'info'); } }, 'Skip tutorial') : null),

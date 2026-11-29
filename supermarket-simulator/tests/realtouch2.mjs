@@ -98,9 +98,8 @@ const scan = await g(() => { const c = [...window.game.checkout.counters.values(
 ok('belt items scanned by tapping the 3D view', scan.left === 0);
 if (scan.pay === 'card') {
   const total = await g(() => [...window.game.checkout.counters.values()].find((c) => !c.self).scannedTotal);
-  for (const d of String(Math.round(total * 100))) { c = await center(`.pospad .keys button:text-is("${d}")`); await tapAt(...c); await page.waitForTimeout(80); }
-  c = await center('.pospad .keys button.ok'); await tapAt(...c); await page.waitForTimeout(600);
-  ok('card terminal keys work by touch', await g(() => window.game.state.today.served >= 1));
+  c = await center('.pospad .charge'); await tapAt(...c); await page.waitForTimeout(2200);
+  ok('card terminal CHARGE works by touch', await g(() => window.game.state.today.served >= 1));
 } else console.log('(cash customer: pay step skipped)');
 c = await center('.co-leave'); await tapAt(...c); await page.waitForTimeout(400);
 ok('LEAVE button leaves the checkout', await g(() => window.game.mode === 'walk'));

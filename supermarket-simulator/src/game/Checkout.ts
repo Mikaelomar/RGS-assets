@@ -626,10 +626,10 @@ export class CheckoutSystem {
     }
     else if (c.phase === 'pay') {
       if (cu.pay === 'card') {
-        this.helpEl.textContent = `Customer pays by CARD: enter ${money(c.scannedTotal)} on the terminal`;
+        this.helpEl.textContent = this.g.manualCard ? `Customer pays by CARD: type ${money(c.scannedTotal)} on the terminal` : `Card payment: press CHARGE ${money(c.scannedTotal)} on the terminal`;
         this.openPad();
       } else {
-        this.helpEl.textContent = `Customer pays CASH: give the correct change`;
+        this.helpEl.textContent = `Cash: give ${money(Math.max(0, Math.round(c.cashGiven * 100) - Math.round(c.scannedTotal * 100)) / 100)} change`;
         this.openDrawer();
       }
     }
@@ -658,6 +658,7 @@ export class CheckoutSystem {
         this.helpEl.textContent = `Tap each item on the belt to scan it (${left} left)`;
       }
     }
+    if (c.phase === 'pay' && c.serving?.pay === 'card' && !g.manualCard && g.input.wasPressed('action')) this.chargeCard();
     if (!c.serving && !this.helpEl.textContent?.startsWith('No') && !c.queue.length) this.refreshUI();
     if (!c.serving && c.queue.length && this.helpEl.textContent?.startsWith('No')) this.refreshUI();
     if (c.serving && c.phase === 'walk' && !this.helpEl.textContent?.startsWith('Customer is')) this.refreshUI();
@@ -687,10 +688,74 @@ export class CheckoutSystem {
   }
 
   // ------------------------------------------------------------------ card terminal
+  private posStatus: HTMLElement | null = null;
+  private charging = false;
+
+  /** Card terminal. Like a real POS the register sends the amount: press CHARGE and the customer taps the card. */
   private openPad() {
     if (this.padEl) return;
+    if (this.g.manualCard) return this.openManualPad();
+    const c = this.active!;
+    this.charging = false;
+    const amount = c.scannedTotal;
+    this.posStatus = h('div', { class: 'pos-status' }, 'Press CHARGE, then the customer taps the card');
+    const charge = h('button', { class: 'charge' }, `CHARGE ${money(amount)}`);
+    charge.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      this.chargeCard();
+    });
+    this.padEl = h('div', { class: 'pospad auto' },
+      h('div', { class: 'pos-head' }, h('span', null, '💳 CARD TERMINAL'), h('span', { class: 'pos-net' }, '● online')),
+      h('div', { class: 'disp' }, h('small', null, 'AMOUNT DUE'), h('span', null, money(amount))),
+      this.posStatus,
+      charge);
+    this.padEl.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+    this.ui?.appendChild(this.padEl);
+  }
+
+  /** Send the amount to the card reader; the customer taps, the bank approves. */
+  private chargeCard() {
+    const c = this.active;
+    if (!c || !c.serving || this.charging || c.phase !== 'pay') return;
+    this.charging = true;
+    audio.play('key');
+    haptic('light');
+    this.padEl?.querySelector('.charge')?.classList.add('disabled');
+    if (this.posStatus) {
+      this.posStatus.textContent = 'Waiting for card…';
+      this.posStatus.className = 'pos-status wait';
+    }
+    const cu = c.serving;
+    cu.agent.human.reachHeight = 1.0;
+    cu.agent.human.pose = 'reach';
+    window.setTimeout(() => {
+      if (this.active !== c || c.phase !== 'pay' || c.serving !== cu) {
+        this.charging = false;
+        return;
+      }
+      audio.play('approved');
+      haptic('medium');
+      cu.agent.human.pose = 'idle';
+      if (this.posStatus) {
+        this.posStatus.textContent = '✔ APPROVED';
+        this.posStatus.className = 'pos-status ok';
+      }
+      window.setTimeout(() => {
+        this.charging = false;
+        if (this.active !== c || c.phase !== 'pay' || c.serving !== cu) return;
+        this.closePad();
+        this.complete(c, { exact: true, tipOk: true, byStaff: false });
+      }, 450);
+    }, 850);
+  }
+
+  /** Optional harder mode (Settings): type the amount yourself. */
+  private openManualPad() {
+    if (this.padEl) return;
     this.padValue = '';
-    const disp = h('div', { class: 'disp' }, h('small', null, 'AMOUNT'), h('span', null, '$0.00'));
+    const due = this.active ? money(this.active.scannedTotal) : '';
+    const disp = h('div', { class: 'disp' }, h('small', null, `TYPE ${due} · digits fill from the right`), h('span', null, '$0.00'));
     const keys = h('div', { class: 'keys' });
     const update = () => {
       const cents = parseInt(this.padValue || '0', 10);
@@ -751,21 +816,45 @@ export class CheckoutSystem {
     if (this.drawerEl) return;
     const c = this.active!;
     this.given = [];
-    const due = round2(c.cashGiven - c.scannedTotal);
+    // all change maths in whole cents (no floating point drift)
+    const dueC = Math.max(0, Math.round(c.cashGiven * 100) - Math.round(c.scannedTotal * 100));
+    const due = dueC / 100;
     const givenRow = h('div', { class: 'given' });
     const givenTxt = h('b', null, '$0.00');
-    const confirm = h('button', { class: 'btn green', style: { marginLeft: 'auto' } }, 'GIVE CHANGE ✓');
+    const confirm = h('button', { class: 'btn green give' }, 'GIVE CHANGE ✓');
+    const autoBtn = h('button', { class: 'btn blue autocount' }, '🧮 Count for me');
+    const sumC = () => this.given.reduce((a, b) => a + Math.round(b * 100), 0);
     const update = () => {
-      const sum = round2(this.given.reduce((a, b) => a + b, 0));
-      givenTxt.textContent = money(sum);
+      const s = sumC();
+      givenTxt.textContent = money(s / 100);
+      givenTxt.style.color = s === dueC ? '#7dff9a' : s > dueC ? '#ff8a80' : '';
       givenRow.innerHTML = '';
+      if (!this.given.length) givenRow.appendChild(h('em', null, dueC ? 'Tap bills and coins below, or Count for me' : 'No change needed'));
       this.given.forEach((v, i) => {
-        const chip = h('span', { onclick: () => { this.given.splice(i, 1); update(); } }, v >= 1 ? `$${v}` : `${Math.round(v * 100)}¢`);
+        const chip = h('span', { onclick: () => { this.given.splice(i, 1); update(); } }, v >= 1 ? `$${v} ✕` : `${Math.round(v * 100)}¢ ✕`);
         givenRow.appendChild(chip);
       });
-      confirm.textContent = sum + 1e-6 < due ? `Need ${money(round2(due - sum))} more` : 'GIVE CHANGE ✓';
-      confirm.classList.toggle('disabled', sum + 1e-6 < due);
+      if (s < dueC) confirm.textContent = `Need ${money((dueC - s) / 100)} more`;
+      else if (s > dueC) confirm.textContent = `Too much (+${money((s - dueC) / 100)})`;
+      else confirm.textContent = dueC ? `GIVE ${money(due)} ✓` : 'DONE ✓';
+      confirm.classList.toggle('disabled', s < dueC);
+      confirm.classList.toggle('red', s > dueC);
+      autoBtn.classList.toggle('disabled', s >= dueC);
     };
+    autoBtn.addEventListener('click', () => {
+      // the register counts the rest of the change with as few bills and coins as possible
+      let r = dueC - sumC();
+      if (r <= 0) return;
+      for (const d of DENOMS) {
+        const dc = Math.round(d * 100);
+        while (r >= dc) {
+          this.given.push(d);
+          r -= dc;
+        }
+      }
+      audio.play('coins', null, 0.6);
+      update();
+    });
     const cash = h('div', { class: 'cash' });
     for (const d of DENOMS) {
       const isBill = d >= 1;
@@ -782,12 +871,13 @@ export class CheckoutSystem {
     confirm.addEventListener('click', () => this.confirmCash());
     this.drawerEl = h('div', { class: 'drawer' },
       h('div', { class: 'info' },
-        h('span', null, 'Total: ', h('b', null, money(c.scannedTotal))),
-        h('span', null, 'Customer gave: ', h('b', null, money(c.cashGiven))),
-        h('span', null, 'Change due: ', h('b', { style: { color: '#7dff9a' } }, money(due))),
-        h('span', null, 'Giving: ', givenTxt)),
+        h('span', null, 'Total ', h('b', null, money(c.scannedTotal))),
+        h('span', null, 'Paid ', h('b', null, money(c.cashGiven))),
+        h('span', { class: 'due' }, 'CHANGE ', h('b', null, money(due))),
+        h('span', null, 'Counted ', givenTxt)),
       givenRow,
-      h('div', { class: 'row' }, cash, confirm));
+      cash,
+      h('div', { class: 'drawer-btns' }, autoBtn, confirm));
     this.drawerEl.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
     this.ui?.appendChild(this.drawerEl);
     update();
@@ -800,10 +890,10 @@ export class CheckoutSystem {
   private confirmCash() {
     const c = this.active;
     if (!c || !c.serving) return;
-    const due = round2(c.cashGiven - c.scannedTotal);
-    const sum = round2(this.given.reduce((a, b) => a + b, 0));
-    if (sum + 1e-6 < due) return;
-    const over = round2(sum - due);
+    const dueC = Math.max(0, Math.round(c.cashGiven * 100) - Math.round(c.scannedTotal * 100));
+    const sumC = this.given.reduce((a, b) => a + Math.round(b * 100), 0);
+    if (sumC < dueC) return;
+    const over = (sumC - dueC) / 100;
     this.closeDrawer();
     if (over > 0.001) {
       this.g.ui.toast(`You gave ${money(over)} too much change!`, 'bad', '💸');

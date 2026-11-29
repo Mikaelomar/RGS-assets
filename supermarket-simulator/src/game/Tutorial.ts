@@ -85,7 +85,7 @@ export class Tutorial {
       { icon: '🖥️', text: 'Order more stock: use the computer next to the entrance (or the 📱 button).', target: furn('kiosk'), done: () => this.flags.has('order') },
       { icon: '🔓', text: 'Time to open! Tap the CLOSED sign at the entrance to open your store.', target: () => g.building.openSign ? g.building.openSign.position.clone().setY(2.5) : null, done: () => g.state.open },
       { icon: '🧾', text: 'Customers are coming! Go to the checkout counter and tap ✋ to work the register.', target: furn('checkout'), done: () => this.flags.has('checkout') },
-      { icon: '💳', text: 'Tap each item on the belt to scan it, then take the payment. Give exact change for tips!', done: () => this.flags.has('sale') },
+      { icon: '💳', text: 'Tap each item on the belt to scan it. Card: press CHARGE. Cash: give the change (Count for me helps). Exact change earns tips!', done: () => this.flags.has('sale') },
       { icon: '🎉', text: 'Great job! Keep the shelves full, prices fair and the store clean. Grow from a corner shop to a hypermarket!', done: () => this.flags.has('finale') },
     ];
   }
