@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { GeoBuilder } from './GeoBuilder';
 import { Rng, dampTo } from '../core/util';
 import { basketMesh, cartMesh } from './FurnitureModels';
+import { productGeometryLow, productMaterial } from './ProductMeshes';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const SKIN = ['#f6d8c8', '#efc7ad', '#e2b08f', '#d29a74', '#bd8158', '#a36a45', '#875234', '#6a3e26', '#4d2c1b'];
 export const HAIR = ['#141414', '#2b1d13', '#3f2817', '#5b3920', '#7c4e2a', '#a46b35', '#c99852', '#e0c587', '#9a9a9a', '#d8d8d8', '#7a2e1a', '#b5462a'];
@@ -276,6 +278,8 @@ export class Human {
   reachHeight = 1.0;
   private prop: THREE.Object3D | null = null;
   private propKind: string | null = null;
+  private propItems: THREE.Mesh | null = null;
+  private propItemsKey = '';
   private hipBaseY: number;
   private headLook = 0;
   headTarget = 0;
@@ -321,6 +325,11 @@ export class Human {
   /** Attach a carried prop ('basket' | 'cart' | 'box' | 'bag' | 'mop' | null). */
   setProp(kind: string | null, color = '#d32f2f') {
     if (this.propKind === kind) return;
+    if (this.propItems) {
+      this.propItems.geometry.dispose();
+      this.propItems = null;
+    }
+    this.propItemsKey = '';
     if (this.prop) {
       this.prop.parent?.remove(this.prop);
       this.prop = null;
@@ -383,6 +392,50 @@ export class Human {
   }
 
   get propType() { return this.propKind; }
+
+  /** The products lying in this person's basket or cart (merged into one mesh, one draw call). */
+  setPropItems(pids: string[]) {
+    const kind = this.propKind;
+    const cart = kind === 'cart';
+    const key = `${kind}:${pids.join(',')}`;
+    if (key === this.propItemsKey) return;
+    this.propItemsKey = key;
+    if (this.propItems) {
+      this.propItems.removeFromParent();
+      this.propItems.geometry.dispose();
+      this.propItems = null;
+    }
+    if (!this.prop || (kind !== 'basket' && kind !== 'cart') || !pids.length) return;
+    // inside measurements in the prop's own coordinates (see basketMesh / cartMesh)
+    const cols = cart ? 3 : 4, rows = cart ? 4 : 2;
+    const innerW = cart ? 0.46 : 0.4, innerD = cart ? 0.74 : 0.26;
+    const floorY = cart ? 0.52 : -0.18;
+    const hMax = cart ? 0.3 : 0.22;
+    const cellW = innerW / cols, cellD = innerD / rows;
+    const perLayer = cols * rows;
+    const parts: THREE.BufferGeometry[] = [];
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sz = new THREE.Vector3();
+    pids.slice(0, perLayer * 2).forEach((pid, i) => {
+      const layer = Math.floor(i / perLayer), k = i % perLayer;
+      const cx = ((k % cols) + 0.5) * cellW - innerW / 2;
+      const cz = (Math.floor(k / cols) + 0.5) * cellD - innerD / 2;
+      const geo = productGeometryLow(pid);
+      if (!geo.boundingBox) geo.computeBoundingBox();
+      geo.boundingBox!.getSize(sz);
+      const fit = Math.min(1, (cellW * 1.15) / Math.max(0.01, sz.x), (cellD * 1.15) / Math.max(0.01, sz.z), hMax / Math.max(0.01, sz.y));
+      const jitter = Math.sin((i + 1) * 12.9898) * 0.5; // stable small twist per slot
+      e.set(0, jitter * 0.6, layer ? 0.12 * jitter : 0);
+      m.compose(new THREE.Vector3(cx, floorY + layer * 0.06, cz), q.setFromEuler(e), new THREE.Vector3(fit, fit, fit));
+      parts.push(geo.clone().applyMatrix4(m));
+    });
+    const merged = parts.length ? mergeGeometries(parts, false) : null;
+    for (const p of parts) p.dispose();
+    if (!merged) return;
+    const mesh = new THREE.Mesh(merged, productMaterial());
+    mesh.castShadow = false;
+    this.prop.add(mesh);
+    this.propItems = mesh;
+  }
 
   update(dt: number) {
     this.t += dt;

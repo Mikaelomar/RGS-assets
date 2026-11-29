@@ -340,12 +340,33 @@ export function cartMesh(b: GeoBuilder, m: GeoBuilder, x: number, z: number, ry 
   const pb = b.base, pm = m.base;
   b.base = base;
   m.base = base;
-  // basket (wire look via metal)
-  m.boxB(0.5, 0.02, 0.8, '#b0bec5', 0, 0.5, 0);
-  m.boxB(0.52, 0.42, 0.02, '#b0bec5', 0, 0.5, 0.4);
-  m.boxB(0.52, 0.42, 0.02, '#b0bec5', 0, 0.5, -0.4);
-  m.boxB(0.02, 0.42, 0.8, '#b0bec5', 0.26, 0.5, 0);
-  m.boxB(0.02, 0.42, 0.8, '#b0bec5', -0.26, 0.5, 0);
+  // wire basket: you can see the shopping through it
+  const W = '#c9d2d9', t = 0.012;
+  for (let i = 0; i <= 8; i++) m.box(0.52, t, t, W, 0, 0.505, -0.4 + i * 0.1);
+  for (let i = 0; i <= 5; i++) m.box(t, t, 0.8, W, -0.25 + i * 0.1, 0.505, 0);
+  for (const yy of [0.64, 0.78]) {
+    m.box(0.52, t, t, W, 0, yy, 0.4);
+    m.box(0.52, t, t, W, 0, yy, -0.4);
+    m.box(t, t, 0.8, W, 0.26, yy, 0);
+    m.box(t, t, 0.8, W, -0.26, yy, 0);
+  }
+  // thicker top rim
+  m.box(0.54, 0.025, 0.025, W, 0, 0.92, 0.4);
+  m.box(0.54, 0.025, 0.025, W, 0, 0.92, -0.4);
+  m.box(0.025, 0.025, 0.82, W, 0.26, 0.92, 0);
+  m.box(0.025, 0.025, 0.82, W, -0.26, 0.92, 0);
+  for (let i = 0; i <= 8; i++) {
+    const zz = -0.4 + i * 0.1;
+    m.box(t, 0.42, t, W, 0.26, 0.71, zz);
+    m.box(t, 0.42, t, W, -0.26, 0.71, zz);
+  }
+  for (let i = 0; i <= 5; i++) {
+    const xx = -0.25 + i * 0.1;
+    m.box(t, 0.42, t, W, xx, 0.71, 0.4);
+    m.box(t, 0.42, t, W, xx, 0.71, -0.4);
+  }
+  // red plastic corner bumpers
+  for (const cx of [-0.26, 0.26]) b.box(0.04, 0.42, 0.04, '#d32f2f', cx, 0.71, -0.4);
   // handle
   b.box(0.54, 0.04, 0.04, '#d32f2f', 0, 1.0, 0.5);
   m.box(0.03, 0.15, 0.03, '#90a4ae', 0.25, 0.95, 0.46);

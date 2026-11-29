@@ -109,6 +109,14 @@ export class BuildMode {
     return null;
   }
 
+  /** World AABB of the cashier's standing area behind a checkout (local x 0.35..1.35, z -1.25..-0.45). */
+  private backArea(def: FurnDef, x: number, z: number, ry: number): [number, number, number, number] {
+    const c = Math.cos(ry), s = Math.sin(ry);
+    const pts = [[0.35, -1.25], [1.35, -1.25], [0.35, -0.47], [1.35, -0.47]].map(([lx, lz]) => [x + lx * c + lz * s, z - lx * s + lz * c]);
+    void def;
+    return [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))];
+  }
+
   private validate() {
     const g = this.g;
     const def = this.def!;
@@ -117,6 +125,13 @@ export class BuildMode {
     if (area) return area;
     const self = this.source?.kind === 'move' ? this.source.f : null;
     if (!g.col.boxFree(x0 + 0.02, z0 + 0.02, x1 - 0.02, z1 - 0.02, (c) => c.owner === self || c.tag === 'door' && !(c.owner as any)?.locked)) return 'Blocked by something';
+    // a checkout needs standing room behind the register for the cashier
+    if (def.id === 'checkout') {
+      const back = this.backArea(def, this.pos.x, this.pos.z, this.ry);
+      const b = g.building;
+      const inside = [[back[0], back[1]], [back[2], back[1]], [back[0], back[3]], [back[2], back[3]]].every(([x, z]) => b.isSales(x, z));
+      if (!inside || !g.col.boxFree(back[0], back[1], back[2], back[3], (c) => c.owner === self || c.tag === 'door')) return 'Leave room behind the register for the cashier';
+    }
     // keep doorways clear
     for (const d of DOORS) {
       const rt = g.building.doorById(d.id);

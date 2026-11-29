@@ -585,8 +585,12 @@ export class Building {
       const tex = T.signTexture(locked ? '🔒 ' + label : label, { bg, fg, w: 768, h: locked ? 288 : 160, sub, border: locked ? '#ffe082' : undefined });
       const sw = locked ? 1.6 : 1.1;
       const sh = locked ? 0.6 : 0.23;
-      const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, side: THREE.DoubleSide });
+      // one-sided: the printed face points at the side people walk on (a double-sided plane reads mirrored from behind)
+      const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 });
       const sm = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), mat);
+      const faceSide = (sgn: number) => {
+        sm.rotation.y = alongX ? (sgn > 0 ? 0 : Math.PI) : sgn > 0 ? Math.PI / 2 : -Math.PI / 2;
+      };
       const y = locked ? 1.45 : Math.min(d.h + 0.3, 3.2);
       // place on both sides if locked (visible from where the player is); otherwise one double-sided sign flush with the wall
       const off = WALL_T / 2 + 0.06;
@@ -604,6 +608,7 @@ export class Building {
         const s = accessible ? 1 : -1;
         if (alongX) sm.position.z = d.z + s * off;
         else sm.position.x = d.x + s * off;
+        faceSide(s);
         rt.sign = sm;
         const box = new THREE.Box3().setFromCenterAndSize(sm.position.clone(), alongX ? new V3(sw, sh + 0.8, 0.5) : new V3(0.5, sh + 0.8, sw));
         this.signs.push({ mesh: sm, box, kind: 'room', index: 0, room: room?.id });
@@ -614,6 +619,7 @@ export class Building {
         if (d.label === 'EXIT') s = -s;
         if (alongX) sm.position.z = d.z + s * off;
         else sm.position.x = d.x + s * off;
+        faceSide(s);
       }
       g.add(sm);
     }

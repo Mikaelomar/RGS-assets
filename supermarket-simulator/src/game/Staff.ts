@@ -37,6 +37,9 @@ export class Employee {
   task: Task | null = null;
   atStation = false;
   station: FurnRT | null = null;
+  /** Exact standing point behind the register (world) and how often reaching it failed. */
+  stationSpot: THREE.Vector3 | null = null;
+  stationTries = 0;
   private idleT = 0;
   statusT = 0;
   carrying: BoxRT | null = null;
@@ -191,6 +194,8 @@ export class StaffSystem {
     e.task = null;
     e.atStation = false;
     e.station = null;
+    e.stationSpot = null;
+    e.stationTries = 0;
   }
 
   // ------------------------------------------------------------------ update
@@ -313,21 +318,41 @@ export class StaffSystem {
   private cashier(e: Employee, dt: number) {
     const g = this.g;
     const a = e.agent!;
-    if (!e.station || !g.furniture.items.has(e.station.s.uid)) {
+    if (!e.station || !e.stationSpot || !g.furniture.items.has(e.station.s.uid)) {
       e.station = g.checkout.freeCounterFor(e.s.uid);
       e.atStation = false;
+      e.stationTries = 0;
+      e.stationSpot = e.station ? g.checkout.cashierSpotFor(e.station) : null;
+      if (e.station && !e.stationSpot) {
+        // nobody can stand behind this register: tell the player and try another counter
+        g.checkout.blockForStaff(e.station);
+        e.station = null;
+      }
       if (!e.station) {
         this.wander(e, dt);
         return;
       }
-      const p = g.checkout.cashierSpot(e.station);
-      a.goTo(p.x, p.z, g.nav);
+      a.goTo(e.stationSpot!.x, e.stationSpot!.z, g.nav);
     }
+    const spot = e.stationSpot!;
     if (!e.atStation && a.arrived) {
-      e.atStation = true;
-      a.faceYaw = e.station.s.ry;
+      if (Math.hypot(a.pos.x - spot.x, a.pos.z - spot.z) < 0.7) {
+        e.atStation = true;
+      } else if (++e.stationTries <= 2) {
+        a.goTo(spot.x, spot.z, g.nav); // got stuck somewhere else (e.g. across the counter): try again
+      } else {
+        g.checkout.blockForStaff(e.station);
+        this.release(e);
+        return;
+      }
     }
-    if (e.atStation) a.human.pose = g.checkout.hasWaiting(e.station) ? 'scan' : 'idle';
+    if (e.atStation) {
+      // stand exactly behind the register, facing the belt and the customer
+      if (Math.hypot(a.pos.x - spot.x, a.pos.z - spot.z) > 0.05) a.pos.set(spot.x, a.pos.y, spot.z);
+      a.stop();
+      a.faceYaw = e.station.s.ry;
+      a.human.pose = g.checkout.hasWaiting(e.station) ? 'scan' : 'idle';
+    }
   }
 
   private findNeed(filter: (p: ReturnType<typeof PRODUCT_MAP.get> & {}) => boolean): { ref: SlotRef; box: BoxRT } | null {

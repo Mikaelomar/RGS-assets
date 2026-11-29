@@ -366,6 +366,7 @@ export class CustomerSystem {
           g.state.stats.stolen = round2((g.state.stats.stolen ?? 0) + v);
           if (v > 0) g.ui.toast(`A shoplifter got away with $${v.toFixed(2)} of goods!`, 'bad', '🚨');
           c.basket = [];
+          c.agent.human.setPropItems([]);
           c.setState('exit');
           a.goTo(c.exitX, rand(1.6, 4.4), g.nav);
         } else {
@@ -547,6 +548,7 @@ export class CustomerSystem {
     }
     const exps = g.shelves.take(ref, qty);
     for (const e of exps) c.basket.push({ pid: p.id, exp: e, price, from: ref });
+    c.agent.human.setPropItems(c.basket.map((b) => b.pid));
     item.done = exps.length >= item.qty;
     if (exps.length) {
       c.mood += 2;
@@ -580,6 +582,7 @@ export class CustomerSystem {
       }
     }
     c.basket = [];
+    c.agent.human.setPropItems([]);
     this.leaveEmpty(c);
   }
 
@@ -641,6 +644,7 @@ export class CustomerSystem {
     // items are recovered
     for (const b of c.basket) if (b.from && g.shelves.refs.has(`${b.from.f.s.uid}:${b.from.slot.index}`)) g.shelves.place(b.from, b.pid, 1, b.exp);
     c.basket = [];
+    c.agent.human.setPropItems([]);
     c.agent.stop();
     c.agent.human.pose = 'angry';
     c.think('😳', 2.5);

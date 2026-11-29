@@ -300,6 +300,7 @@ export class CheckoutSystem {
 
   private placeBelt(c: Counter, cu: Customer) {
     this.clearBelt(c);
+    cu.agent.human.setPropItems([]); // the shopping goes from the basket onto the belt
     const n = Math.min(cu.basket.length, 30);
     cu.basket.forEach((b, i) => {
       const mesh = new THREE.Mesh(productGeometry(b.pid), productMaterial());
@@ -930,10 +931,40 @@ export class CheckoutSystem {
     c.cashier = uid;
   }
 
+  /** Counters whose cashier side is walled in (key = uid, value = where the counter stood). */
+  private staffBlocked = new Map<number, string>();
+  private blockKey(f: FurnRT) { return `${f.s.x.toFixed(2)},${f.s.z.toFixed(2)},${f.s.ry.toFixed(2)}`; }
+  private isStaffBlocked(f: FurnRT) {
+    const k = this.staffBlocked.get(f.s.uid);
+    if (k === undefined) return false;
+    if (k !== this.blockKey(f)) { this.staffBlocked.delete(f.s.uid); return false; } // moved since
+    return true;
+  }
+
+  /** A cashier could not get behind this register. */
+  blockForStaff(f: FurnRT) {
+    if (this.isStaffBlocked(f)) return;
+    this.staffBlocked.set(f.s.uid, this.blockKey(f));
+    for (const c of this.counters.values()) if (c.f === f) c.cashier = null;
+    const lane = f.s.laneNo ?? 1;
+    this.g.ui.toast(`Checkout ${lane}: the cashier can't get behind the register. Move it so there is room behind it (🏗️).`, 'bad', '🧾', 6000);
+  }
+
+  /** Where a cashier stands: the first free point behind the register (cashier side, local -Z). */
+  cashierSpotFor(f: FurnRT): THREE.Vector3 | null {
+    const tries: [number, number][] = [[0.85, -0.85], [0.85, -0.75], [0.6, -0.85], [1.05, -0.8], [0.85, -1.0], [0.35, -0.85]];
+    for (const [lx, lz] of tries) {
+      const p = this.g.furniture.local(f, lx, 0, lz);
+      p.y = 0;
+      if (this.g.nav.walkable(p.x, p.z, true) && this.g.building.isSales(p.x, p.z)) return p;
+    }
+    return null;
+  }
+
   freeCounterFor(uid: number): FurnRT | null {
     this.sync();
-    for (const c of this.counters.values()) if (!c.self && c.cashier === uid) return c.f;
-    for (const c of this.counters.values()) if (!c.self && c.cashier === null && !c.f.s.broken) {
+    for (const c of this.counters.values()) if (!c.self && c.cashier === uid && !this.isStaffBlocked(c.f)) return c.f;
+    for (const c of this.counters.values()) if (!c.self && c.cashier === null && !c.f.s.broken && !this.isStaffBlocked(c.f)) {
       c.cashier = uid;
       return c.f;
     }
