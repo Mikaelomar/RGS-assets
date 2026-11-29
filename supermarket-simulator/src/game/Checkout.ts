@@ -70,6 +70,11 @@ export class CheckoutSystem {
       const waiting = [...c.queue, ...(c.serving ? [c.serving] : [])];
       this.clearBelt(c);
       this.counters.delete(uid);
+      const sg = this.laneSigns.get(uid);
+      if (sg) {
+        this.disposeSign(sg);
+        this.laneSigns.delete(uid);
+      }
       if (this.active === c) this.leave();
       for (const cu of waiting) if (!cu.removed) this.g.customers.goToCheckout(cu);
     }
@@ -80,6 +85,85 @@ export class CheckoutSystem {
     if (this.active) this.leave();
     for (const c of this.counters.values()) this.clearBelt(c);
     this.counters.clear();
+    for (const sg of this.laneSigns.values()) this.disposeSign(sg);
+    this.laneSigns.clear();
+  }
+
+  // ------------------------------------------------------------------ lane number lights
+  private signT = 0;
+  private laneSigns = new Map<number, THREE.Group>();
+  private static laneTex = new Map<number, THREE.CanvasTexture>();
+
+  private laneTexture(n: number) {
+    let t = CheckoutSystem.laneTex.get(n);
+    if (!t) {
+      const cv = document.createElement('canvas');
+      cv.width = 128;
+      cv.height = 96;
+      const x = cv.getContext('2d')!;
+      x.fillStyle = '#ffffff';
+      x.fillRect(0, 0, 128, 96);
+      x.fillStyle = '#d32f2f';
+      x.fillRect(0, 0, 128, 18);
+      x.fillStyle = '#16212b';
+      x.font = '800 64px Nunito, Arial, sans-serif';
+      x.textAlign = 'center';
+      x.textBaseline = 'middle';
+      x.fillText(String(n), 64, 60);
+      t = new THREE.CanvasTexture(cv);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
+      CheckoutSystem.laneTex.set(n, t);
+    }
+    return t;
+  }
+
+  /** The lane number on the light above each register (follows the counter when it is moved). */
+  private updateLaneSigns() {
+    for (const c of this.counters.values()) {
+      if (c.self) continue;
+      const f = c.f;
+      if (f.s.laneNo === undefined) {
+        const used = new Set(this.g.furniture.byDef('checkout').map((x) => x.s.laneNo));
+        let n = 1;
+        while (used.has(n)) n++;
+        f.s.laneNo = n;
+      }
+      let sg = this.laneSigns.get(f.s.uid);
+      if (!sg || sg.userData.n !== f.s.laneNo) {
+        if (sg) this.disposeSign(sg);
+        sg = new THREE.Group();
+        sg.matrixAutoUpdate = false;
+        sg.userData.n = f.s.laneNo;
+        const mat = new THREE.MeshBasicMaterial({ map: this.laneTexture(f.s.laneNo!), toneMapped: false });
+        const geo = new THREE.PlaneGeometry(0.27, 0.2);
+        const front = new THREE.Mesh(geo, mat);
+        front.position.set(-1.25, 2.1, -0.3 + 0.045);
+        const back = new THREE.Mesh(geo, mat);
+        back.position.set(-1.25, 2.1, -0.3 - 0.045);
+        back.rotation.y = Math.PI;
+        sg.add(front, back);
+        this.group.add(sg);
+        this.laneSigns.set(f.s.uid, sg);
+      }
+      if (!sg.matrix.equals(f.matrix)) {
+        sg.matrix.copy(f.matrix);
+        sg.matrixWorldNeedsUpdate = true;
+      }
+      sg.visible = !f.hidden;
+    }
+    for (const [uid, sg] of this.laneSigns) {
+      if (this.counters.has(uid)) continue;
+      this.disposeSign(sg);
+      this.laneSigns.delete(uid);
+    }
+  }
+
+  private disposeSign(sg: THREE.Group) {
+    sg.removeFromParent();
+    const m = sg.children[0] as THREE.Mesh;
+    m.geometry.dispose();
+    (m.material as THREE.Material).dispose();
   }
 
   queueLength(f: FurnRT) {
@@ -166,6 +250,12 @@ export class CheckoutSystem {
 
   // ------------------------------------------------------------------ simulation
   update(dt: number) {
+    this.signT -= dt;
+    if (this.signT <= 0) {
+      this.signT = 0.25;
+      this.sync();
+      this.updateLaneSigns();
+    }
     for (const c of this.counters.values()) this.updateCounter(c, dt);
     this.animateBelt(dt);
     if (this.active) this.updatePlayerMode();
@@ -963,8 +1053,10 @@ export class CheckoutSystem {
 
   freeCounterFor(uid: number): FurnRT | null {
     this.sync();
-    for (const c of this.counters.values()) if (!c.self && c.cashier === uid && !this.isStaffBlocked(c.f)) return c.f;
-    for (const c of this.counters.values()) if (!c.self && c.cashier === null && !c.f.s.broken && !this.isStaffBlocked(c.f)) {
+    // the register the player is working at is taken: a cashier coming on shift picks another one
+    for (const c of this.counters.values()) if (!c.self && c.cashier === uid && !this.isStaffBlocked(c.f) && this.active !== c) return c.f;
+    for (const c of this.counters.values()) if (c.cashier === uid && this.active === c) c.cashier = null;
+    for (const c of this.counters.values()) if (!c.self && c.cashier === null && !c.f.s.broken && !this.isStaffBlocked(c.f) && this.active !== c) {
       c.cashier = uid;
       return c.f;
     }

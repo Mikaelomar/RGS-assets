@@ -563,7 +563,11 @@ export class Game {
     if (def.coolTarget !== undefined) f.temp = def.coolTarget + 8;
     if (def.interact === 'checkout') {
       f.cash = 0;
-      f.laneNo = this.furniture.byDef('checkout').length + 1;
+      // lowest free lane number (lanes can be sold and bought again)
+      const used = new Set(this.furniture.byDef('checkout').map((x) => x.s.laneNo));
+      let n = 1;
+      while (used.has(n)) n++;
+      f.laneNo = n;
     }
     return f;
   }

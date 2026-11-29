@@ -85,33 +85,23 @@ GitHub rakentaa APK:n automaattisesti jokaisesta muutoksesta (`.github/workflows
 
 > ⚠️ Googlen sääntöjen mukaan välimainos ei saa keskeyttää pelaamista yllättäen. Siksi peli näyttää niitä vain taukokohdissa (päivän lopetus, tilauksen jälkeen, tason nousu, laajennus). Liian tiheät mainokset voivat johtaa AdMob-tilin rajoituksiin – 10/h on jo paljon.
 
-## Julkaisu Google Playhin
+## Julkaisu (Google Play ja App Store)
 
-1. Google Play Console -tili (kertamaksu 25 $).
-2. Vaihda `capacitor.config.ts` + `android/app/build.gradle` → `applicationId` omaksi (esim. `fi.sinunnimi.supermarket`).
-3. Tee allekirjoitusavain (säilytä se ja salasanat tarkasti, ilman sitä et voi päivittää peliä!):
-   ```bash
-   keytool -genkey -v -keystore release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias supermarket
-   ```
-   Luo `android/keystore.properties` (ei mene gitiin):
-   ```
-   storeFile=../release.jks
-   storePassword=SALASANA
-   keyAlias=supermarket
-   keyPassword=SALASANA
-   ```
-4. `npm run android:bundle` → `android/app/build/outputs/bundle/release/app-release.aab` → lataa Play Consoleen.
-5. Täytä Play Consolessa: tietosuojaseloste (mainokset!), Data safety (Advertising ID), ikäluokitus, kuvakaappaukset.
+Koko julkaisu on ohjeistettu vaihe vaiheelta tiedostossa **[JULKAISU.md](JULKAISU.md)**.
+Valmiit materiaalit ovat kansiossa **[store/](store/)**:
 
-## iPhone (App Store)
+- `listing-en.md`, `listing-fi.md`: kauppasivun tekstit (nimi, lyhyt ja pitkä kuvaus, avainsanat, julkaisutiedot)
+- `privacy-policy.md` / `.html`: tietosuojaseloste (julkaise netissä, osoite tarvitaan kaupoissa)
+- `app-content-answers.md`: vastaukset Play Consolen Data safety-, ikäluokitus- ja muihin lomakkeisiin sekä App Store -tietosuojakyselyyn
+- `graphics/`: kuvake 512 × 512, esittelykuva 1024 × 500, kuvakaappaukset (Android ja iPhone)
 
-iOS-version kääntäminen vaatii **Macin ja Xcoden** sekä Apple Developer -tilin (99 $/vuosi).
-
-```bash
-npm install
-npm run ios:open     # build + avaa Xcode
+Julkaisupaketti tehdään komennolla `npm run android:bundle`. Se tarvitsee allekirjoitusavaimen ja tiedoston `android/keystore.properties`, joka ei mene gitiin:
 ```
-Xcodessa: valitse oma *Team* (Signing & Capabilities), vaihda Bundle Identifier, aja puhelimeen tai *Product → Archive* → App Store Connect.
+storeFile=../upload-key.jks
+storePassword=SALASANA
+keyAlias=upload
+keyPassword=SALASANA
+```
 
 ## Projektin rakenne
 

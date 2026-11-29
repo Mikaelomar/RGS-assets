@@ -13,3 +13,9 @@ ios/DerivedData/
 tests/out/
 *.keystore
 *.jks
+
+# release signing secrets (never commit)
+keystore.properties
+android/keystore.properties
+*.p12
+*.mobileprovision

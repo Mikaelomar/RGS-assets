@@ -1,0 +1,134 @@
+# Pelin julkaisu – vaihe vaiheelta
+
+Tämä ohje vie **Supermarket Life Simulatorin** Google Playhin (Android) ja App Storeen (iPhone).
+Kaikki tiedostot, joihin ohje viittaa, ovat tässä kansiossa (`store/`) tai saat ne Claudelta (julkaisupaketti, traileri).
+
+> **Tärkeää ensin:** julkaisu tehdään aina **omalla nimelläsi ja omilla tileilläsi**. Claude ei voi luoda kehittäjätiliä, maksaa maksuja tai vahvistaa henkilöllisyyttäsi. Kaikki muu on valmiina: peli, allekirjoitettu Android-paketti, tekstit, kuvat, video ja vastaukset lomakkeisiin.
+
+---
+
+## Mitä tarvitset
+
+| | Android (Google Play) | iPhone (App Store) |
+|---|---|---|
+| Tili | Google Play Console | Apple Developer Program |
+| Hinta | 25 $ kertamaksu | 99 $ vuodessa |
+| Kone | riittää selain (myös puhelin, mutta tietokone on helpompi) | **Mac + Xcode** tai pilvipalvelu (esim. Codemagic) |
+| Mainostulot | AdMob-tili (ilmainen) | sama AdMob-tili |
+| Aika | n. 1 h täyttämistä + **14 päivän testijakso** (uudet henkilötilit) + tarkastus | n. 2 h + tarkastus 1–3 päivää |
+
+---
+
+## Vaihe 1 – Google Play Console -tili
+
+1. Mene osoitteeseen <https://play.google.com/console/signup> ja kirjaudu Google-tililläsi.
+2. Valitse tilityypiksi **Henkilökohtainen** (Personal), ellei sinulla ole yritystä.
+3. Maksa 25 $ ja tee **henkilöllisyyden vahvistus** (passi tai henkilökortti). Vahvistus voi kestää muutaman päivän.
+4. Vahvista myös puhelinnumero ja sähköposti, jotka Google pyytää.
+
+## Vaihe 2 – AdMob ja omat mainostunnukset (jotta saat mainostuloja)
+
+Pelissä on nyt Googlen **testimainokset**. Niistä ei tule rahaa.
+
+1. Luo tili osoitteessa <https://admob.google.com>.
+2. **Apps → Add app → Android → "Is the app listed on a supported app store?" → No** (lisäät kauppalinkin myöhemmin). Nimi: *Supermarket Life Simulator*.
+3. Luo sovellukselle kaksi mainosyksikköä: **Interstitial** ja **Rewarded**.
+4. Lähetä Claudelle nämä kolme tunnusta (näyttävät tältä: `ca-app-pub-1234567890123456~1234567890` ja `ca-app-pub-1234567890123456/1234567890`):
+   - **App ID**
+   - **Interstitial ad unit ID**
+   - **Rewarded ad unit ID**
+
+   Claude vaihtaa ne peliin (`src/data/config.ts`, `android/.../strings.xml`, `ios/App/App/Info.plist`), kytkee testitilan pois ja tekee uuden julkaisupaketin.
+5. AdMobissa: **Privacy & messaging → European regulations → Create message** (GDPR-suostumus, pakollinen EU:ssa). Peli näyttää viestin automaattisesti.
+6. Kun peli on kaupassa, lisää AdMobiin kauppalinkki (**App settings → Link to app store**).
+
+> Voit julkaista pelin myös ensin testimainoksilla ja vaihtaa tunnukset päivityksessä. Testimainoksista ei kuitenkaan makseta mitään.
+
+## Vaihe 3 – Tietosuojaseloste nettiin
+
+Google ja Apple vaativat julkisen osoitteen tietosuojaselosteelle (pelissä on mainoksia).
+
+1. Avaa `store/privacy-policy.md` ja vaihda **[DEVELOPER NAME]** omaksi nimeksesi ja **[SUPPORT EMAIL]** sähköpostiosoitteeksi, johon pelaajat voivat ottaa yhteyttä. Tämän jälkeen aja `python3 store/make_privacy_html.py`, tai pyydä Claudea tekemään se.
+2. Julkaise sivu ilmaiseksi, esimerkiksi:
+   - **Google Sites** (helpoin): <https://sites.google.com> → uusi sivusto → liitä tekstit → **Julkaise**. Kopioi osoite.
+   - tai **GitHub Pages**: lisää `privacy-policy.html` julkiseen repositorioon ja ota Pages käyttöön.
+3. Tallenna osoite. Tarvitset sen Play Consolessa ja App Store Connectissa.
+
+## Vaihe 4 – Luo peli Play Consoleen
+
+1. Play Console → **Create app**.
+2. Nimi **Supermarket Life Simulator**, oletuskieli **English (United States)**, **Game**, **Free**.
+3. Hyväksy ohjelmakäytännöt ja vientisäännöt → **Create app**.
+
+## Vaihe 5 – Kauppasivu (Store listing)
+
+**Grow → Store presence → Main store listing**
+
+| Kenttä | Mistä |
+|---|---|
+| App name, Short description, Full description | `store/listing-en.md` |
+| App icon (512 × 512) | `store/graphics/icon-512.png` |
+| Feature graphic (1024 × 500) | `store/graphics/feature-graphic.png` |
+| Phone screenshots (2–8 kpl) | `store/graphics/screenshots/` |
+| Video | trailerin YouTube-linkki (lataa `trailer_16x9.mp4` YouTubeen, näkyvyys *Julkinen* tai *Listaamaton*) |
+
+Lisää suomenkielinen kuvaus kohdasta **Manage translations** (`store/listing-fi.md`).
+Kategoria: **Simulation**. Yhteystiedot: sähköpostisi.
+
+## Vaihe 6 – Sovelluksen sisältö (App content)
+
+Täytä kaikki **Policy → App content** -kohdat. Valmiit vastaukset ovat tiedostossa **`store/app-content-answers.md`**:
+tietosuojaseloste, mainokset (kyllä), käyttöoikeus, ikäluokitus, kohdeyleisö (13+), tietoturva (Data safety), mainostunnus ja muut ilmoitukset.
+
+## Vaihe 7 – Suljettu testi (pakollinen uusille henkilötileille)
+
+Google vaatii nykyään, että marraskuun 2023 jälkeen luoduilla henkilökohtaisilla kehittäjätileillä peliä testaa **vähintään 12 testaajaa yhtäjaksoisesti 14 päivän ajan** ennen kuin saat julkaista sen kaikille.
+
+1. **Test and release → Testing → Closed testing → Create track** (tai käytä valmista *Alpha*-raitaa).
+2. **Testers**: luo sähköpostilista ja lisää vähintään 12 ihmisen Google-tilin sähköpostit (kaverit, perhe). Voit käyttää myös Google-ryhmää.
+3. **Create new release** → lataa **`SupermarketLife-1.5.0.aab`** (julkaisupaketista) → julkaisutiedot tiedostosta `store/listing-en.md` → **Review release → Start rollout**.
+4. Jaa testaajille **liittymislinkki** (Join on Android / web). Heidän pitää hyväksyä kutsu ja asentaa peli Play Kaupasta.
+5. Kun 14 päivää on kulunut, valitse **Dashboard → Apply for production** ja vastaa muutamaan kysymykseen testauksesta.
+
+> Jos tilisi on yritystili tai luotu ennen marraskuuta 2023, voit ohittaa tämän ja julkaista suoraan tuotantoon.
+
+## Vaihe 8 – Julkaisu kaikille (Production)
+
+1. **Test and release → Production → Countries/regions**: valitse maat (esim. kaikki).
+2. **Create new release** → lisää sama `.aab` (tai **Promote release** suljetusta testistä) → **Start rollout to Production**.
+3. Google tarkastaa pelin, yleensä muutamassa tunnissa tai päivässä (uusilla tileillä joskus jopa viikon). Saat sähköpostin, kun peli on Play Kaupassa.
+
+## Allekirjoitusavain – säilytä tarkasti!
+
+Julkaisupaketin `.aab` on allekirjoitettu **lähetysavaimella** (`upload-key.jks`). Avaimen ja salasanat saat erikseen (`SupermarketLife-upload-key.zip`).
+
+- **Tallenna se kahteen turvalliseen paikkaan** (esim. oma pilvikansio ja USB-tikku). Jokainen tuleva päivitys allekirjoitetaan samalla avaimella.
+- Älä jaa avainta tai salasanoja kenellekään äläkä lisää niitä GitHubiin (ne ovat `.gitignore`-tiedostossa).
+- Play Console hallinnoi lopullista **sovelluksen allekirjoitusavainta** (*Play App Signing*, oletuksena päällä). Jos lähetysavain katoaa, voit pyytää uutta Play Consolessa: **Setup → App signing → Request upload key reset**.
+- Halutessasi voit vaihtaa sovelluksen tunnisteen (`com.supermarketlife.sim`) omaksesi, esim. `fi.sinunnimi.supermarket`, **ennen ensimmäistä latausta**. Myöhemmin sitä ei voi muuttaa. Kerro Claudelle, niin hän vaihtaa sen ja tekee uuden paketin.
+
+## Vaihe 9 – iPhone (App Store)
+
+iOS-version kääntäminen vaatii Applen työkalut. Vaihtoehdot:
+
+**A) Oma tai lainattu Mac**
+1. Liity Apple Developer Programiin: <https://developer.apple.com/programs/> (99 $/v).
+2. Asenna Xcode (Mac App Store).
+3. Kloonaa projekti, sitten `cd supermarket-simulator && npm install && npm run ios:open`.
+4. Xcodessa: **Signing & Capabilities → Team** = oma tilisi, **Bundle Identifier** = esim. `fi.sinunnimi.supermarket`.
+5. **Product → Archive → Distribute App → App Store Connect → Upload**.
+6. App Store Connectissa (<https://appstoreconnect.apple.com>) luo sovellus, liitä tekstit (`store/listing-en.md`), kuvakaappaukset (`store/graphics/screenshots-ios/`), App Privacy -vastaukset (`store/app-content-answers.md`) ja lähetä tarkastukseen.
+
+**B) Ilman Macia: pilvipalvelu**
+Esim. **Codemagic** (<https://codemagic.io>, ilmainen kiintiö) osaa kääntää Capacitor-projektin GitHubista ja lähettää sen App Store Connectiin. Tarvitset silti Apple Developer -tilin. Claude voi tehdä valmiin `codemagic.yaml`-tiedoston, kun tili on olemassa.
+
+## Päivitykset myöhemmin
+
+1. Pyydä Claudelta muutokset. Hän nostaa versionumeron (`versionCode`) ja tekee uuden `.aab`-paketin.
+2. Play Console → **Production → Create new release** → lataa uusi `.aab` → julkaisutiedot → **Rollout**.
+
+## Mainostulot – vinkit
+
+- Välimainoksia näytetään vain taukokohdissa, enintään 10 tunnissa (`src/data/config.ts`). Liian tiheät mainokset voivat johtaa AdMobin rajoituksiin ja huonoihin arvosteluihin.
+- Palkintomainokset (vapaaehtoiset) tuottavat yleensä parhaiten ja pelaajat pitävät niistä.
+- Kun sinulla on verkkosivu, lisää siihen AdMobin antama **app-ads.txt**-tiedosto (parantaa mainostuloja).
