@@ -80,9 +80,11 @@ Supermarket Life Simulator is free to play and contains ads.
 
 ## Contact details (required)
 
-- Email: *(your support email)*
+- Developer name: **Supermarket Life Games**
+- Email: **surchi.mikael@gmail.com**
 - Website: *(optional)*
-- Privacy policy URL: *(where you host `privacy-policy.html`, see `JULKAISU.md`)*
+- Privacy policy URL: **https://github.com/mikaelomar/rgs-assets/blob/claude/supermarket-simulator-game-w6q06f/supermarket-simulator/store/privacy-policy.md**
+  (or, after turning on GitHub Pages: https://mikaelomar.github.io/rgs-assets/privacy-policy.html)
 
 ## Promo video
 

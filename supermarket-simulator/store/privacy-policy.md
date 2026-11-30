@@ -1,8 +1,8 @@
 # Privacy Policy – Supermarket Life Simulator
 
-*Effective date: 29 November 2026*
+*Effective date: 30 November 2026*
 
-This privacy policy explains how the mobile game **Supermarket Life Simulator** ("the game") handles information. The game is published by **[DEVELOPER NAME]** ("we", "us"). Contact: **[SUPPORT EMAIL]**.
+This privacy policy explains how the mobile game **Supermarket Life Simulator** ("the game") handles information. The game is published by **Supermarket Life Games** ("we", "us"). Contact: **surchi.mikael@gmail.com**.
 
 ## 1. Information the game itself stores
 
@@ -45,7 +45,7 @@ Data collected by the ads SDK is sent over encrypted connections (HTTPS) and kep
 
 ## 6. Your rights
 
-Depending on where you live (for example under the EU GDPR or the California CCPA), you may have the right to access, correct or delete personal data and to object to its processing. Because we hold no personal data ourselves, requests about advertising data are best directed to Google (<https://policies.google.com/privacy>), but you are welcome to contact us at **[SUPPORT EMAIL]** and we will help.
+Depending on where you live (for example under the EU GDPR or the California CCPA), you may have the right to access, correct or delete personal data and to object to its processing. Because we hold no personal data ourselves, requests about advertising data are best directed to Google (<https://policies.google.com/privacy>), but you are welcome to contact us at **surchi.mikael@gmail.com** and we will help.
 
 ## 7. Changes
 
@@ -53,4 +53,4 @@ We may update this policy, for example when the game gets new features. The new 
 
 ## 8. Contact
 
-**[DEVELOPER NAME]** – **[SUPPORT EMAIL]**
+**Supermarket Life Games** – **surchi.mikael@gmail.com**

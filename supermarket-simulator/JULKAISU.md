@@ -26,33 +26,31 @@ Kaikki tiedostot, joihin ohje viittaa, ovat tässä kansiossa (`store/`) tai saa
 3. Maksa 25 $ ja tee **henkilöllisyyden vahvistus** (passi tai henkilökortti). Vahvistus voi kestää muutaman päivän.
 4. Vahvista myös puhelinnumero ja sähköposti, jotka Google pyytää.
 
-## Vaihe 2 – AdMob ja omat mainostunnukset (jotta saat mainostuloja)
+## Vaihe 2 – AdMob ja omat mainostunnukset ✅ (valmis)
 
 Pelissä on nyt Googlen **testimainokset**. Niistä ei tule rahaa.
 
 1. Luo tili osoitteessa <https://admob.google.com>.
 2. **Apps → Add app → Android → "Is the app listed on a supported app store?" → No** (lisäät kauppalinkin myöhemmin). Nimi: *Supermarket Life Simulator*.
 3. Luo sovellukselle kaksi mainosyksikköä: **Interstitial** ja **Rewarded**.
-4. Lähetä Claudelle nämä kolme tunnusta (näyttävät tältä: `ca-app-pub-1234567890123456~1234567890` ja `ca-app-pub-1234567890123456/1234567890`):
-   - **App ID**
-   - **Interstitial ad unit ID**
-   - **Rewarded ad unit ID**
-
-   Claude vaihtaa ne peliin (`src/data/config.ts`, `android/.../strings.xml`, `ios/App/App/Info.plist`), kytkee testitilan pois ja tekee uuden julkaisupaketin.
+4. ✅ Tehty: pelin omat tunnukset (App ID, Interstitial ja Rewarded) ovat pelissä (`src/data/config.ts` ja `android/app/src/main/res/values/strings.xml`), ja testitila on pois päältä Androidilla.
 5. AdMobissa: **Privacy & messaging → European regulations → Create message** (GDPR-suostumus, pakollinen EU:ssa). Peli näyttää viestin automaattisesti.
 6. Kun peli on kaupassa, lisää AdMobiin kauppalinkki (**App settings → Link to app store**).
 
 > Voit julkaista pelin myös ensin testimainoksilla ja vaihtaa tunnukset päivityksessä. Testimainoksista ei kuitenkaan makseta mitään.
 
-## Vaihe 3 – Tietosuojaseloste nettiin
+## Vaihe 3 – Tietosuojaseloste nettiin ✅ (valmis)
 
-Google ja Apple vaativat julkisen osoitteen tietosuojaselosteelle (pelissä on mainoksia).
+Google ja Apple vaativat julkisen osoitteen tietosuojaselosteelle (pelissä on mainoksia). Seloste on valmiina nimellä **Supermarket Life Games** ja tukiosoitteella **surchi.mikael@gmail.com**.
 
-1. Avaa `store/privacy-policy.md` ja vaihda **[DEVELOPER NAME]** omaksi nimeksesi ja **[SUPPORT EMAIL]** sähköpostiosoitteeksi, johon pelaajat voivat ottaa yhteyttä. Tämän jälkeen aja `python3 store/make_privacy_html.py`, tai pyydä Claudea tekemään se.
-2. Julkaise sivu ilmaiseksi, esimerkiksi:
-   - **Google Sites** (helpoin): <https://sites.google.com> → uusi sivusto → liitä tekstit → **Julkaise**. Kopioi osoite.
-   - tai **GitHub Pages**: lisää `privacy-policy.html` julkiseen repositorioon ja ota Pages käyttöön.
-3. Tallenna osoite. Tarvitset sen Play Consolessa ja App Store Connectissa.
+Käytä Play Consolessa tätä osoitetta (toimii heti, julkinen GitHub-sivu):
+
+**https://github.com/mikaelomar/rgs-assets/blob/claude/supermarket-simulator-game-w6q06f/supermarket-simulator/store/privacy-policy.md**
+
+> Älä poista GitHubista haaraa `claude/supermarket-simulator-game-w6q06f`, koska osoite on sen alla.
+
+*Valinnainen, siistimpi osoite:* GitHubissa avaa **rgs-assets → Settings → Pages**, valitse kohtaan *Source* **Deploy from a branch**, haaraksi **claude/supermarket-simulator-game-w6q06f** ja kansioksi **/docs**, ja paina **Save**. Muutaman minuutin päästä seloste näkyy osoitteessa
+**https://mikaelomar.github.io/rgs-assets/privacy-policy.html**
 
 ## Vaihe 4 – Luo peli Play Consoleen
 
