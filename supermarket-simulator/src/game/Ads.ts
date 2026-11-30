@@ -1,6 +1,7 @@
 // Ads: AdMob interstitials at natural breaks (frequency-capped, ~10 per hour) and opt-in rewarded ads.
 // In the browser a demo ad overlay is shown instead so the flow can be tested.
-import { AdMob, InterstitialAdPluginEvents, RewardAdPluginEvents, AdmobConsentStatus } from '@capacitor-community/admob';
+import { AdMob, InterstitialAdPluginEvents, RewardAdPluginEvents, AdmobConsentStatus, MaxAdContentRating } from '@capacitor-community/admob';
+import type { PluginListenerHandle } from '@capacitor/core';
 import type { Game } from './Game';
 import { ADS } from '../data/config';
 import { isNative, platform } from '../core/Platform';
@@ -27,7 +28,8 @@ export class AdManager {
   async init() {
     if (!ADS.enabled || !isNative) return;
     try {
-      await AdMob.initialize({ initializeForTesting: ADS.testing });
+      // the game is for ages 13+ (Play Console target audience), so ads are limited to teen-suitable content
+      await AdMob.initialize({ initializeForTesting: this.ids().testing, maxAdContentRating: MaxAdContentRating.Teen });
       if (platform === 'ios') {
         try {
           const st = await AdMob.trackingAuthorizationStatus();
@@ -53,14 +55,14 @@ export class AdManager {
   private async prepareInterstitial() {
     if (!this.nativeOk) return;
     try {
-      await AdMob.prepareInterstitial({ adId: this.ids().interstitial, isTesting: ADS.testing });
+      await AdMob.prepareInterstitial({ adId: this.ids().interstitial, isTesting: this.ids().testing });
       this.interstitialReady = true;
     } catch { this.interstitialReady = false; }
   }
   private async prepareReward() {
     if (!this.nativeOk) return;
     try {
-      await AdMob.prepareRewardVideoAd({ adId: this.ids().rewarded, isTesting: ADS.testing });
+      await AdMob.prepareRewardVideoAd({ adId: this.ids().rewarded, isTesting: this.ids().testing });
       this.rewardReady = true;
     } catch { this.rewardReady = false; }
   }
@@ -87,6 +89,11 @@ export class AdManager {
   /** Call at natural breaks (end of day, closing the manager app, level up). */
   async maybeInterstitial(reason: string): Promise<void> {
     if (!this.canShowInterstitial()) return;
+    // in the app: only announce an ad break when an ad is actually loaded
+    if (isNative && !(this.nativeOk && this.interstitialReady)) {
+      if (this.nativeOk) this.prepareInterstitial();
+      return;
+    }
     this.showing = true;
     await this.countdown();
     this.lastInterstitial = this.now();
@@ -96,14 +103,10 @@ export class AdManager {
     try {
       if (this.nativeOk && this.interstitialReady) {
         this.interstitialReady = false;
-        await new Promise<void>((resolve) => {
-          let done = false;
-          const finish = () => { if (!done) { done = true; resolve(); } };
-          AdMob.addListener(InterstitialAdPluginEvents.Dismissed, finish);
-          AdMob.addListener(InterstitialAdPluginEvents.FailedToShow, finish);
-          AdMob.showInterstitial().catch(finish);
-          setTimeout(finish, 90000);
-        });
+        await this.untilClosed(
+          [AdMob.addListener(InterstitialAdPluginEvents.Dismissed, () => this.closed?.()), AdMob.addListener(InterstitialAdPluginEvents.FailedToShow, () => this.closed?.())],
+          () => AdMob.showInterstitial(),
+        );
       } else if (!isNative) {
         await this.demoAd(false);
       }
@@ -113,6 +116,27 @@ export class AdManager {
       this.showing = false;
     }
     void reason;
+  }
+
+  /** Called by the ad's close / failure listeners while a full-screen ad is up. */
+  private closed: (() => void) | null = null;
+
+  /** Show a full-screen ad and resolve once it is closed (or could not be shown); removes its listeners afterwards. */
+  private untilClosed(listeners: Promise<PluginListenerHandle>[], show: () => Promise<unknown>): Promise<void> {
+    return new Promise<void>((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        this.closed = null;
+        for (const l of listeners) l.then((hd) => hd.remove()).catch(() => {});
+        resolve();
+      };
+      this.closed = finish;
+      // a rejected show means it failed, or (rewarded) the player closed it before earning the reward
+      show().catch(finish);
+      setTimeout(finish, 180000); // safety net: never leave the game paused
+    });
   }
 
   private countdown(): Promise<void> {
@@ -181,8 +205,17 @@ export class AdManager {
         if (!this.rewardReady) await this.prepareReward();
         if (this.rewardReady) {
           this.rewardReady = false;
-          const item = await AdMob.showRewardVideoAd().catch(() => null);
-          ok = !!item;
+          // the reward is earned before the ad is closed: wait for the close before the game and sound continue
+          let earned = false;
+          await this.untilClosed(
+            [
+              AdMob.addListener(RewardAdPluginEvents.Rewarded, () => { earned = true; }),
+              AdMob.addListener(RewardAdPluginEvents.Dismissed, () => this.closed?.()),
+              AdMob.addListener(RewardAdPluginEvents.FailedToShow, () => this.closed?.()),
+            ],
+            () => AdMob.showRewardVideoAd().then(() => { earned = true; }),
+          );
+          ok = earned;
         } else g.ui.toast('No ad available right now, try again later.', 'info');
       } else if (!isNative) ok = await this.demoAd(true);
     } finally {

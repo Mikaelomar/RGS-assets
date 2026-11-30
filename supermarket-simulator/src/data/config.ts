@@ -33,24 +33,23 @@ export const CONFIG = {
 };
 
 /**
- * Advertising (AdMob). Replace the IDs below with your own from https://admob.google.com
- * before publishing. The defaults are Google's official TEST ids (safe to use while developing).
+ * Advertising (AdMob, https://admob.google.com). Android uses the game's own ad units.
+ * iOS still uses Google's official TEST ids: create an iOS app in AdMob and put its ids here before the App Store release.
  */
 export const ADS = {
   enabled: true,
-  /** Use test ads (MUST be false in the store release, with your real ids filled in). */
-  testing: true,
   android: {
-    appId: 'ca-app-pub-3940256099942544~3347511713',
-    interstitial: 'ca-app-pub-3940256099942544/1033173712',
-    rewarded: 'ca-app-pub-3940256099942544/5224354917',
-    banner: 'ca-app-pub-3940256099942544/6300978111',
+    /** Real ads. Never tap your own ads: AdMob can close the account for invalid clicks. */
+    testing: false,
+    appId: 'ca-app-pub-2019570815145439~4009444371', // also in android/app/src/main/res/values/strings.xml
+    interstitial: 'ca-app-pub-2019570815145439/3585551351',
+    rewarded: 'ca-app-pub-2019570815145439/2313219321',
   },
   ios: {
-    appId: 'ca-app-pub-3940256099942544~1458002511',
+    testing: true,
+    appId: 'ca-app-pub-3940256099942544~1458002511', // also in ios/App/App/Info.plist (GADApplicationIdentifier)
     interstitial: 'ca-app-pub-3940256099942544/4411468910',
     rewarded: 'ca-app-pub-3940256099942544/1712485313',
-    banner: 'ca-app-pub-3940256099942544/2934735716',
   },
   /** Target number of interstitial ads per hour of play (shown only at natural breaks). */
   interstitialsPerHour: 10,
