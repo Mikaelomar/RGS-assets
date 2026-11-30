@@ -52,6 +52,7 @@ Pelin omat tallennukset pysyvät puhelimessa, joten niitä ei ilmoiteta.
 - Rahoitusominaisuudet (Financial features): **Ei mitään**
 - Terveys (Health): **Ei mitään**
 - Mainostunnus (Advertising ID): **Kyllä, sovellus käyttää mainostunnusta**: tarkoitus **Mainonta tai markkinointi** ja **Analytiikka**. (AdMob lisää tarvittavan `AD_ID`-luvan automaattisesti.)
+- Etualapalvelut (Foreground service permissions): peli ei käytä niitä itse. Jos Play Console kysyy, `FOREGROUND_SERVICE`-lupa tulee Googlen mainos-SDK:n mukana (WorkManager) eikä sille ole tyyppiä, joten valitse **None / ei mitään**.
 
 ---
 

@@ -67,7 +67,7 @@ Käytä Play Consolessa tätä osoitetta (toimii heti, julkinen GitHub-sivu):
 | App name, Short description, Full description | `store/listing-en.md` |
 | App icon (512 × 512) | `store/graphics/icon-512.png` |
 | Feature graphic (1024 × 500) | `store/graphics/feature-graphic.png` |
-| Phone screenshots (2–8 kpl) | `store/graphics/screenshots/` |
+| Phone screenshots (2–8 kpl) | `store/graphics/screenshots/` (tekstitetyt) tai `SupermarketLife-kauppakuvat.zip` → `android-no-text` (ilman tekstejä) |
 | Video | trailerin YouTube-linkki (lataa `trailer_16x9.mp4` YouTubeen, näkyvyys *Julkinen* tai *Listaamaton*) |
 
 Lisää suomenkielinen kuvaus kohdasta **Manage translations** (`store/listing-fi.md`).
@@ -115,7 +115,7 @@ iOS-version kääntäminen vaatii Applen työkalut. Vaihtoehdot:
 3. Kloonaa projekti, sitten `cd supermarket-simulator && npm install && npm run ios:open`.
 4. Xcodessa: **Signing & Capabilities → Team** = oma tilisi, **Bundle Identifier** = esim. `fi.sinunnimi.supermarket`.
 5. **Product → Archive → Distribute App → App Store Connect → Upload**.
-6. App Store Connectissa (<https://appstoreconnect.apple.com>) luo sovellus, liitä tekstit (`store/listing-en.md`), kuvakaappaukset (`store/graphics/screenshots-ios/`), App Privacy -vastaukset (`store/app-content-answers.md`) ja lähetä tarkastukseen.
+6. App Store Connectissa (<https://appstoreconnect.apple.com>) luo sovellus, liitä tekstit (`store/listing-en.md`), kuvakaappaukset (`SupermarketLife-kauppakuvat.zip` → kansiot `iphone-6.9` ja `ipad-13`), App Privacy -vastaukset (`store/app-content-answers.md`) ja lähetä tarkastukseen.
 
 **B) Ilman Macia: pilvipalvelu**
 Esim. **Codemagic** (<https://codemagic.io>, ilmainen kiintiö) osaa kääntää Capacitor-projektin GitHubista ja lähettää sen App Store Connectiin. Tarvitset silti Apple Developer -tilin. Claude voi tehdä valmiin `codemagic.yaml`-tiedoston, kun tili on olemassa.

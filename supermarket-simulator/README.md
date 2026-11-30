@@ -93,7 +93,7 @@ Valmiit materiaalit ovat kansiossa **[store/](store/)**:
 - `listing-en.md`, `listing-fi.md`: kauppasivun tekstit (nimi, lyhyt ja pitkä kuvaus, avainsanat, julkaisutiedot)
 - `privacy-policy.md` / `.html`: tietosuojaseloste (julkaise netissä, osoite tarvitaan kaupoissa)
 - `app-content-answers.md`: vastaukset Play Consolen Data safety-, ikäluokitus- ja muihin lomakkeisiin sekä App Store -tietosuojakyselyyn
-- `graphics/`: kuvake 512 × 512, esittelykuva 1024 × 500, kuvakaappaukset (Android ja iPhone)
+- `graphics/`: kuvake 512 × 512 (Play) ja 1024 × 1024 (App Store), esittelykuva 1024 × 500, Android-kuvakaappaukset 1920 × 1080
 
 Julkaisupaketti tehdään komennolla `npm run android:bundle`. Se tarvitsee allekirjoitusavaimen ja tiedoston `android/keystore.properties`, joka ei mene gitiin:
 ```
