@@ -67,7 +67,8 @@ Käytä Play Consolessa tätä osoitetta (toimii heti, julkinen GitHub-sivu):
 | App name, Short description, Full description | `store/listing-en.md` |
 | App icon (512 × 512) | `store/graphics/icon-512.png` |
 | Feature graphic (1024 × 500) | `store/graphics/feature-graphic.png` |
-| Phone screenshots (2–8 kpl) | `store/graphics/screenshots/` (tekstitetyt) tai `SupermarketLife-kauppakuvat.zip` → `android-no-text` (ilman tekstejä) |
+| Phone screenshots (Google sallii 2–8 kpl) | `store/graphics/screenshots/` kuvat **01–08**. Joulukuussa voit vaihtaa jonkin niistä kuvaan `09_christmas`. Ilman tekstejä: `SupermarketLife-kauppakuvat.zip` → `android-no-text` |
+| Tablet screenshots (7" ja 10", vapaaehtoinen) | samat kuvat, enintään 8 kpl / koko |
 | Video | trailerin YouTube-linkki (lataa `trailer_16x9.mp4` YouTubeen, näkyvyys *Julkinen* tai *Listaamaton*) |
 
 Lisää suomenkielinen kuvaus kohdasta **Manage translations** (`store/listing-fi.md`).

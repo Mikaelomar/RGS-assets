@@ -65,6 +65,11 @@ Open the doors of your very own supermarket! Start with a tiny corner shop and g
 
 Supermarket Life Simulator is free to play and contains ads.
 
+## Release notes – version 1.5.1
+
+• New app icon
+• Friendlier, smiling customers and staff
+
 ## Release notes – version 1.5.0
 
 • Lane numbers on every checkout

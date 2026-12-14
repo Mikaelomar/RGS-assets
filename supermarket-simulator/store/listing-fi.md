@@ -54,6 +54,11 @@ Avaa oman supermarketin ovet! Aloita pienestä kulmakaupasta ja kasvata siitä a
 
 Peli on ilmainen ja sisältää mainoksia. Pelin kieli on englanti.
 
+## Julkaisutiedot – versio 1.5.1
+
+• Uusi sovelluskuvake
+• Asiakkaat ja työntekijät hymyilevät
+
 ## Julkaisutiedot – versio 1.5.0
 
 • Kassoille kaistanumerot
