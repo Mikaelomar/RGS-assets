@@ -17,7 +17,9 @@ const SHOTS = [
   { id: '01_store', shot: 'enter', t: 0.5, cap: { kick: 'RUN YOUR OWN', big: 'SUPERMARKET', pos: 'bottom' } },
   { id: '02_shelves', shot: 'stock', t: 2.6, cap: { kick: 'KEEP THE', big: 'SHELVES FULL', color: 'green', pos: 'top', topP: '17%' } },
   { id: '03_checkout', shot: 'checkout', t: 3.75, cap: { kick: 'SCAN ITEMS &', big: 'GET PAID', color: 'gold', pos: 'top', topP: '22%' } },
-  { id: '04_cash', shot: 'cash', t: 3.55, cap: { kick: 'COUNT THE', big: 'CHANGE', color: 'green', pos: 'top', topP: '22%' } },
+  { id: '04_cash', shot: 'cash', t: 3.55, cap: { kick: 'COUNT THE', big: 'CHANGE', color: 'green', pos: 'top', topP: '22%' },
+    // short iPhone screen: one line, so it stays above the cash drawer
+    capByDevice: { iphone: { big: 'COUNT THE CHANGE', color: 'green', pos: 'top', topP: '17%' } } },
   { id: '05_products', shot: 'aisle', t: 2.2, cap: { kick: 'SELL', big: '130+ PRODUCTS', color: 'blue', pos: 'bottom' } },
   { id: '06_deliveries', shot: 'truck', t: 3.3, cap: { kick: 'UNLOAD', big: 'DELIVERIES', pos: 'top' } },
   { id: '07_staff', shot: 'staff', t: 2.0, cap: { kick: 'HIRE', big: 'YOUR TEAM', color: 'blue', pos: 'top' } },
@@ -83,7 +85,7 @@ for (const dev of which.filter((d) => DEVICES[d])) {
     // clean version (no marketing caption) and captioned version
     await caption(page, null, false);
     await page.screenshot({ path: `${STORE}/${D.dir}/clean/${s.id}.png` });
-    await caption(page, s.cap, false);
+    await caption(page, s.capByDevice?.[dev] ?? s.cap, false);
     await page.screenshot({ path: `${STORE}/${D.dir}/${s.id}.png` });
     console.log(dev, s.id, ((Date.now() - t0) / 1000).toFixed(1) + 's');
   }
