@@ -177,7 +177,10 @@ function buildGeometry(l: HumanLook): THREE.BufferGeometry {
   }
   // nose + mouth
   b.sphere(0.01 * H, skin, 0, hy - 0.006 * H, 0.06 * H, { bone: B.head, sx: 0.8, sy: 1.3, sz: 1.1, ws: 7, hs: 5 });
-  b.box(0.026 * H, 0.0055 * H, 0.004 * H, f ? '#b5525a' : '#9b5a52', 0, hy - 0.027 * H, 0.0565 * H, { bone: B.head });
+  // a friendly smile: flat middle, corners turned up
+  const mouth = f ? '#b5525a' : '#9b5a52';
+  b.box(0.014 * H, 0.0056 * H, 0.004 * H, mouth, 0, hy - 0.0285 * H, 0.0575 * H, { bone: B.head });
+  for (const s of [-1, 1]) b.box(0.01 * H, 0.0056 * H, 0.004 * H, mouth, s * 0.0105 * H, hy - 0.0262 * H, 0.0562 * H, { bone: B.head, rz: s * 0.55, ry: s * -0.3 });
   if (l.glasses) {
     for (const s of [-1, 1]) b.torus(0.0125 * H, 0.0018 * H, '#1d1d1d', s * 0.022 * H, hy + 0.008 * H, 0.059 * H, { bone: B.head, rs: 4, ts: 10 });
     b.box(0.012 * H, 0.002 * H, 0.002 * H, '#1d1d1d', 0, hy + 0.009 * H, 0.06 * H, { bone: B.head });

@@ -194,8 +194,9 @@
       TR.vignette(0);
       Math.random = mulberry(77);
       const q = G.furniture.local(f, -1.4, 0, 0.85);
-      const cu = TR.checkoutCustomer(q.x, q.z, 9, 'card', true);
-      cu.pay = 'card';
+      const pay = TR.payCash ? 'cash' : 'card';
+      const cu = TR.checkoutCustomer(q.x, q.z, 9, pay, true);
+      cu.pay = pay;
       // pick tasty-looking products for the belt
       const pids = ['milk', 'apple', 'cereal', 'cola', 'bread', 'cheese', 'banana', 'eggs', 'chips'];
       const PM = (await import('/src/data/products.ts')).PRODUCT_MAP;
@@ -210,6 +211,8 @@
       TR.counter = c;
       TR.nextScan = 0.45;
       TR.charged = false;
+      TR.payAt = undefined;
+      TR.counted = TR.gave = false;
       TR.caption({ kick: 'SCAN ITEMS &', big: 'GET PAID', color: 'gold', pos: 'top', topP: P() ? '30%' : '22%', from: 0.2, to: 5.85 });
     },
     frame(t) {
@@ -236,6 +239,19 @@
           sfx('chaching', t + 1.3, 0.9);
         }
       }
+      // cash: the register counts the change, then the player hands it over
+      if (c.phase === 'pay' && c.serving?.pay === 'cash' && TR.payAt !== undefined && t >= TR.payAt) {
+        const press = (sel) => {
+          const b = document.querySelector(sel);
+          if (!b) return false;
+          const r = b.getBoundingClientRect();
+          TR.tapAt = [r.x + r.width / 2, r.y + r.height / 2, t];
+          b.click();
+          return true;
+        };
+        if (!TR.counted && press('.drawer .autocount')) { TR.counted = t; sfx('click', t, 0.7); sfx('coins', t + 0.05, 0.8); }
+        else if (TR.counted && !TR.gave && t >= TR.counted + 1.1 && press('.drawer .give')) { TR.gave = t; sfx('chaching', t + 0.1, 0.9); }
+      }
       if (c.phase === 'pay' && TR.payAt === undefined) { TR.payAt = t + 0.55; sfx('drawer', t, 0.6); }
     },
     after(t) {
@@ -245,6 +261,18 @@
         TR.tapFx(tp[0], tp[1], k * 0.95, 0.6 + (1 - k) * 0.7);
       } else TR.tapFx(0, 0, 0);
     },
+  };
+
+  // ---------------------------------------------------------------- cash payment: the drawer counts the change
+  S.cash = {
+    name: 'cash', dur: 6.0,
+    async setup() {
+      TR.payCash = true;
+      try { await S.checkout.setup(); } finally { TR.payCash = false; }
+      TR.caption({ kick: 'COUNT THE', big: 'CHANGE', color: 'green', pos: 'top', topP: P() ? '30%' : '22%', from: 0.2, to: 5.85 });
+    },
+    frame: (t) => S.checkout.frame(t),
+    after: (t) => S.checkout.after(t),
   };
 
   // ---------------------------------------------------------------- S5: ordering on the phone app

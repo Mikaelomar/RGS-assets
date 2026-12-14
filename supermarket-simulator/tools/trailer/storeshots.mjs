@@ -15,13 +15,14 @@ const DEVICES = {
 };
 const SHOTS = [
   { id: '01_store', shot: 'enter', t: 0.5, cap: { kick: 'RUN YOUR OWN', big: 'SUPERMARKET', pos: 'bottom' } },
-  { id: '02_checkout', shot: 'checkout', t: 3.75, cap: { kick: 'SCAN ITEMS &', big: 'GET PAID', color: 'gold', pos: 'top', topP: '22%' } },
-  { id: '03_aisle', shot: 'aisle', t: 2.2, cap: { kick: 'SELL', big: '130+ PRODUCTS', color: 'blue', pos: 'bottom' } },
-  { id: '04_stock', shot: 'stock', t: 2.6, cap: { kick: 'KEEP THE', big: 'SHELVES FULL', color: 'green', pos: 'top', topP: '17%' } },
-  { id: '05_order', shot: 'order', t: 2.3, cap: { kick: 'ORDER', big: 'FRESH STOCK', color: 'blue', pos: 'bottom' } },
-  { id: '06_staff', shot: 'staff', t: 2.0, cap: { kick: 'HIRE', big: 'YOUR TEAM', color: 'blue', pos: 'top' } },
-  { id: '07_mega', shot: 'grow', t: 5.2, cap: { kick: 'FROM CORNER SHOP TO', big: 'MEGA HYPERMARKET', color: 'gold', pos: 'top' } },
-  { id: '08_christmas', shot: 'xmas', t: 2.4, cap: { kick: 'SEASONAL', big: 'EVENTS', color: 'green', pos: 'bottom' } },
+  { id: '02_shelves', shot: 'stock', t: 2.6, cap: { kick: 'KEEP THE', big: 'SHELVES FULL', color: 'green', pos: 'top', topP: '17%' } },
+  { id: '03_checkout', shot: 'checkout', t: 3.75, cap: { kick: 'SCAN ITEMS &', big: 'GET PAID', color: 'gold', pos: 'top', topP: '22%' } },
+  { id: '04_cash', shot: 'cash', t: 3.55, cap: { kick: 'COUNT THE', big: 'CHANGE', color: 'green', pos: 'top', topP: '22%' } },
+  { id: '05_products', shot: 'aisle', t: 2.2, cap: { kick: 'SELL', big: '130+ PRODUCTS', color: 'blue', pos: 'bottom' } },
+  { id: '06_deliveries', shot: 'truck', t: 3.3, cap: { kick: 'UNLOAD', big: 'DELIVERIES', pos: 'top' } },
+  { id: '07_staff', shot: 'staff', t: 2.0, cap: { kick: 'HIRE', big: 'YOUR TEAM', color: 'blue', pos: 'top' } },
+  { id: '08_grow', shot: 'grow', t: 5.2, cap: { kick: 'FROM CORNER SHOP TO', big: 'MEGA HYPERMARKET', color: 'gold', pos: 'top' } },
+  { id: '09_christmas', shot: 'xmas', t: 2.4, cap: { kick: 'SEASONAL', big: 'EVENTS', color: 'green', pos: 'bottom' } },
 ];
 const which = (args.devices ?? 'android,iphone,ipad,feature').split(',');
 const only = args.only ? args.only.split(',') : null;
@@ -38,6 +39,8 @@ async function openGame(w, h, dpr, aspect) {
   await page.addScriptTag({ path: SP + '/trailer_page.js' });
   await page.addScriptTag({ path: SP + '/trailer_shots.js' });
   await page.evaluate((a) => { TR.aspect = a; return TR.init(); }, aspect);
+  // store screenshots: no 'customers are waiting' reminder card in the corner
+  await page.evaluate(() => { window.game.checkout.waitingCustomers = () => 0; });
   return { ctx, page };
 }
 
