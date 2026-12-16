@@ -1,0 +1,131 @@
+// First-person player (port of game/Player.ts): walking / running with collisions, head bob, the camera.
+using UnityEngine;
+
+namespace Supermarket
+{
+    [RequireComponent(typeof(CharacterController))]
+    public class PlayerController : MonoBehaviour
+    {
+        public const float EYE = 1.62f, RADIUS = 0.3f, WALK = 3f, RUN = 5f;
+        public Camera cam;
+        public GameInput input;
+        public CharacterController cc;
+        /// <summary>Web-space yaw and pitch in radians (yaw 0 looks along web -z, i.e. into the store).</summary>
+        public float yaw, pitch;
+        public float speedMul = 1;
+        public bool locked; // camera controlled elsewhere (menus, checkout)
+        public bool moving;
+        Vector3 vel;
+        float vy, bobPhase;
+        // play area like the web version (web x0, x1, z0, z1)
+        public Vector4 bounds = new Vector4(-60, 135, -52, 19.2f);
+
+        /// <summary>Position in web space (x, y, z).</summary>
+        public Vector3 WebPos => WS.FromU(transform.position);
+        public Vector2 WebXZ { get { var p = WebPos; return new Vector2(p.x, p.z); } }
+
+        public static PlayerController Create(Transform parent, GameInput input, PlayerPose pose)
+        {
+            var go = new GameObject("Player");
+            go.transform.SetParent(parent, false);
+            go.transform.position = WS.U(pose.x, pose.y + 0.05f, pose.z);
+            var cc = go.AddComponent<CharacterController>();
+            cc.radius = RADIUS;
+            cc.height = 1.8f;
+            cc.center = new Vector3(0, 0.9f, 0);
+            cc.stepOffset = 0.3f;
+            cc.slopeLimit = 50;
+            cc.skinWidth = 0.02f;
+            cc.minMoveDistance = 0;
+            var p = go.AddComponent<PlayerController>();
+            p.cc = cc;
+            p.input = input;
+            p.yaw = pose.yaw;
+            p.pitch = pose.pitch;
+
+            var camGo = new GameObject("Camera");
+            camGo.tag = "MainCamera";
+            camGo.transform.SetParent(go.transform, false);
+            camGo.transform.localPosition = new Vector3(0, EYE, 0);
+            var cam = camGo.AddComponent<Camera>();
+            cam.nearClipPlane = 0.05f;
+            cam.farClipPlane = 600;
+            cam.fieldOfView = 70;
+            cam.clearFlags = CameraClearFlags.Skybox;
+            camGo.AddComponent<AudioListener>();
+            p.cam = cam;
+            p.ApplyCamera(0);
+            return p;
+        }
+
+        static float DampTo(float a, float b, float k, float dt) => a + (b - a) * (1 - Mathf.Exp(-k * dt));
+
+        void Update()
+        {
+            float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            if (locked) return;
+            yaw -= input.look.x;
+            pitch = Mathf.Clamp(pitch + input.look.y, -1.45f, 1.45f);
+            bool run = input.Running;
+            float speed = (run ? RUN : WALK) * speedMul;
+            // web forward = (-sin yaw, -cos yaw), right = (cos yaw, -sin yaw)
+            float fx = -Mathf.Sin(yaw), fz = -Mathf.Cos(yaw);
+            float rx = Mathf.Cos(yaw), rz = -Mathf.Sin(yaw);
+            float tvx = (fx * input.move.y + rx * input.move.x) * speed;
+            float tvz = (fz * input.move.y + rz * input.move.x) * speed;
+            vel.x = DampTo(vel.x, tvx, 12, dt);
+            vel.z = DampTo(vel.z, tvz, 12, dt);
+
+            Vector3 before = transform.position;
+            vy = cc.isGrounded ? -1f : vy - 18f * dt;
+            // web velocity -> Unity (z mirrored)
+            cc.Move(new Vector3(vel.x, vy, -vel.z) * dt);
+            // keep inside the play area
+            var w = WebPos;
+            float cx = Mathf.Clamp(w.x, bounds.x, bounds.y), cz = Mathf.Clamp(w.z, bounds.z, bounds.w);
+            if (cx != w.x || cz != w.z)
+            {
+                cc.enabled = false;
+                transform.position = WS.U(cx, w.y, cz);
+                cc.enabled = true;
+            }
+            if (transform.position.y < -5) // fell out of the world
+            {
+                cc.enabled = false;
+                transform.position = WS.U(6.5f, 0.1f, 3.6f);
+                cc.enabled = true;
+            }
+            Vector3 d = transform.position - before;
+            float moved = new Vector2(d.x, d.z).magnitude;
+            float spd = moved / Mathf.Max(dt, 1e-4f);
+            moving = spd > 0.4f;
+            if (moving) bobPhase += dt * spd * 2.1f;
+            else bobPhase = DampTo(bobPhase, Mathf.Round(bobPhase / Mathf.PI) * Mathf.PI, 6, dt);
+            ApplyCamera(dt);
+        }
+
+        void ApplyCamera(float dt)
+        {
+            float bob = Mathf.Sin(bobPhase * 2) * 0.03f * (moving ? 1f : 0.3f);
+            cam.transform.localPosition = new Vector3(0, EYE + bob, 0);
+            // the body turns with the yaw, the camera pitches; web pitch up = Unity negative X rotation
+            transform.rotation = WS.Yaw(yaw);
+            cam.transform.localRotation = Quaternion.Euler(-pitch * Mathf.Rad2Deg, 0, Mathf.Sin(bobPhase) * 0.004f * Mathf.Rad2Deg);
+        }
+
+        /// <summary>Teleports the player (web coordinates).</summary>
+        public void SetPose(float x, float z, float yawRad, float pitchRad = 0)
+        {
+            cc.enabled = false;
+            transform.position = WS.U(x, 0.05f, z);
+            cc.enabled = true;
+            yaw = yawRad;
+            pitch = pitchRad;
+            vel = Vector3.zero;
+            ApplyCamera(0);
+        }
+
+        /// <summary>Ray from the eye through the screen center (Unity space).</summary>
+        public Ray Ray() => new Ray(cam.transform.position, cam.transform.forward);
+    }
+}

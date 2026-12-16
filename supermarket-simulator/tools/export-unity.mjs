@@ -107,6 +107,59 @@ const result = await page.evaluate(async () => {
   }
   const furnitureBin = serialize(meshes.splice(0));
 
+  // city: street, sidewalks, neighbor buildings, trees, lamps and the billboard, baked to world space.
+  // One mesh per three.js mesh with its material settings; textures are exported once each (city_N.png).
+  const texPng = (t) => {
+    const img = t.image;
+    if (img && img.toDataURL) return img.toDataURL('image/png').split(',')[1];
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    c.getContext('2d').drawImage(img, 0, 0);
+    return c.toDataURL('image/png').split(',')[1];
+  };
+  const stub = { registerOutdoor() {}, registerNightGlow(m, k) { m.userData.nightGlow = k; }, registerNightOnly(o) { o.userData.nightOnly = true; } };
+  const C = new city.City(stub);
+  C.group.updateMatrixWorld(true);
+  const carParts = new Set();
+  for (const car of C.cars) car.mesh.traverse((o) => carParts.add(o));
+  const cityTex = {};
+  const texIds = new Map();
+  // suffix _n marks normal maps for the Unity texture importer
+  const texName = (t, suffix = '') => {
+    if (!t) return null;
+    let n = texIds.get(t);
+    if (!n) { n = 'city_' + texIds.size + suffix; texIds.set(t, n); cityTex[n] = texPng(t); }
+    return n;
+  };
+  const cityMeshes = [];
+  C.group.traverse((o) => {
+    if (!o.isMesh || carParts.has(o)) return;
+    const g = o.geometry.clone();
+    g.applyMatrix4(o.matrixWorld);
+    const m = o.material;
+    const name = 'city/' + cityMeshes.length;
+    addMesh(name, g);
+    cityMeshes.push({
+      name, map: texName(m.map), normalMap: texName(m.normalMap, '_n'), emissiveMap: texName(m.emissiveMap, '_e'),
+      color: '#' + m.color.getHexString(), emissive: m.emissive ? '#' + m.emissive.getHexString() : null,
+      roughness: m.roughness ?? 1, metalness: m.metalness ?? 0, vertexColors: !!m.vertexColors,
+      additive: m.blending === 2, transparent: !!m.transparent, opacity: m.opacity,
+      nightGlow: m.userData.nightGlow ?? null, nightOnly: !!o.userData.nightOnly,
+      cast: !!o.castShadow, receive: !!o.receiveShadow,
+    });
+  });
+  // traffic: one car model per paint color, at the origin facing +z (web)
+  const GB = await import('/src/gfx/GeoBuilder.ts');
+  const carColors = ['#c62828', '#1565c0', '#f5f5f5', '#212121', '#9e9e9e', '#2e7d32', '#f9a825', '#6a1b9a'];
+  for (const col of carColors) {
+    const b = new GB.GeoBuilder();
+    C.carGeometry(b, 0, 0, col, 0);
+    addMesh('car/' + col.slice(1), b.build());
+  }
+  const cityBin = serialize(meshes.splice(0));
+  const cityJson = JSON.stringify({ meshes: cityMeshes, cars: carColors.map((c) => 'car/' + c.slice(1)) }, null, 1);
+
   // ---------------------------------------------------------------- textures
   const png = (canvas) => canvas.toDataURL('image/png').split(',')[1];
   const productAtlasPng = png(Art.productAtlas.canvas);
@@ -146,13 +199,57 @@ const result = await page.evaluate(async () => {
     startState: strip(newgame.createNewGame('SuperMart')),
     atlas: { size: Art.productAtlas.size, tile: Art.productAtlas.tile, cols: Art.productAtlas.cols, art },
   };
-  return { data: JSON.stringify(data, null, 1), productsBin, productsLowBin, furnitureBin, productAtlasPng, boxAtlasPng, furnMissing, counts: { products: products.PRODUCTS.length, furniture: furniture.FURNITURE.length } };
+  return {
+    data: JSON.stringify(data, null, 1), productsBin, productsLowBin, furnitureBin, cityBin, cityJson, cityTex, productAtlasPng, boxAtlasPng, furnMissing,
+    counts: { products: products.PRODUCTS.length, furniture: furniture.FURNITURE.length, city: cityMeshes.length, cityTextures: Object.keys(cityTex).length },
+  };
 });
+
+// surface textures of the building and the street (same generators and settings as Building.ts / City.ts)
+const textures = await page.evaluate(async () => {
+  const T = await import('/src/gfx/Textures.ts');
+  const out = {};
+  const png = (tex) => {
+    if (!tex) return null;
+    const img = tex.image;
+    if (img && img.toDataURL) return img.toDataURL('image/png').split(',')[1];
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    c.getContext('2d').drawImage(img, 0, 0);
+    return c.toDataURL('image/png').split(',')[1];
+  };
+  const put = (name, t) => {
+    if (t && t.isTexture) { out[name] = png(t); return; }
+    out[name] = png(t.map);
+    if (t.normalMap) out[name + '_n'] = png(t.normalMap);
+    if (t.emissiveMap) out[name + '_e'] = png(t.emissiveMap);
+  };
+  put('floor_sales', T.floorTiles({ base: '#e3ded4', alt: '#d8d3c8', grout: '#a59f94', tiles: 4, seed: 3 }));
+  put('floor_vinyl', T.floorTiles({ base: '#d9dee2', alt: '#d2d8dc', grout: '#b8c0c6', tiles: 4, seed: 8 }));
+  put('floor_small', T.floorTiles({ base: '#f6f7f8', alt: '#eef0f2', grout: '#c4c9cd', tiles: 8, seed: 5 }));
+  put('brick', T.brick({ color: '#a45843' }));
+  put('plaster', T.plaster('#ffffff', 256, 0.04));
+  put('roof', T.concrete({ color: '#74777a', size: 256 }));
+  put('concrete', T.concrete({ color: '#a5a29c', lines: true }));
+  put('wood', T.woodPlanks({ color: '#b98a5a' }));
+  put('ceiling', T.ceilingTiles());
+  return out;
+});
+const TEXDIR = path.join(OUT, 'Textures');
+fs.mkdirSync(TEXDIR, { recursive: true });
+for (const [name, b64] of Object.entries(textures)) if (b64) fs.writeFileSync(path.join(TEXDIR, name + '.png'), Buffer.from(b64, 'base64'));
+console.log('textures:', Object.keys(textures).filter((k) => textures[k]).join(' '));
 
 fs.writeFileSync(path.join(OUT, 'data.json'), result.data);
 fs.writeFileSync(path.join(OUT, 'products.bytes'), Buffer.from(result.productsBin, 'base64'));
 fs.writeFileSync(path.join(OUT, 'products_low.bytes'), Buffer.from(result.productsLowBin, 'base64'));
 fs.writeFileSync(path.join(OUT, 'furniture.bytes'), Buffer.from(result.furnitureBin, 'base64'));
+fs.writeFileSync(path.join(OUT, 'city.bytes'), Buffer.from(result.cityBin, 'base64'));
+fs.writeFileSync(path.join(OUT, 'city_info.json'), result.cityJson); // not city.json: Resources.Load ignores extensions
+const CITYDIR = path.join(OUT, 'City');
+fs.mkdirSync(CITYDIR, { recursive: true });
+for (const [name, b64] of Object.entries(result.cityTex)) if (b64) fs.writeFileSync(path.join(CITYDIR, name + '.png'), Buffer.from(b64, 'base64'));
 fs.writeFileSync(path.join(OUT, 'product_atlas.png'), Buffer.from(result.productAtlasPng, 'base64'));
 if (result.boxAtlasPng) fs.writeFileSync(path.join(OUT, 'box_atlas.png'), Buffer.from(result.boxAtlasPng, 'base64'));
 for (const f of fs.readdirSync(OUT)) console.log(f.padEnd(22), (fs.statSync(path.join(OUT, f)).size / 1024).toFixed(0), 'KB');
