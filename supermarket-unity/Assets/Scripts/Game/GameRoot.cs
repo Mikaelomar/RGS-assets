@@ -1,5 +1,5 @@
 // Starts the game in any scene: loads the data exported from the web version, builds the world
-// (city, store, furniture, stock), the player and the HUD, and runs the clock and the day/night cycle.
+// (city, store, furniture, stock), the player, the HUD and the people, and runs the clock and the day/night cycle.
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -17,6 +17,8 @@ namespace Supermarket
         public GameInput input;
         public PlayerController player;
         public Hud hud;
+        /// <summary>Pedestrians, shoppers and the cashier (realistic Rocketbox characters).</summary>
+        public PeopleDemo people;
         /// <summary>Fill the shelves with products so the store looks alive (until ordering works in the Unity version).</summary>
         public bool demoStock = true;
         float minuteAcc;
@@ -36,6 +38,7 @@ namespace Supermarket
             I = this;
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
+            QualitySettings.skinWeights = SkinWeights.FourBones; // the characters are skinned with up to 4 bones per vertex
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             if (Application.isMobilePlatform) Screen.orientation = ScreenOrientation.AutoRotation;
         }
@@ -71,6 +74,8 @@ namespace Supermarket
 
             dayNight.Tick(state.minutes, player.transform.position, 0);
             SetupReflections();
+            // after the reflection probe was rendered, so nobody is baked into the reflections
+            people = PeopleDemo.Create(this);
         }
 
         /// <summary>A scene made with "New Scene" has its own camera and light: ours replace them.</summary>
@@ -193,6 +198,7 @@ namespace Supermarket
             dayNight.Tick(state.minutes, player.transform.position, dt);
             store.doorAgents.Clear();
             store.doorAgents.Add(player.WebXZ);
+            if (people != null) people.Tick(dt);
         }
 
         void NextDay()

@@ -1,0 +1,216 @@
+{
+ "skeletons": [
+  {
+   "name": "f",
+   "fbx": "dl/Avatars/Adults/Female_Adult_01/Export/Female_Adult_01.fbx"
+  },
+  {
+   "name": "m",
+   "fbx": "dl/Avatars/Adults/Male_Adult_01/Export/Male_Adult_01.fbx"
+  }
+ ],
+ "clips": [
+  {
+   "name": "f_walk",
+   "file": "dl/Animations/all_animations_max_motextr_xy/f_walk_neutral_01.max.fbx",
+   "loop": true,
+   "locomotion": true
+  },
+  {
+   "name": "f_stroll",
+   "file": "dl/Animations/all_animations_max_motextr_xy/f_walk_slow_01.max.fbx",
+   "loop": true,
+   "locomotion": true
+  },
+  {
+   "name": "f_idle",
+   "file": "dl/Animations/all_animations_max_motextr_static/f_idle_neutral_01.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "f_idle2",
+   "file": "dl/Animations/all_animations_max_motextr_static/f_idle_neutral_02.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "f_look",
+   "file": "dl/Animations/all_animations_max_motextr_static/f_idle_look_around_01.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "f_wait",
+   "file": "dl/Animations/all_animations_max_motextr_static/f_idle_waiting_01.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "f_phone",
+   "file": "dl/Animations/all_animations_max_motextr_static/f_cell_phone_textmessage.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "f_take",
+   "file": "dl/Animations/all_animations_max_motextr_static/f_documents_take.max.fbx",
+   "loop": false,
+   "locomotion": false
+  },
+  {
+   "name": "f_work",
+   "file": "dl/Animations/all_animations_max_motextr_static/f_work_mid.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "f_work_table",
+   "file": "dl/Animations/all_animations_max_motextr_static/f_work_table.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "f_crouch",
+   "file": "dl/Animations/all_animations_max_motextr_static/f_crouch_idle.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "f_wave",
+   "file": "dl/Animations/all_animations_max_motextr_static/f_wave_01.max.fbx",
+   "loop": false,
+   "locomotion": false
+  },
+  {
+   "name": "f_talk",
+   "file": "dl/Animations/all_animations_max_motextr_static/f_gestic_talk_neutral_01.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "f_listen",
+   "file": "dl/Animations/all_animations_max_motextr_static/f_gestic_listen_neutral_01.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "f_bag",
+   "file": "dl/Animations/all_animations_max_motextr_static/f_hold_bag_idle_01.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "m_walk",
+   "file": "dl/Animations/all_animations_max_motextr_xy/m_walk_neutral_01.max.fbx",
+   "loop": true,
+   "locomotion": true
+  },
+  {
+   "name": "m_stroll",
+   "file": "dl/Animations/all_animations_max_motextr_xy/m_walk_slow_01.max.fbx",
+   "loop": true,
+   "locomotion": true
+  },
+  {
+   "name": "m_idle",
+   "file": "dl/Animations/all_animations_max_motextr_static/m_idle_neutral_01.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "m_idle2",
+   "file": "dl/Animations/all_animations_max_motextr_static/m_idle_neutral_02.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "m_look",
+   "file": "dl/Animations/all_animations_max_motextr_static/m_idle_look_around_01.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "m_wait",
+   "file": "dl/Animations/all_animations_max_motextr_static/m_idle_waiting_01.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "m_phone",
+   "file": "dl/Animations/all_animations_max_motextr_static/m_cell_phone_textmessage.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "m_take",
+   "file": "dl/Animations/all_animations_max_motextr_static/m_documents_take.max.fbx",
+   "loop": false,
+   "locomotion": false
+  },
+  {
+   "name": "m_work",
+   "file": "dl/Animations/all_animations_max_motextr_static/m_work_mid.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "m_work_table",
+   "file": "dl/Animations/all_animations_max_motextr_static/m_work_table.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "m_crouch",
+   "file": "dl/Animations/all_animations_max_motextr_static/m_crouch_idle.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "m_wave",
+   "file": "dl/Animations/all_animations_max_motextr_static/m_wave_01.max.fbx",
+   "loop": false,
+   "locomotion": false
+  },
+  {
+   "name": "m_talk",
+   "file": "dl/Animations/all_animations_max_motextr_static/m_gestic_talk_neutral_01.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "m_listen",
+   "file": "dl/Animations/all_animations_max_motextr_static/m_gestic_listen_neutral_01.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  },
+  {
+   "name": "m_bag",
+   "file": "dl/Animations/all_animations_max_motextr_static/m_hold_bag_idle.max.fbx",
+   "loop": true,
+   "locomotion": false,
+   "maxDur": 12.0
+  }
+ ]
+}

@@ -1,0 +1,833 @@
+{
+ "version": 1,
+ "source": "Microsoft Rocketbox Avatar Library (MIT License)",
+ "avatars": [
+  {
+   "id": "Female_Adult_01",
+   "gender": "f",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.743,
+   "tris": 8732,
+   "mesh": "f001_hipoly_81_bones_opacity",
+   "mats": [
+    {
+     "name": "f001_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f001_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f001_opacity",
+     "part": "opacity",
+     "alpha": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Female_Adult_02",
+   "gender": "f",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.735,
+   "tris": 8940,
+   "mesh": "f002_hipoly_81_bones_opacity",
+   "mats": [
+    {
+     "name": "f002_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f002_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f002_opacity",
+     "part": "opacity",
+     "alpha": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Female_Adult_03",
+   "gender": "f",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.739,
+   "tris": 9208,
+   "mesh": "f003_hipoly_81_bones_opacity",
+   "mats": [
+    {
+     "name": "f003_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f003_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f003_opacity",
+     "part": "opacity",
+     "alpha": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Female_Adult_04",
+   "gender": "f",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.766,
+   "tris": 9284,
+   "mesh": "f004_hipoly_81_bones_opacity",
+   "mats": [
+    {
+     "name": "f004_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f004_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f004_opacity",
+     "part": "opacity",
+     "alpha": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Female_Adult_05",
+   "gender": "f",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.736,
+   "tris": 8288,
+   "mesh": "f005_hipoly_81_bones_opacity",
+   "mats": [
+    {
+     "name": "f005_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f005_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f005_opacity",
+     "part": "opacity",
+     "alpha": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Female_Adult_06",
+   "gender": "f",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.736,
+   "tris": 6992,
+   "mesh": "f202_hipoly_81_bones_opacity",
+   "mats": [
+    {
+     "name": "f202_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f202_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f202_opacity",
+     "part": "opacity",
+     "alpha": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Female_Adult_08",
+   "gender": "f",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.735,
+   "tris": 8276,
+   "mesh": "f008_hipoly_81_bones_opacity",
+   "mats": [
+    {
+     "name": "f008_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f008_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f008_opacity",
+     "part": "opacity",
+     "alpha": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Female_Adult_12",
+   "gender": "f",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.7269999999999999,
+   "tris": 8774,
+   "mesh": "f012_hipoly_81_bones_opacity",
+   "mats": [
+    {
+     "name": "f012_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f012_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f012_opacity",
+     "part": "opacity",
+     "alpha": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Female_Adult_17",
+   "gender": "f",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.751,
+   "tris": 8516,
+   "mesh": "f006_hipoly_81_bones_opacity",
+   "mats": [
+    {
+     "name": "f006_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f006_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f006_opacity",
+     "part": "opacity",
+     "alpha": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Business_Female_02",
+   "gender": "f",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.729,
+   "tris": 8640,
+   "mesh": "f015_hipoly_81_bones_opacity",
+   "mats": [
+    {
+     "name": "f015_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f015_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f015_glasses",
+     "part": "glasses",
+     "alpha": true,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f015_opacity",
+     "part": "opacity",
+     "alpha": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Male_Adult_01",
+   "gender": "m",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.824,
+   "tris": 7440,
+   "mesh": "m002_hipoly_81_bones_opacity",
+   "mats": [
+    {
+     "name": "m002_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m002_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m002_opacity",
+     "part": "opacity",
+     "alpha": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Male_Adult_02",
+   "gender": "m",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.8230000000000002,
+   "tris": 7312,
+   "mesh": "m003_hipoly_81_bones_opacity",
+   "mats": [
+    {
+     "name": "m003_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m003_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m003_opacity",
+     "part": "opacity",
+     "alpha": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Male_Adult_03",
+   "gender": "m",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.807,
+   "tris": 7200,
+   "mesh": "m004_hipoly_81_bones_opacity",
+   "mats": [
+    {
+     "name": "m004_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m004_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m004_opacity",
+     "part": "opacity",
+     "alpha": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Male_Adult_04",
+   "gender": "m",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.869,
+   "tris": 8684,
+   "mesh": "m006_hipoly_81_bones_opacity",
+   "mats": [
+    {
+     "name": "m006_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m006_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m006_opacity",
+     "part": "opacity",
+     "alpha": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Male_Adult_05",
+   "gender": "m",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.8119999999999998,
+   "tris": 7836,
+   "mesh": "m009_hipoly_81_bones_opacity",
+   "mats": [
+    {
+     "name": "m009_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m009_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m009_opacity",
+     "part": "opacity",
+     "alpha": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Male_Adult_09",
+   "gender": "m",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.8219999999999998,
+   "tris": 7428,
+   "mesh": "m017_hipoly_81_bones_opacity",
+   "mats": [
+    {
+     "name": "m017_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m017_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m017_opacity",
+     "part": "opacity",
+     "alpha": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Male_Adult_10",
+   "gender": "m",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.831,
+   "tris": 6732,
+   "mesh": "m024_hipoly_81_bones_opacity",
+   "mats": [
+    {
+     "name": "m024_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m024_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m024_opacity",
+     "part": "opacity",
+     "alpha": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Male_Adult_12",
+   "gender": "m",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.807,
+   "tris": 6722,
+   "mesh": "m007_hipoly_81_bones",
+   "mats": [
+    {
+     "name": "m007_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m007_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Male_Adult_14",
+   "gender": "m",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.796,
+   "tris": 6842,
+   "mesh": "m012_hipoly_81_bones",
+   "mats": [
+    {
+     "name": "m012_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m012_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Male_Adult_18",
+   "gender": "m",
+   "roles": [
+    "customer"
+   ],
+   "height": 1.8130000000000002,
+   "tris": 6434,
+   "mesh": "m023_hipoly_81_bones",
+   "mats": [
+    {
+     "name": "m023_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m023_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Business_Male_06",
+   "gender": "m",
+   "roles": [
+    "staff"
+   ],
+   "height": 1.81,
+   "tris": 6950,
+   "mesh": "m025_hipoly_81_bones",
+   "mats": [
+    {
+     "name": "m025_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m025_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Pilot_Female_02",
+   "gender": "f",
+   "roles": [
+    "staff"
+   ],
+   "height": 1.777,
+   "tris": 8458,
+   "mesh": "f169_hipoly_81_bones",
+   "mats": [
+    {
+     "name": "f169_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f169_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f169_hat",
+     "part": "hat",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true,
+     "hide": true
+    }
+   ]
+  },
+  {
+   "id": "Security_Male_01",
+   "gender": "m",
+   "roles": [
+    "security"
+   ],
+   "height": 1.8319999999999999,
+   "tris": 9515,
+   "mesh": "m171_hipoly_81_bones",
+   "mats": [
+    {
+     "name": "m171_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m171_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m171_equipment",
+     "part": "equipment",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Chef_Female_01",
+   "gender": "f",
+   "roles": [
+    "bakery"
+   ],
+   "height": 1.733,
+   "tris": 7460,
+   "mesh": "f110a_hipoly_81_bones",
+   "mats": [
+    {
+     "name": "f110_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "f110_A_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    }
+   ]
+  },
+  {
+   "id": "Delivery_Male_01",
+   "gender": "m",
+   "roles": [
+    "delivery"
+   ],
+   "height": 1.8159999999999998,
+   "tris": 6800,
+   "mesh": "m112_hipoly_81_bones",
+   "mats": [
+    {
+     "name": "m112_body",
+     "part": "body",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    },
+    {
+     "name": "m112_head",
+     "part": "head",
+     "alpha": false,
+     "normal": true,
+     "spec": true,
+     "color": true
+    }
+   ]
+  }
+ ]
+}

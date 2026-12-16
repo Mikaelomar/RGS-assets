@@ -1,0 +1,106 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+const loadFBX = (url) => new Promise((res, rej) => new FBXLoader().load(url, res, undefined, rej));
+const BONES = ['Bip01', 'Bip01_Pelvis', 'Bip01_Spine', 'Bip01_Spine1', 'Bip01_Spine2', 'Bip01_Neck', 'Bip01_Head'];
+for (const s of ['L', 'R']) {
+  for (const b of ['Clavicle', 'UpperArm', 'Forearm', 'Hand']) BONES.push(`Bip01_${s}_${b}`);
+  for (let f = 0; f < 5; f++) for (const k of ['', '1', '2']) BONES.push(`Bip01_${s}_Finger${f}${k}`);
+  for (const b of ['Thigh', 'Calf', 'Foot', 'Toe0']) BONES.push(`Bip01_${s}_${b}`);
+}
+const findBones = (root) => {
+  const map = {}; root.traverse((n) => { map[n.name] = n; });
+  return BONES.map((b) => map[b] || null);
+};
+class Writer {
+  constructor() { this.buf = new ArrayBuffer(1 << 24); this.dv = new DataView(this.buf); this.o = 0; }
+  u8(v) { this.dv.setUint8(this.o, v); this.o += 1; }
+  u16(v) { this.dv.setUint16(this.o, v, true); this.o += 2; }
+  u32(v) { this.dv.setUint32(this.o, v, true); this.o += 4; }
+  i16(v) { this.dv.setInt16(this.o, v, true); this.o += 2; }
+  f32(v) { this.dv.setFloat32(this.o, v, true); this.o += 4; }
+  str(s) { this.u8(s.length); for (let i = 0; i < s.length; i++) this.u8(s.charCodeAt(i)); }
+  bytes() { return new Uint8Array(this.buf, 0, this.o); }
+}
+window.exportPack = async (spec) => {
+  const w = new Writer();
+  for (const c of 'RBAN') w.u8(c.charCodeAt(0));
+  w.u32(1);
+  w.u16(BONES.length);
+  for (const b of BONES) w.str(b.replace(/_/g, ' '));
+  const log = [];
+  // bind poses
+  w.u8(spec.skeletons.length);
+  for (const sk of spec.skeletons) {
+    const av = await loadFBX(sk.fbx);
+    const bones = findBones(av);
+    w.str(sk.name);
+    bones.forEach((b, i) => {
+      if (!b) { log.push('bind missing ' + BONES[i]); }
+      const p = b ? b.position : new THREE.Vector3(); const q = b ? b.quaternion : new THREE.Quaternion();
+      w.f32(p.x); w.f32(p.y); w.f32(p.z); w.f32(q.x); w.f32(q.y); w.f32(q.z); w.f32(q.w);
+    });
+  }
+  w.u16(spec.clips.length);
+  for (const c of spec.clips) {
+    const obj = await loadFBX(c.file);
+    const clip = obj.animations[0];
+    const mixer = new THREE.AnimationMixer(obj);
+    const action = mixer.clipAction(clip);
+    action.setLoop(THREE.LoopOnce, 1); action.clampWhenFinished = true; action.play();
+    const bones = findBones(obj);
+    const missing = BONES.filter((b, i) => !bones[i]);
+    const full = clip.duration;
+    const dur = c.maxDur ? Math.min(full, c.maxDur) : full;
+    const fps = dur > 6 ? 15 : 30;
+    const n = c.loop ? Math.max(2, Math.round(dur * fps)) : Math.round(dur * fps) + 1;
+    const step = c.loop ? dur / n : dur / (n - 1);
+    const sample = (t) => {
+      action.reset(); action.play(); mixer.setTime(Math.min(t, full - 1e-4));
+      return bones.map((b) => b ? { p: b.position.clone(), q: b.quaternion.clone().normalize() } : null);
+    };
+    const first = sample(0), last = sample(dur);
+    const drift = new THREE.Vector3(last[0].p.x - first[0].p.x, 0, last[0].p.z - first[0].p.z);
+    const trimmed = dur < full - 1e-3;
+    const removeDrift = c.loop && !trimmed;
+    const speed = c.locomotion ? drift.length() / dur / 100 : 0;
+    const frames = [];
+    for (let i = 0; i < n; i++) frames.push(sample(i * step));
+    // sign continuity and constant-bone detection
+    const constant = BONES.map(() => true);
+    BONES.forEach((_, bi) => {
+      let prev = null; let ref = null;
+      for (const f of frames) {
+        if (!f[bi]) continue;
+        const q = f[bi].q;
+        if (prev && prev.dot(q) < 0) q.set(-q.x, -q.y, -q.z, -q.w);
+        prev = q;
+        if (!ref) ref = q; else if (Math.abs(ref.dot(q)) < 0.99985) constant[bi] = false; // ~2 degrees
+      }
+      if (!frames[0][bi]) constant[bi] = true;
+    });
+    w.str(c.name);
+    w.u8((c.loop ? 1 : 0) | (trimmed ? 2 : 0));
+    w.f32(fps); w.u16(n); w.f32(speed); w.f32(dur);
+    BONES.forEach((_, bi) => w.u8(constant[bi] ? 1 : 0));
+    const q16 = (q) => { w.i16(Math.round(q.x * 32767)); w.i16(Math.round(q.y * 32767)); w.i16(Math.round(q.z * 32767)); w.i16(Math.round(q.w * 32767)); };
+    BONES.forEach((_, bi) => { if (constant[bi]) q16(frames[0][bi] ? frames[0][bi].q : new THREE.Quaternion()); });
+    frames.forEach((f, i) => {
+      const t = i * step;
+      const root = f[0].p.clone();
+      if (removeDrift) { root.x -= drift.x * (t / dur); root.z -= drift.z * (t / dur); }
+      w.f32(root.x); w.f32(root.y); w.f32(root.z);
+      BONES.forEach((_, bi) => { if (!constant[bi]) q16(f[bi].q); });
+    });
+    const nConst = constant.filter(Boolean).length;
+    log.push(`${c.name}: dur ${dur.toFixed(2)}/${full.toFixed(2)} fps ${fps} frames ${n} speed ${speed.toFixed(3)} drift ${(drift.length()).toFixed(1)}cm const ${nConst} missing ${missing.length}`);
+  }
+  const bytes = w.bytes();
+  let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return { b64: btoa(bin), log };
+};
+window.ready = true;
+</script></body></html>

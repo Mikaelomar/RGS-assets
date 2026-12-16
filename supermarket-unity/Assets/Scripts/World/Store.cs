@@ -53,6 +53,15 @@ namespace Supermarket
 
         public bool IsIndoors(float x, float z) => AreaAt(x, z) != "outside";
 
+        /// <summary>True when the collider is the blocker of a door (passable for people unless the door is locked).</summary>
+        public bool IsDoorBlocker(Collider c, out bool locked)
+        {
+            foreach (var d in doors)
+                if (d.blocker != null && d.blocker == c) { locked = d.locked; return true; }
+            locked = false;
+            return false;
+        }
+
         public Vector4 SalesBounds()
         {
             float x0 = float.MaxValue, z0 = float.MaxValue, x1 = float.MinValue, z1 = float.MinValue;

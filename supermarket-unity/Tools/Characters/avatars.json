@@ -1,0 +1,207 @@
+{
+ "note": "Rocketbox avatars used in the game: id, folder under Assets/Avatars, roles (customer, staff, security, bakery, delivery), parts to hide",
+ "avatars": [
+  {
+   "id": "Female_Adult_01",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Female_Adult_02",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Female_Adult_03",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Female_Adult_04",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Female_Adult_05",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Female_Adult_06",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Female_Adult_08",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Female_Adult_12",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Female_Adult_17",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Business_Female_02",
+   "folder": "Professions",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Male_Adult_01",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Male_Adult_02",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Male_Adult_03",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Male_Adult_04",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Male_Adult_05",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Male_Adult_09",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Male_Adult_10",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Male_Adult_12",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Male_Adult_14",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Male_Adult_18",
+   "folder": "Adults",
+   "roles": [
+    "customer"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Business_Male_06",
+   "folder": "Professions",
+   "roles": [
+    "staff"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Pilot_Female_02",
+   "folder": "Professions",
+   "roles": [
+    "staff"
+   ],
+   "hide": [
+    "hat"
+   ]
+  },
+  {
+   "id": "Security_Male_01",
+   "folder": "Professions",
+   "roles": [
+    "security"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Chef_Female_01",
+   "folder": "Professions",
+   "roles": [
+    "bakery"
+   ],
+   "hide": []
+  },
+  {
+   "id": "Delivery_Male_01",
+   "folder": "Professions",
+   "roles": [
+    "delivery"
+   ],
+   "hide": []
+  }
+ ]
+}

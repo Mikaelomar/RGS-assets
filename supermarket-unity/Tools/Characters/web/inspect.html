@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Loads a Rocketbox FBX with three.js and reports its height, skinned mesh, triangle count and materials.
+import * as THREE from 'three';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+const loadFBX = (url) => new Promise((res, rej) => new FBXLoader().load(url, res, undefined, rej));
+window.inspectAvatar = async (url) => {
+  const o = await loadFBX(url);
+  const meshes = [];
+  o.traverse((x) => {
+    if (!x.isSkinnedMesh) return;
+    const g = x.geometry;
+    const tris = g.index ? g.index.count / 3 : g.attributes.position.count / 3;
+    const mats = (Array.isArray(x.material) ? x.material : [x.material]).map((m) => m.name);
+    meshes.push({ name: x.name, tris, mats, bones: x.skeleton.bones.length });
+  });
+  const box = new THREE.Box3().setFromObject(o);
+  return { height: +(box.max.y - box.min.y).toFixed(1), meshes };
+};
+window.ready = true;
+</script></body></html>
