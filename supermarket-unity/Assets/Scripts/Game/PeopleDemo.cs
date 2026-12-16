@@ -95,6 +95,20 @@ namespace Supermarket
             LayoutQueue();
         }
 
+        /// <summary>Removes every shopper and pedestrian and starts over (after loading another game).</summary>
+        public void ResetAll()
+        {
+            foreach (var p in people) Despawn(p);
+            people.Clear();
+            queue.Clear();
+            nearShoppers = 0;
+            wasOpen = g.state.open;
+            pedestrianT = 1.5f;
+            shopperT = 3f;
+            FurnitureChanged();
+            for (int i = 0; i < 4; i++) SpawnPedestrian(true);
+        }
+
         /// <summary>Queue position k (0 = paying at the counter), in web space.</summary>
         Vector3 QueueSpot(int k)
         {

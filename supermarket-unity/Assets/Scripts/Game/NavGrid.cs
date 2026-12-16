@@ -76,6 +76,7 @@ namespace Supermarket
             {
                 if (!c.enabled || c.isTrigger || !c.gameObject.activeInHierarchy) continue;
                 if (c is CharacterController) continue;
+                if (c.attachedRigidbody != null) continue; // boxes and other loose objects are not walls
                 if (store != null && store.IsDoorBlocker(c, out bool locked) && !locked) continue;
                 var b = c.bounds;
                 if (b.min.y > 1.6f || b.max.y < 0.3f) continue;

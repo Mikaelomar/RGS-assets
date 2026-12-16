@@ -15,7 +15,14 @@ namespace Supermarket
         public int perBox, level, shelfLife;
     }
 
-    public class CategoryDef { public string id, name, aisle, color; public float license; }
+    public class CategoryDef
+    {
+        public string id, name, aisle, color;
+        /// <summary>License needed to sell this category (null name = always allowed).</summary>
+        public string licenseName;
+        public int licenseLevel, licenseCost;
+        public bool NeedsLicense => !string.IsNullOrEmpty(licenseName);
+    }
 
     public class SlotDef
     {
@@ -80,6 +87,7 @@ namespace Supermarket
         public static List<ProductDef> products = new List<ProductDef>();
         public static Dictionary<string, ProductDef> productMap = new Dictionary<string, ProductDef>();
         public static List<CategoryDef> categories = new List<CategoryDef>();
+        public static Dictionary<string, CategoryDef> categoryMap = new Dictionary<string, CategoryDef>();
         public static List<FurnDef> furniture = new List<FurnDef>();
         public static Dictionary<string, FurnDef> furnMap = new Dictionary<string, FurnDef>();
         public static LayoutDef layout = new LayoutDef();
@@ -120,7 +128,16 @@ namespace Supermarket
                 productMap[pd.id] = pd;
             }
             foreach (var c in root["categories"].Items)
-                categories.Add(new CategoryDef { id = c["id"].S(), name = c["name"].S(), aisle = c["aisle"].S(), color = c["color"].S(), license = c["license"].F() });
+            {
+                var lic = c["license"];
+                var cd = new CategoryDef
+                {
+                    id = c["id"].S(), name = c["name"].S(), aisle = c["aisle"].S(), color = c["color"].S(),
+                    licenseName = lic["name"].S(), licenseLevel = lic["level"].I(), licenseCost = lic["cost"].I(),
+                };
+                categories.Add(cd);
+                categoryMap[cd.id] = cd;
+            }
 
             foreach (var f in root["furniture"].Items)
             {

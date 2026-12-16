@@ -1,5 +1,7 @@
 // Starts the game in any scene: loads the data exported from the web version, builds the world
-// (city, store, furniture, stock), the player, the HUD and the people, and runs the clock and the day/night cycle.
+// (city, store, furniture, stock), the player, the HUD and the people, and runs the economy, the clock,
+// the day cycle and the autosave (port of game/Game.ts).
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -9,6 +11,8 @@ namespace Supermarket
     {
         public static GameRoot I;
         public GameState state;
+        public Settings settings;
+        public Economy eco;
         public DayNight dayNight;
         public City city;
         public Store store;
@@ -21,7 +25,11 @@ namespace Supermarket
         public PeopleDemo people;
         /// <summary>Fill the shelves with products so the store looks alive (until ordering works in the Unity version).</summary>
         public bool demoStock = true;
-        float minuteAcc;
+        /// <summary>Simulation paused (a dialog or a full-screen menu is open).</summary>
+        public bool Paused => input != null && input.modal;
+        public bool endingDay;
+        readonly List<int> levelQueue = new List<int>();
+        float autosaveT = 75;
         ReflectionProbe probe;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -48,8 +56,15 @@ namespace Supermarket
             Data.Load();
             if (!Data.loaded) { enabled = false; return; }
             DisableSceneDefaults();
+            settings = SaveSystem.LoadSettings();
 
-            state = GameState.NewGame("SuperMart");
+            var saved = SaveSystem.Read("auto");
+            bool fresh = saved == null;
+            state = saved ?? GameState.NewGame("SuperMart");
+            Uid.Set(state.nextUid);
+            eco = new Economy(this);
+            eco.LevelUp += lv => levelQueue.Add(lv);
+
             dayNight = DayNight.Create(transform);
             city = City.Create(transform, dayNight);
 
@@ -64,11 +79,13 @@ namespace Supermarket
 
             stock = StockSystem.Create(transform);
             furniture = FurnitureSystem.Create(transform, stock);
-            if (demoStock) DemoStock();
+            if (demoStock && fresh) DemoStock();
             foreach (var f in state.furniture) furniture.Add(f);
 
             input = gameObject.AddComponent<GameInput>();
+            input.sensitivity = settings.sensitivity;
             player = PlayerController.Create(transform, input, state.player);
+            player.cam.fieldOfView = settings.fov;
             hud = gameObject.AddComponent<Hud>();
             hud.Init(this, input);
 
@@ -76,6 +93,7 @@ namespace Supermarket
             SetupReflections();
             // after the reflection probe was rendered, so nobody is baked into the reflections
             people = PeopleDemo.Create(this);
+            if (!fresh) Toasts.Show($"Welcome back! Day {state.day} · {state.Weekday}", ToastKind.Info, 3.5f);
         }
 
         /// <summary>A scene made with "New Scene" has its own camera and light: ours replace them.</summary>
@@ -105,14 +123,14 @@ namespace Supermarket
         /// <summary>Fills every shelf slot with products that belong there (milestone 1 preview of a stocked store).</summary>
         void DemoStock()
         {
-            var byKind = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<ProductDef>>();
+            var byKind = new Dictionary<string, List<ProductDef>>();
             foreach (var p in Data.products)
             {
                 if (!string.IsNullOrEmpty(p.season)) continue;
                 if (p.display == null) continue;
                 foreach (var k in p.display)
                 {
-                    if (!byKind.TryGetValue(k, out var list)) byKind[k] = list = new System.Collections.Generic.List<ProductDef>();
+                    if (!byKind.TryGetValue(k, out var list)) byKind[k] = list = new List<ProductDef>();
                     list.Add(p);
                 }
             }
@@ -135,90 +153,260 @@ namespace Supermarket
             }
         }
 
-        // ------------------------------------------------------------------ store open / clock (port of game/Sim.ts)
+        // ------------------------------------------------------------------ store open / close
         public void ToggleOpen()
         {
-            if (state.open) CloseStore(false);
-            else OpenStore();
+            if (state.open) eco.CloseStore(false);
+            else eco.OpenStore();
         }
 
-        public bool OpenStore()
-        {
-            if (state.open) return false;
-            if (state.phase == "night" || state.minutes >= state.closeHour * 60 - 30) return false;
-            state.open = true;
-            state.phase = "open";
-            return true;
-        }
+        public float XpFraction() => eco != null ? eco.XpFraction() : 0;
 
-        public void CloseStore(bool auto)
-        {
-            if (!state.open) return;
-            state.open = false;
-            state.phase = state.minutes >= state.closeHour * 60 ? "night" : "closing";
-        }
+        /// <summary>The "End day" button is offered once the store is closed for the evening.</summary>
+        public bool CanEndDay => !state.open && (state.phase == "closing" || state.phase == "night") && !endingDay;
 
-        float ClockRate()
-        {
-            if (state.phase == "open") return Data.Cfg("minutesPerSecond", 1.45f);
-            if (state.phase == "closing" || state.phase == "night") return state.open ? Data.Cfg("minutesPerSecond", 1.45f) : Data.Cfg("nightMinutesPerSecond", 3.5f);
-            return 0;
-        }
-
-        /// <summary>Menu button for now: jumps the clock ahead three hours to see the day/night cycle.</summary>
-        public void CycleDebugTime()
-        {
-            state.minutes = (state.minutes + 180) % (24 * 60);
-        }
-
-        public float XpFraction()
-        {
-            if (state.level >= Data.maxLevel || state.level >= Data.xpToNext.Length) return 1;
-            int need = Data.xpToNext[state.level];
-            return need > 0 ? Mathf.Clamp01(state.xp / (float)need) : 0;
-        }
-
+        // ------------------------------------------------------------------ frame
         void Update()
         {
             if (state == null) return;
-            float dt = Time.deltaTime;
-            float rate = ClockRate();
-            if (rate > 0)
+            float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            Toasts.Tick(dt);
+            Floaties.Tick(dt);
+            if (!Paused)
             {
-                minuteAcc += rate * dt;
-                while (minuteAcc >= 1)
+                if (player.moving)
                 {
-                    minuteAcc -= 1;
-                    state.minutes += 1;
-                    if (state.open && state.minutes >= state.closeHour * 60) CloseStore(true);
-                    if (!state.open && state.phase == "closing" && state.minutes >= state.closeHour * 60) state.phase = "night";
-                    if (state.minutes >= 26 * 60) NextDay();
+                    float drain = (input.Running ? Data.Cfg("energyRunDrain", 0.12f) : 0);
+                    state.energy = Mathf.Max(0, state.energy - dt * drain);
+                }
+                player.speedMul = state.energy < 15 ? 0.7f : 1f;
+                eco.Update(dt);
+                // level-up dialogs at a calm moment
+                if (levelQueue.Count > 0 && !Dialogs.Open && !endingDay)
+                {
+                    int from = levelQueue[0], to = levelQueue[levelQueue.Count - 1];
+                    levelQueue.Clear();
+                    ShowLevelUp(to, from);
+                }
+                autosaveT -= dt;
+                if (autosaveT <= 0)
+                {
+                    autosaveT = 75;
+                    Save("auto", true);
                 }
             }
+            player.locked = Paused;
             dayNight.Tick(state.minutes, player.transform.position, dt);
             store.doorAgents.Clear();
             store.doorAgents.Add(player.WebXZ);
-            if (people != null) people.Tick(dt);
+            if (people != null && !Paused) people.Tick(dt);
         }
 
-        void NextDay()
+        // ------------------------------------------------------------------ dialogs
+        void ShowLevelUp(int level, int fromLevel)
         {
-            state.day += 1;
-            state.minutes = state.openHour * 60;
-            state.phase = "prep";
-            state.open = false;
+            var d = new Dialog { title = "LEVEL UP!", badge = "LEVEL " + level, subtitle = Data.LevelTitle(level), accent = UiKit.Green };
+            var unlocks = new List<(string kind, string name)>();
+            for (int l = fromLevel; l <= level; l++) unlocks.AddRange(Economy.UnlocksAt(l));
+            int reward = 0;
+            for (int l = fromLevel; l <= level; l++) reward += Economy.LevelReward(l);
+            d.Row("Bonus cash", "+" + Util.Money(reward, 0), UiKit.Green, true);
+            if (unlocks.Count > 0)
+            {
+                d.Header("New unlocks");
+                for (int i = 0; i < unlocks.Count && i < 18; i++) d.Row(unlocks[i].name, unlocks[i].kind);
+            }
+            else d.text = "Keep growing your store!";
+            d.Row("Next level", Economy.XpToNext(level) + " XP");
+            d.Button("AWESOME!", UiKit.Green);
+            Dialogs.Show(d);
+        }
+
+        // ------------------------------------------------------------------ day cycle
+        public void RequestEndDay(bool force)
+        {
+            if (endingDay) return;
+            if (state.open && !force)
+            {
+                Toasts.Show("Close the store first (tap OPEN at the top left).");
+                return;
+            }
+            EndDay();
+        }
+
+        void EndDay()
+        {
+            endingDay = true;
+            if (state.open) eco.CloseStore(true);
+            // ATM fees
+            int atms = 0;
+            foreach (var f in state.furniture) if (f.id == "atm") atms++;
+            if (atms > 0) eco.Earn(atms * (15 + state.today.customers * 0.05), "atm");
+            var bills = eco.ChargeDailyBills();
+            // uncounted register cash goes to the bank anyway (small handling fee)
+            double cash = 0;
+            foreach (var f in state.furniture) if (f.cash > 0) { cash += f.cash; f.cash = 0; }
+            if (cash > 0)
+            {
+                double fee = Util.R2(cash * 0.01);
+                eco.Spend(fee, "cashHandling");
+                bills["cashHandling"] = fee;
+            }
+            if (state.money < Data.Cfg("bankruptcyThreshold", -500)) state.negativeDays++;
+            else state.negativeDays = 0;
+            ShowDaySummary(state.today, bills);
+        }
+
+        void ShowDaySummary(DayStats d, Dictionary<string, double> bills)
+        {
+            double profit = Economy.DayProfit(d);
+            int sat = d.satCount > 0 ? Mathf.RoundToInt(d.satSum / d.satCount) : 0;
+            var dlg = new Dialog { title = $"END OF DAY {d.day} · {Util.Weekday(d.day).ToUpperInvariant()}", accent = UiKit.Orange };
+            dlg.Row("Customers served", $"{d.served} / {d.customers}");
+            dlg.Row("Items sold", d.itemsSold.ToString());
+            dlg.Row("Satisfaction", d.satCount > 0 ? sat + "%" : "-");
+            dlg.Row("Rating", state.reputation.ToString("0.0") + " / 5");
+            dlg.Header("Today's money");
+            void Money(string k, double v) => dlg.Row(k, Util.Money(v), v < 0 ? UiKit.Red : UiKit.Green);
+            Money("Sales", d.revenue);
+            if (d.tips > 0) Money("Tips", d.tips);
+            foreach (var kv in d.income) Money(Cap(kv.Key), kv.Value);
+            Money("Cost of goods sold", -d.cogs);
+            foreach (var kv in bills) if (kv.Value > 0) Money("Bill: " + kv.Key, -kv.Value);
+            foreach (var kv in d.expenses) if (!bills.ContainsKey(kv.Key)) Money(Cap(kv.Key), -kv.Value);
+            dlg.Row("Profit", Util.Money(profit), profit < 0 ? UiKit.Red : UiKit.Green, true);
+            dlg.Row("Net cash change", Util.Money(Economy.DayCashFlow(d)));
+            dlg.Row("Cash", Util.Money(state.money), state.money < 0 ? UiKit.Red : UiKit.Ink, true);
+            var best = new List<KeyValuePair<string, double>>(d.sold);
+            best.Sort((a, b) => b.Value.CompareTo(a.Value));
+            if (best.Count > 0)
+            {
+                var parts = new List<string>();
+                for (int i = 0; i < best.Count && i < 3; i++)
+                    parts.Add((Data.productMap.TryGetValue(best[i].Key, out var p) ? p.name : best[i].Key) + " x" + best[i].Value);
+                dlg.text = "Best sellers: " + string.Join(", ", parts);
+            }
+            if (d.walkouts > 0) dlg.text = (dlg.text != null ? dlg.text + "\n" : "") + $"{d.walkouts} customers left without buying (long waits).";
+            if (state.money < 0)
+                dlg.text = (dlg.text != null ? dlg.text + "\n" : "") + $"You are in debt! {Mathf.Max(0, (int)Data.Cfg("bankruptcyDays", 3) - state.negativeDays)} day(s) left before bankruptcy.";
+            dlg.Button($"START DAY {state.day + 1}", UiKit.Green, AfterSummary);
+            Dialogs.Show(dlg);
+        }
+
+        static string Cap(string k) => string.IsNullOrEmpty(k) ? k : char.ToUpperInvariant(k[0]) + k.Substring(1);
+
+        void AfterSummary()
+        {
+            if (state.negativeDays >= (int)Data.Cfg("bankruptcyDays", 3))
+            {
+                var d = new Dialog { title = "BANKRUPT", accent = UiKit.Red, text = "Your store has been in debt for too long. The bank is closing your business!" };
+                d.Button("Emergency loan", UiKit.Orange, () =>
+                {
+                    TakeLoan(System.Math.Max(1000, -state.money + 1500));
+                    state.negativeDays = 0;
+                    StartNextDay();
+                });
+                d.Button("Start over", UiKit.Red, () => NewGame(state.storeName));
+                Dialogs.Show(d);
+                return;
+            }
+            StartNextDay();
+        }
+
+        void StartNextDay()
+        {
+            eco.StartNewDay();
+            player.SetPose(6.5f, 3.4f, 0.2f, -0.05f);
+            endingDay = false;
+            Toasts.Show($"Day {state.day} · {state.Weekday}: open the store when you're ready!", ToastKind.Info, 4);
+            Save("auto", true);
+        }
+
+        public void TakeLoan(double v)
+        {
+            state.loan = Util.R2(state.loan + v);
+            eco.Earn(v, "loan");
+            Toasts.Show($"Borrowed {Util.Money(v, 0)} from the bank");
+        }
+
+        public void RepayLoan(double v)
+        {
+            v = System.Math.Min(v, System.Math.Min(state.loan, System.Math.Max(0, state.money)));
+            if (v <= 0) return;
+            state.loan = Util.R2(state.loan - v);
+            eco.Spend(v, "loanRepay");
+            Toasts.Show($"Repaid {Util.Money(v, 0)}", ToastKind.Good);
+        }
+
+        // ------------------------------------------------------------------ saving / loading
+        /// <summary>Copies the live world (player pose, ids) into the state before saving.</summary>
+        public GameState Serialize()
+        {
+            var w = player.WebPos;
+            state.player.x = w.x;
+            state.player.y = 0;
+            state.player.z = w.z;
+            state.player.yaw = player.yaw;
+            state.player.pitch = player.pitch;
+            state.nextUid = Uid.Peek();
+            return state;
+        }
+
+        public bool Save(string slot, bool silent = false)
+        {
+            if (state == null || player == null) return false;
+            bool ok = SaveSystem.Write(slot, Serialize());
+            if (!silent) Toasts.Show(ok ? "Game saved" : "Saving failed!", ok ? ToastKind.Good : ToastKind.Bad);
+            return ok;
+        }
+
+        /// <summary>Replaces the running game with a saved or new one.</summary>
+        public void LoadState(GameState s)
+        {
+            Dialogs.Clear();
+            Toasts.Clear();
+            levelQueue.Clear();
+            endingDay = false;
+            foreach (var uid in new List<int>(furniture.items.Keys)) furniture.Remove(uid);
+            state = s;
+            Uid.Set(s.nextUid);
+            store.Rebuild(s);
+            foreach (var f in s.furniture) furniture.Add(f);
+            player.SetPose(s.player.x, s.player.z, s.player.yaw, s.player.pitch);
+            if (people != null) people.ResetAll();
+            dayNight.Tick(state.minutes, player.transform.position, 0);
+            autosaveT = 75;
+        }
+
+        public bool LoadSlot(string slot)
+        {
+            var s = SaveSystem.Read(slot);
+            if (s == null)
+            {
+                Toasts.Show("This save could not be loaded.", ToastKind.Bad);
+                return false;
+            }
+            LoadState(s);
+            Toasts.Show($"Loaded: {s.storeName}, day {s.day}", ToastKind.Good);
+            return true;
+        }
+
+        public void NewGame(string storeName)
+        {
+            var s = GameState.NewGame(storeName);
+            LoadState(s);
+            Save("auto", true);
+            Toasts.Show($"Welcome to {s.storeName}! Open the store when you're ready.", ToastKind.Good, 4);
         }
 
         void OnApplicationPause(bool paused)
         {
-            if (paused && state != null && player != null)
-            {
-                var w = player.WebPos;
-                state.player.x = w.x;
-                state.player.z = w.z;
-                state.player.yaw = player.yaw;
-                state.player.pitch = player.pitch;
-            }
+            if (paused && state != null && player != null) Save("auto", true);
+        }
+
+        void OnApplicationQuit()
+        {
+            if (state != null && player != null) Save("auto", true);
         }
     }
 }
