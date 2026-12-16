@@ -1,0 +1,9690 @@
+{
+ "version": 1,
+ "note": "Web coordinates: Unity position = (x, y, -z), Unity yaw = -ry.",
+ "products": [
+  {
+   "label": "#d32f2f",
+   "color2": "#ffffff",
+   "popularity": 1.6,
+   "id": "apple",
+   "name": "Adam's Apples",
+   "category": "produce",
+   "display": [
+    "produce"
+   ],
+   "shape": "apple",
+   "dims": [
+    0.085,
+    0.085,
+    0.085
+   ],
+   "color": "#d32f2f",
+   "icon": "apple",
+   "cost": 0.3,
+   "price": 0.59,
+   "perBox": 12,
+   "level": 1,
+   "shelfLife": 9
+  },
+  {
+   "label": "#f57c00",
+   "color2": "#ffffff",
+   "popularity": 1.3,
+   "id": "orange",
+   "name": "Spanish Oranges",
+   "category": "produce",
+   "display": [
+    "produce"
+   ],
+   "shape": "orange",
+   "dims": [
+    0.09,
+    0.09,
+    0.09
+   ],
+   "color": "#f57c00",
+   "icon": "orange",
+   "cost": 0.28,
+   "price": 0.55,
+   "perBox": 12,
+   "level": 1,
+   "shelfLife": 12
+  },
+  {
+   "label": "#fdd835",
+   "color2": "#ffffff",
+   "popularity": 1.7,
+   "id": "banana",
+   "name": "Banana Bunch",
+   "category": "produce",
+   "display": [
+    "produce"
+   ],
+   "shape": "banana",
+   "dims": [
+    0.2,
+    0.1,
+    0.14
+   ],
+   "color": "#fdd835",
+   "icon": "banana",
+   "cost": 0.85,
+   "price": 1.59,
+   "perBox": 8,
+   "level": 1,
+   "shelfLife": 6
+  },
+  {
+   "label": "#33691e",
+   "color2": "#ffffff",
+   "popularity": 0.9,
+   "id": "avocado",
+   "name": "Hass Avocados",
+   "category": "produce",
+   "display": [
+    "produce"
+   ],
+   "shape": "avocado",
+   "dims": [
+    0.08,
+    0.1,
+    0.08
+   ],
+   "color": "#33691e",
+   "icon": "leaf",
+   "cost": 0.6,
+   "price": 1.19,
+   "perBox": 12,
+   "level": 2,
+   "shelfLife": 6
+  },
+  {
+   "label": "#e53935",
+   "color2": "#ffffff",
+   "popularity": 1.3,
+   "id": "tomato",
+   "name": "Vine Tomatoes",
+   "category": "produce",
+   "display": [
+    "produce"
+   ],
+   "shape": "tomato",
+   "dims": [
+    0.08,
+    0.07,
+    0.08
+   ],
+   "color": "#e53935",
+   "icon": "tomato",
+   "cost": 0.22,
+   "price": 0.49,
+   "perBox": 16,
+   "level": 2,
+   "shelfLife": 7
+  },
+  {
+   "label": "#fbc02d",
+   "color2": "#ffffff",
+   "popularity": 0.8,
+   "id": "lemon",
+   "name": "Zesty Lemons",
+   "category": "produce",
+   "display": [
+    "produce"
+   ],
+   "shape": "lemon",
+   "dims": [
+    0.07,
+    0.07,
+    0.09
+   ],
+   "color": "#fbc02d",
+   "icon": "lemon",
+   "cost": 0.2,
+   "price": 0.45,
+   "perBox": 16,
+   "level": 3,
+   "shelfLife": 14
+  },
+  {
+   "label": "#6d4c2c",
+   "color2": "#7b5e3b",
+   "popularity": 1.2,
+   "id": "potato",
+   "name": "Golden Potatoes 2kg",
+   "category": "produce",
+   "display": [
+    "produce",
+    "shelf"
+   ],
+   "shape": "potatoBag",
+   "dims": [
+    0.22,
+    0.12,
+    0.3
+   ],
+   "color": "#c8a26b",
+   "icon": "wheat",
+   "cost": 1.2,
+   "price": 2.49,
+   "perBox": 6,
+   "level": 3,
+   "shelfLife": 20
+  },
+  {
+   "label": "#8e244d",
+   "color2": "#ffffff",
+   "popularity": 0.9,
+   "id": "onion",
+   "name": "Red Onions",
+   "category": "produce",
+   "display": [
+    "produce"
+   ],
+   "shape": "onion",
+   "dims": [
+    0.08,
+    0.08,
+    0.08
+   ],
+   "color": "#8e244d",
+   "icon": "leaf",
+   "cost": 0.18,
+   "price": 0.42,
+   "perBox": 16,
+   "level": 4,
+   "shelfLife": 25
+  },
+  {
+   "label": "#ef6c00",
+   "color2": "#ffffff",
+   "popularity": 1,
+   "id": "carrot",
+   "name": "Crunchy Carrots",
+   "category": "produce",
+   "display": [
+    "produce"
+   ],
+   "shape": "carrot",
+   "dims": [
+    0.1,
+    0.06,
+    0.24
+   ],
+   "color": "#ef6c00",
+   "icon": "leaf",
+   "cost": 0.5,
+   "price": 1.09,
+   "perBox": 12,
+   "level": 5,
+   "shelfLife": 14
+  },
+  {
+   "label": "#2e7d32",
+   "color2": "#ffffff",
+   "popularity": 1,
+   "id": "cucumber",
+   "name": "Garden Cucumber",
+   "category": "produce",
+   "display": [
+    "produce"
+   ],
+   "shape": "cucumber",
+   "dims": [
+    0.06,
+    0.06,
+    0.26
+   ],
+   "color": "#2e7d32",
+   "icon": "leaf",
+   "cost": 0.35,
+   "price": 0.79,
+   "perBox": 12,
+   "level": 6,
+   "shelfLife": 8
+  },
+  {
+   "label": "#c62828",
+   "color2": "#ffffff",
+   "popularity": 0.8,
+   "id": "pepper",
+   "name": "Red Bell Pepper",
+   "category": "produce",
+   "display": [
+    "produce"
+   ],
+   "shape": "pepper",
+   "dims": [
+    0.09,
+    0.1,
+    0.09
+   ],
+   "color": "#c62828",
+   "icon": "pepper",
+   "cost": 0.45,
+   "price": 0.99,
+   "perBox": 12,
+   "level": 7,
+   "shelfLife": 9
+  },
+  {
+   "label": "#9ccc65",
+   "color2": "#ffffff",
+   "popularity": 0.7,
+   "id": "pear",
+   "name": "Conference Pears",
+   "category": "produce",
+   "display": [
+    "produce"
+   ],
+   "shape": "pear",
+   "dims": [
+    0.08,
+    0.12,
+    0.08
+   ],
+   "color": "#9ccc65",
+   "icon": "leaf",
+   "cost": 0.33,
+   "price": 0.69,
+   "perBox": 12,
+   "level": 8,
+   "shelfLife": 8
+  },
+  {
+   "label": "#6a1b9a",
+   "color2": "#ffffff",
+   "popularity": 0.9,
+   "id": "grapes",
+   "name": "Sweet Grapes",
+   "category": "produce",
+   "display": [
+    "produce"
+   ],
+   "shape": "grapes",
+   "dims": [
+    0.13,
+    0.08,
+    0.18
+   ],
+   "color": "#6a1b9a",
+   "icon": "berry",
+   "cost": 1.4,
+   "price": 2.79,
+   "perBox": 8,
+   "level": 10,
+   "shelfLife": 6
+  },
+  {
+   "label": "#2e7d32",
+   "color2": "#ffffff",
+   "popularity": 0.7,
+   "id": "broccoli",
+   "name": "Fresh Broccoli",
+   "category": "produce",
+   "display": [
+    "produce"
+   ],
+   "shape": "broccoli",
+   "dims": [
+    0.13,
+    0.15,
+    0.13
+   ],
+   "color": "#2e7d32",
+   "icon": "leaf",
+   "cost": 0.65,
+   "price": 1.39,
+   "perBox": 8,
+   "level": 11,
+   "shelfLife": 6
+  },
+  {
+   "label": "#8bc34a",
+   "color2": "#ffffff",
+   "popularity": 0.8,
+   "id": "lettuce",
+   "name": "Iceberg Lettuce",
+   "category": "produce",
+   "display": [
+    "produce"
+   ],
+   "shape": "lettuce",
+   "dims": [
+    0.15,
+    0.13,
+    0.15
+   ],
+   "color": "#8bc34a",
+   "icon": "leaf",
+   "cost": 0.55,
+   "price": 1.19,
+   "perBox": 8,
+   "level": 13,
+   "shelfLife": 6
+  },
+  {
+   "label": "#2e7d32",
+   "color2": "#ffffff",
+   "popularity": 1,
+   "id": "strawberry",
+   "name": "Strawberry Punnet",
+   "category": "produce",
+   "display": [
+    "produce",
+    "fridge"
+   ],
+   "shape": "berries",
+   "dims": [
+    0.14,
+    0.07,
+    0.1
+   ],
+   "color": "#e53935",
+   "icon": "berry",
+   "cost": 1.6,
+   "price": 3.29,
+   "perBox": 8,
+   "level": 15,
+   "shelfLife": 4
+  },
+  {
+   "label": "#c9a227",
+   "color2": "#ffffff",
+   "popularity": 0.6,
+   "id": "pineapple",
+   "name": "Tropical Pineapple",
+   "category": "produce",
+   "display": [
+    "produce"
+   ],
+   "shape": "pineapple",
+   "dims": [
+    0.14,
+    0.3,
+    0.14
+   ],
+   "color": "#c9a227",
+   "icon": "sun",
+   "cost": 1.5,
+   "price": 2.99,
+   "perBox": 6,
+   "level": 18,
+   "shelfLife": 8
+  },
+  {
+   "label": "#2e7d32",
+   "color2": "#ffffff",
+   "popularity": 0.6,
+   "id": "watermelon",
+   "name": "Giant Watermelon",
+   "category": "produce",
+   "display": [
+    "produce"
+   ],
+   "shape": "watermelon",
+   "dims": [
+    0.28,
+    0.22,
+    0.34
+   ],
+   "color": "#2e7d32",
+   "icon": "sun",
+   "cost": 2.4,
+   "price": 4.79,
+   "perBox": 4,
+   "level": 24,
+   "shelfLife": 10
+  },
+  {
+   "label": "#7cb342",
+   "color2": "#ffffff",
+   "popularity": 0.8,
+   "id": "greenapple",
+   "name": "Granny's Green Apples",
+   "category": "produce",
+   "display": [
+    "produce"
+   ],
+   "shape": "apple",
+   "dims": [
+    0.085,
+    0.085,
+    0.085
+   ],
+   "color": "#7cb342",
+   "icon": "apple2",
+   "cost": 0.32,
+   "price": 0.65,
+   "perBox": 12,
+   "level": 34,
+   "shelfLife": 10
+  },
+  {
+   "label": "#1e88e5",
+   "color2": "#ffeb3b",
+   "popularity": 1.2,
+   "id": "cereal",
+   "name": "Fruity Bites",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.19,
+    0.28,
+    0.07
+   ],
+   "color": "#29b6f6",
+   "icon": "cereal",
+   "cost": 1.2,
+   "price": 3.29,
+   "perBox": 12,
+   "level": 1,
+   "shelfLife": 0
+  },
+  {
+   "label": "#0d47a1",
+   "color2": "#ffffff",
+   "popularity": 1.2,
+   "id": "pasta",
+   "name": "Bella Pasta Penne",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.16,
+    0.2,
+    0.07
+   ],
+   "color": "#1565c0",
+   "icon": "pasta",
+   "cost": 0.5,
+   "price": 1.29,
+   "perBox": 18,
+   "level": 1,
+   "shelfLife": 0
+  },
+  {
+   "label": "#ffffff",
+   "color2": "#1e88e5",
+   "popularity": 0.8,
+   "id": "sugar",
+   "name": "Kane Sugar 1kg",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bag",
+   "dims": [
+    0.12,
+    0.18,
+    0.08
+   ],
+   "color": "#fafafa",
+   "icon": "sparkle",
+   "cost": 0.6,
+   "price": 1.39,
+   "perBox": 12,
+   "level": 2,
+   "shelfLife": 0
+  },
+  {
+   "label": "#fff8e1",
+   "color2": "#c62828",
+   "popularity": 1,
+   "id": "rice",
+   "name": "Jasmine Rice 1kg",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bag",
+   "dims": [
+    0.13,
+    0.2,
+    0.08
+   ],
+   "color": "#f5f5dc",
+   "icon": "rice",
+   "cost": 0.9,
+   "price": 2.19,
+   "perBox": 12,
+   "level": 2,
+   "shelfLife": 0
+  },
+  {
+   "label": "#fffde7",
+   "color2": "#8d6e63",
+   "popularity": 0.7,
+   "id": "flour",
+   "name": "Miller Wheat Flour",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bag",
+   "dims": [
+    0.13,
+    0.22,
+    0.08
+   ],
+   "color": "#fff3e0",
+   "icon": "wheat",
+   "cost": 0.5,
+   "price": 1.19,
+   "perBox": 12,
+   "level": 3,
+   "shelfLife": 0
+  },
+  {
+   "label": "#3e2723",
+   "color2": "#ffca28",
+   "popularity": 1.3,
+   "id": "coffee",
+   "name": "Dream Cafe Coffee",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bag",
+   "dims": [
+    0.11,
+    0.2,
+    0.07
+   ],
+   "color": "#4e342e",
+   "icon": "coffee",
+   "cost": 2.4,
+   "price": 5.49,
+   "perBox": 12,
+   "level": 3,
+   "shelfLife": 0
+  },
+  {
+   "label": "#fff8e1",
+   "color2": "#2e7d32",
+   "popularity": 0.9,
+   "id": "tomsauce",
+   "name": "Nonna's Tomato Sauce",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "jar",
+   "dims": [
+    0.08,
+    0.13,
+    0.08
+   ],
+   "color": "#c62828",
+   "icon": "tomato",
+   "cost": 0.8,
+   "price": 1.99,
+   "perBox": 12,
+   "level": 4,
+   "shelfLife": 0
+  },
+  {
+   "label": "#2e7d32",
+   "color2": "#ffffff",
+   "popularity": 0.8,
+   "id": "beans",
+   "name": "Bean Feast",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "can",
+   "dims": [
+    0.075,
+    0.11,
+    0.075
+   ],
+   "color": "#43a047",
+   "icon": "pea",
+   "cost": 0.38,
+   "price": 0.99,
+   "perBox": 24,
+   "level": 4,
+   "shelfLife": 0
+  },
+  {
+   "label": "#004d40",
+   "color2": "#ffd54f",
+   "popularity": 0.7,
+   "id": "tea",
+   "name": "Earl's Black Tea",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.15,
+    0.08,
+    0.07
+   ],
+   "color": "#00695c",
+   "icon": "leaf",
+   "cost": 1,
+   "price": 2.49,
+   "perBox": 18,
+   "level": 5,
+   "shelfLife": 0
+  },
+  {
+   "label": "#a1887f",
+   "color2": "#5d4037",
+   "popularity": 0.8,
+   "id": "oats",
+   "name": "Morning Oats",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.17,
+    0.25,
+    0.07
+   ],
+   "color": "#d7a86e",
+   "icon": "oat",
+   "cost": 0.9,
+   "price": 2.19,
+   "perBox": 12,
+   "level": 5,
+   "shelfLife": 0
+  },
+  {
+   "label": "#bf360c",
+   "color2": "#ffffff",
+   "popularity": 0.7,
+   "id": "soup",
+   "name": "Hearty Tomato Soup",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "can",
+   "dims": [
+    0.075,
+    0.1,
+    0.075
+   ],
+   "color": "#d84315",
+   "icon": "tomato",
+   "cost": 0.6,
+   "price": 1.49,
+   "perBox": 24,
+   "level": 6,
+   "shelfLife": 0
+  },
+  {
+   "label": "#ff8f00",
+   "color2": "#d84315",
+   "popularity": 1,
+   "id": "cornflakes",
+   "name": "Golden Flakes",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.2,
+    0.3,
+    0.07
+   ],
+   "color": "#ffb300",
+   "icon": "sun",
+   "cost": 1.1,
+   "price": 2.89,
+   "perBox": 12,
+   "level": 7,
+   "shelfLife": 0
+  },
+  {
+   "label": "#1565c0",
+   "color2": "#ffffff",
+   "popularity": 1,
+   "id": "spaghetti",
+   "name": "Bella Spaghetti",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.08,
+    0.27,
+    0.04
+   ],
+   "color": "#0d47a1",
+   "icon": "pasta",
+   "cost": 0.45,
+   "price": 1.19,
+   "perBox": 24,
+   "level": 8,
+   "shelfLife": 0
+  },
+  {
+   "label": "#ffffff",
+   "color2": "#ffffff",
+   "popularity": 0.8,
+   "id": "ketchup",
+   "name": "Ruby Ketchup",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bottle",
+   "dims": [
+    0.07,
+    0.2,
+    0.05
+   ],
+   "color": "#b71c1c",
+   "icon": "tomato",
+   "cost": 0.8,
+   "price": 1.99,
+   "perBox": 12,
+   "level": 9,
+   "shelfLife": 0
+  },
+  {
+   "label": "#ffffff",
+   "color2": "#ffffff",
+   "popularity": 0.9,
+   "id": "noodles",
+   "name": "Quick Noodle Cup",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "cup",
+   "dims": [
+    0.09,
+    0.1,
+    0.09
+   ],
+   "color": "#ff7043",
+   "icon": "pasta",
+   "cost": 0.3,
+   "price": 0.89,
+   "perBox": 24,
+   "level": 10,
+   "shelfLife": 0
+  },
+  {
+   "label": "#fce4ec",
+   "color2": "#e91e63",
+   "popularity": 0.7,
+   "id": "jam",
+   "name": "Berry Jam",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "jar",
+   "dims": [
+    0.075,
+    0.1,
+    0.075
+   ],
+   "color": "#880e4f",
+   "icon": "berry",
+   "cost": 1,
+   "price": 2.49,
+   "perBox": 12,
+   "level": 12,
+   "shelfLife": 0
+  },
+  {
+   "label": "#01579b",
+   "color2": "#ffffff",
+   "popularity": 0.8,
+   "id": "tuna",
+   "name": "Ocean Tuna",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "can",
+   "dims": [
+    0.085,
+    0.045,
+    0.085
+   ],
+   "color": "#0277bd",
+   "icon": "fish",
+   "cost": 0.7,
+   "price": 1.69,
+   "perBox": 24,
+   "level": 14,
+   "shelfLife": 0
+  },
+  {
+   "label": "#f9fbe7",
+   "color2": "#c0ca33",
+   "popularity": 0.6,
+   "id": "oil",
+   "name": "Olivia Olive Oil",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bottle",
+   "dims": [
+    0.07,
+    0.27,
+    0.07
+   ],
+   "color": "#827717",
+   "icon": "leaf",
+   "cost": 2.5,
+   "price": 5.49,
+   "perBox": 12,
+   "level": 17,
+   "shelfLife": 0
+  },
+  {
+   "label": "#fff8e1",
+   "color2": "#5d4037",
+   "popularity": 0.5,
+   "id": "honey",
+   "name": "Busy Bee Honey",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "jar",
+   "dims": [
+    0.08,
+    0.11,
+    0.08
+   ],
+   "color": "#ffa000",
+   "icon": "bee",
+   "cost": 2,
+   "price": 4.29,
+   "perBox": 12,
+   "level": 20,
+   "shelfLife": 0
+  },
+  {
+   "label": "#efebe9",
+   "color2": "#d84315",
+   "popularity": 0.6,
+   "id": "pbutter",
+   "name": "Nutty Peanut Butter",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "jar",
+   "dims": [
+    0.08,
+    0.11,
+    0.08
+   ],
+   "color": "#8d6e63",
+   "icon": "nut",
+   "cost": 1.4,
+   "price": 3.19,
+   "perBox": 12,
+   "level": 25,
+   "shelfLife": 0
+  },
+  {
+   "label": "#fffde7",
+   "color2": "#5d4037",
+   "popularity": 0.5,
+   "id": "mustard",
+   "name": "Dijon Gold Mustard",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bottle",
+   "dims": [
+    0.06,
+    0.17,
+    0.05
+   ],
+   "color": "#f9a825",
+   "icon": "star",
+   "cost": 0.7,
+   "price": 1.79,
+   "perBox": 12,
+   "level": 31,
+   "shelfLife": 0
+  },
+  {
+   "label": "#f9a825",
+   "color2": "#d32f2f",
+   "popularity": 1.4,
+   "id": "chips",
+   "name": "Crunchy Chips",
+   "category": "snacks",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bag",
+   "dims": [
+    0.18,
+    0.25,
+    0.07
+   ],
+   "color": "#fdd835",
+   "icon": "chips",
+   "cost": 0.7,
+   "price": 1.79,
+   "perBox": 12,
+   "level": 1,
+   "shelfLife": 0
+  },
+  {
+   "label": "#4e342e",
+   "color2": "#ffd54f",
+   "popularity": 1.3,
+   "id": "choco",
+   "name": "Choco Joy Bar",
+   "category": "snacks",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bar",
+   "dims": [
+    0.15,
+    0.025,
+    0.06
+   ],
+   "color": "#5d4037",
+   "icon": "choco",
+   "cost": 0.4,
+   "price": 1.19,
+   "perBox": 36,
+   "level": 2,
+   "shelfLife": 0
+  },
+  {
+   "label": "#a1887f",
+   "color2": "#ffcc80",
+   "popularity": 1,
+   "id": "cookies",
+   "name": "Grandma's Cookies",
+   "category": "snacks",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.2,
+    0.06,
+    0.1
+   ],
+   "color": "#6d4c41",
+   "icon": "cookie",
+   "cost": 0.9,
+   "price": 2.29,
+   "perBox": 18,
+   "level": 3,
+   "shelfLife": 0
+  },
+  {
+   "label": "#ad1457",
+   "color2": "#ffeb3b",
+   "popularity": 1,
+   "id": "gummies",
+   "name": "Fruity Gums",
+   "category": "snacks",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bag",
+   "dims": [
+    0.13,
+    0.17,
+    0.05
+   ],
+   "color": "#e91e63",
+   "icon": "candy",
+   "cost": 0.6,
+   "price": 1.49,
+   "perBox": 18,
+   "level": 4,
+   "shelfLife": 0
+  },
+  {
+   "label": "#bf360c",
+   "color2": "#ffeb3b",
+   "popularity": 1,
+   "id": "paprikachips",
+   "name": "Crunchy Paprika",
+   "category": "snacks",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bag",
+   "dims": [
+    0.18,
+    0.25,
+    0.07
+   ],
+   "color": "#e64a19",
+   "icon": "pepper",
+   "cost": 0.7,
+   "price": 1.79,
+   "perBox": 12,
+   "level": 6,
+   "shelfLife": 0
+  },
+  {
+   "label": "#000000",
+   "color2": "#ffffff",
+   "popularity": 0.7,
+   "id": "licorice",
+   "name": "Salty Licorice",
+   "category": "snacks",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bag",
+   "dims": [
+    0.12,
+    0.17,
+    0.05
+   ],
+   "color": "#212121",
+   "icon": "star",
+   "cost": 0.7,
+   "price": 1.69,
+   "perBox": 18,
+   "level": 8,
+   "shelfLife": 0
+  },
+  {
+   "label": "#c62828",
+   "color2": "#ffffff",
+   "popularity": 0.7,
+   "id": "popcorn",
+   "name": "Pop Pop Popcorn",
+   "category": "snacks",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.14,
+    0.18,
+    0.05
+   ],
+   "color": "#d32f2f",
+   "icon": "star",
+   "cost": 0.6,
+   "price": 1.59,
+   "perBox": 18,
+   "level": 11,
+   "shelfLife": 0
+  },
+  {
+   "label": "#5d4037",
+   "color2": "#ffffff",
+   "popularity": 0.6,
+   "id": "pretzels",
+   "name": "Twisty Pretzels",
+   "category": "snacks",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bag",
+   "dims": [
+    0.15,
+    0.22,
+    0.06
+   ],
+   "color": "#8d6e63",
+   "icon": "wheat",
+   "cost": 0.65,
+   "price": 1.69,
+   "perBox": 12,
+   "level": 15,
+   "shelfLife": 0
+  },
+  {
+   "label": "#efebe9",
+   "color2": "#2e7d32",
+   "popularity": 0.6,
+   "id": "nuts",
+   "name": "Mixed Nuts",
+   "category": "snacks",
+   "display": [
+    "shelf"
+   ],
+   "shape": "jar",
+   "dims": [
+    0.09,
+    0.12,
+    0.09
+   ],
+   "color": "#a1887f",
+   "icon": "nut",
+   "cost": 1.8,
+   "price": 3.99,
+   "perBox": 12,
+   "level": 19,
+   "shelfLife": 0
+  },
+  {
+   "label": "#e1f5fe",
+   "color2": "#0288d1",
+   "popularity": 1.5,
+   "id": "water",
+   "name": "Pure Spring Water",
+   "category": "drinks",
+   "display": [
+    "shelf",
+    "fridge"
+   ],
+   "shape": "bottle",
+   "dims": [
+    0.065,
+    0.22,
+    0.065
+   ],
+   "color": "#81d4fa",
+   "icon": "drop",
+   "cost": 0.15,
+   "price": 0.59,
+   "perBox": 24,
+   "level": 2,
+   "shelfLife": 0
+  },
+  {
+   "label": "#b71c1c",
+   "color2": "#ffffff",
+   "popularity": 1.5,
+   "id": "cola",
+   "name": "Fizzy Cola",
+   "category": "drinks",
+   "display": [
+    "shelf",
+    "fridge"
+   ],
+   "shape": "can",
+   "dims": [
+    0.066,
+    0.122,
+    0.066
+   ],
+   "color": "#c62828",
+   "icon": "bubbles",
+   "cost": 0.3,
+   "price": 0.99,
+   "perBox": 24,
+   "level": 2,
+   "shelfLife": 0
+  },
+  {
+   "label": "#9e9d24",
+   "color2": "#ffffff",
+   "popularity": 1,
+   "id": "lemonsoda",
+   "name": "Citrus Splash",
+   "category": "drinks",
+   "display": [
+    "shelf",
+    "fridge"
+   ],
+   "shape": "can",
+   "dims": [
+    0.066,
+    0.122,
+    0.066
+   ],
+   "color": "#c0ca33",
+   "icon": "lemon",
+   "cost": 0.3,
+   "price": 0.99,
+   "perBox": 24,
+   "level": 3,
+   "shelfLife": 0
+  },
+  {
+   "label": "#c62828",
+   "color2": "#c62828",
+   "popularity": 1,
+   "id": "bigsoda",
+   "name": "Fizzy Cola 1.5L",
+   "category": "drinks",
+   "display": [
+    "shelf",
+    "fridge"
+   ],
+   "shape": "bottle",
+   "dims": [
+    0.09,
+    0.32,
+    0.09
+   ],
+   "color": "#4e1a1a",
+   "icon": "bubbles",
+   "cost": 0.6,
+   "price": 1.69,
+   "perBox": 8,
+   "level": 5,
+   "shelfLife": 0
+  },
+  {
+   "label": "#1b1b1b",
+   "color2": "#76ff03",
+   "popularity": 1,
+   "id": "energy",
+   "name": "Voltage Energy",
+   "category": "drinks",
+   "display": [
+    "shelf",
+    "fridge"
+   ],
+   "shape": "can",
+   "dims": [
+    0.058,
+    0.155,
+    0.058
+   ],
+   "color": "#212121",
+   "icon": "bolt",
+   "cost": 0.6,
+   "price": 1.99,
+   "perBox": 24,
+   "level": 7,
+   "shelfLife": 0
+  },
+  {
+   "label": "#f1f8e9",
+   "color2": "#d32f2f",
+   "popularity": 0.8,
+   "id": "applejuice",
+   "name": "Orchard Apple Juice",
+   "category": "drinks",
+   "display": [
+    "shelf",
+    "fridge"
+   ],
+   "shape": "carton",
+   "dims": [
+    0.07,
+    0.2,
+    0.07
+   ],
+   "color": "#9ccc65",
+   "icon": "apple",
+   "cost": 0.7,
+   "price": 1.79,
+   "perBox": 12,
+   "level": 9,
+   "shelfLife": 0
+  },
+  {
+   "label": "#ff8f00",
+   "color2": "#ffeb3b",
+   "popularity": 0.8,
+   "id": "icedtea",
+   "name": "Chill Iced Tea",
+   "category": "drinks",
+   "display": [
+    "shelf",
+    "fridge"
+   ],
+   "shape": "bottle",
+   "dims": [
+    0.065,
+    0.22,
+    0.065
+   ],
+   "color": "#bf8f4a",
+   "icon": "leaf",
+   "cost": 0.45,
+   "price": 1.39,
+   "perBox": 12,
+   "level": 12,
+   "shelfLife": 0
+  },
+  {
+   "label": "#e8f5e9",
+   "color2": "#1b5e20",
+   "popularity": 0.7,
+   "id": "sparkling",
+   "name": "Bubbly Sparkling Water",
+   "category": "drinks",
+   "display": [
+    "shelf",
+    "fridge"
+   ],
+   "shape": "bottle",
+   "dims": [
+    0.065,
+    0.22,
+    0.065
+   ],
+   "color": "#a5d6a7",
+   "icon": "bubbles",
+   "cost": 0.25,
+   "price": 0.89,
+   "perBox": 24,
+   "level": 16,
+   "shelfLife": 0
+  },
+  {
+   "label": "#e3f2fd",
+   "color2": "#ffffff",
+   "popularity": 1.6,
+   "id": "bread",
+   "name": "Daily White Bread",
+   "category": "bakery",
+   "display": [
+    "bakery",
+    "shelf"
+   ],
+   "shape": "loaf",
+   "dims": [
+    0.12,
+    0.11,
+    0.24
+   ],
+   "color": "#d7a35a",
+   "icon": "bread",
+   "cost": 0.8,
+   "price": 1.89,
+   "perBox": 10,
+   "level": 3,
+   "shelfLife": 3
+  },
+  {
+   "label": "#fbe9e7",
+   "color2": "#ffffff",
+   "popularity": 1.1,
+   "id": "rye",
+   "name": "Nordic Rye Bread",
+   "category": "bakery",
+   "display": [
+    "bakery",
+    "shelf"
+   ],
+   "shape": "loaf",
+   "dims": [
+    0.12,
+    0.08,
+    0.22
+   ],
+   "color": "#5d4037",
+   "icon": "wheat",
+   "cost": 0.9,
+   "price": 2.19,
+   "perBox": 10,
+   "level": 4,
+   "shelfLife": 4
+  },
+  {
+   "label": "#e0a050",
+   "color2": "#ffffff",
+   "popularity": 0.8,
+   "id": "buns",
+   "name": "Burger Buns 6-pack",
+   "category": "bakery",
+   "display": [
+    "bakery",
+    "shelf"
+   ],
+   "shape": "buns",
+   "dims": [
+    0.2,
+    0.08,
+    0.14
+   ],
+   "color": "#e0a050",
+   "icon": "bread",
+   "cost": 0.8,
+   "price": 1.99,
+   "perBox": 10,
+   "level": 6,
+   "shelfLife": 3
+  },
+  {
+   "label": "#d39b4a",
+   "color2": "#ffffff",
+   "popularity": 0.9,
+   "id": "baguette",
+   "name": "French Baguette",
+   "category": "bakery",
+   "display": [
+    "bakery"
+   ],
+   "shape": "baguette",
+   "dims": [
+    0.07,
+    0.07,
+    0.55
+   ],
+   "color": "#d39b4a",
+   "icon": "bread",
+   "cost": 0.5,
+   "price": 1.39,
+   "perBox": 10,
+   "level": 8,
+   "shelfLife": 2
+  },
+  {
+   "label": "#e0a040",
+   "color2": "#ffffff",
+   "popularity": 1,
+   "id": "croissant",
+   "name": "Butter Croissant",
+   "category": "bakery",
+   "display": [
+    "bakery"
+   ],
+   "shape": "croissant",
+   "dims": [
+    0.14,
+    0.06,
+    0.08
+   ],
+   "color": "#e0a040",
+   "icon": "bread",
+   "cost": 0.35,
+   "price": 0.99,
+   "perBox": 16,
+   "level": 10,
+   "shelfLife": 2
+  },
+  {
+   "label": "#c58b4e",
+   "color2": "#ffffff",
+   "popularity": 0.9,
+   "id": "cinnamon",
+   "name": "Cinnamon Roll",
+   "category": "bakery",
+   "display": [
+    "bakery"
+   ],
+   "shape": "roll",
+   "dims": [
+    0.1,
+    0.05,
+    0.1
+   ],
+   "color": "#c58b4e",
+   "icon": "cookie",
+   "cost": 0.4,
+   "price": 1.19,
+   "perBox": 16,
+   "level": 14,
+   "shelfLife": 2
+  },
+  {
+   "label": "#f48fb1",
+   "color2": "#ffffff",
+   "popularity": 0.9,
+   "id": "donut",
+   "name": "Glazed Donut",
+   "category": "bakery",
+   "display": [
+    "bakery"
+   ],
+   "shape": "donut",
+   "dims": [
+    0.1,
+    0.04,
+    0.1
+   ],
+   "color": "#f48fb1",
+   "icon": "star",
+   "cost": 0.35,
+   "price": 1.09,
+   "perBox": 16,
+   "level": 18,
+   "shelfLife": 2
+  },
+  {
+   "label": "#5c6bc0",
+   "color2": "#ffffff",
+   "popularity": 0.8,
+   "id": "muffin",
+   "name": "Blueberry Muffin",
+   "category": "bakery",
+   "display": [
+    "bakery"
+   ],
+   "shape": "muffin",
+   "dims": [
+    0.08,
+    0.09,
+    0.08
+   ],
+   "color": "#5c6bc0",
+   "icon": "berry",
+   "cost": 0.45,
+   "price": 1.29,
+   "perBox": 16,
+   "level": 23,
+   "shelfLife": 3
+  },
+  {
+   "label": "#ffffff",
+   "color2": "#1e88e5",
+   "popularity": 1.8,
+   "id": "milk",
+   "name": "Meadow Milk 1L",
+   "category": "dairy",
+   "display": [
+    "fridge"
+   ],
+   "shape": "carton",
+   "dims": [
+    0.075,
+    0.21,
+    0.075
+   ],
+   "color": "#ffffff",
+   "icon": "cow",
+   "cost": 0.6,
+   "price": 1.29,
+   "perBox": 12,
+   "level": 4,
+   "shelfLife": 8
+  },
+  {
+   "label": "#ffffff",
+   "color2": "#e91e63",
+   "popularity": 1.1,
+   "id": "yogurt",
+   "name": "Creamy Yogurt",
+   "category": "dairy",
+   "display": [
+    "fridge"
+   ],
+   "shape": "tub",
+   "dims": [
+    0.08,
+    0.07,
+    0.08
+   ],
+   "color": "#fce4ec",
+   "icon": "berry",
+   "cost": 0.35,
+   "price": 0.79,
+   "perBox": 24,
+   "level": 4,
+   "shelfLife": 12
+  },
+  {
+   "label": "#fff59d",
+   "color2": "#1565c0",
+   "popularity": 0.9,
+   "id": "butter",
+   "name": "Golden Butter",
+   "category": "dairy",
+   "display": [
+    "fridge"
+   ],
+   "shape": "butter",
+   "dims": [
+    0.12,
+    0.05,
+    0.07
+   ],
+   "color": "#fff176",
+   "icon": "cow",
+   "cost": 1.2,
+   "price": 2.49,
+   "perBox": 18,
+   "level": 5,
+   "shelfLife": 30
+  },
+  {
+   "label": "#c8b49a",
+   "color2": "#ffffff",
+   "popularity": 1.3,
+   "id": "eggs",
+   "name": "Free Range Eggs (12)",
+   "category": "dairy",
+   "display": [
+    "fridge",
+    "shelf"
+   ],
+   "shape": "eggs",
+   "dims": [
+    0.3,
+    0.07,
+    0.11
+   ],
+   "color": "#c8b49a",
+   "icon": "egg",
+   "cost": 1.4,
+   "price": 2.99,
+   "perBox": 8,
+   "level": 5,
+   "shelfLife": 21
+  },
+  {
+   "label": "#ffca28",
+   "color2": "#ffffff",
+   "popularity": 1,
+   "id": "cheese",
+   "name": "Old Barn Cheese",
+   "category": "dairy",
+   "display": [
+    "fridge"
+   ],
+   "shape": "cheese",
+   "dims": [
+    0.14,
+    0.07,
+    0.1
+   ],
+   "color": "#ffca28",
+   "icon": "cheese",
+   "cost": 2.4,
+   "price": 4.79,
+   "perBox": 12,
+   "level": 6,
+   "shelfLife": 30
+  },
+  {
+   "label": "#ff8f00",
+   "color2": "#ffffff",
+   "popularity": 1,
+   "id": "oj",
+   "name": "Sunrise Orange Juice",
+   "category": "dairy",
+   "display": [
+    "fridge"
+   ],
+   "shape": "carton",
+   "dims": [
+    0.075,
+    0.21,
+    0.075
+   ],
+   "color": "#ffa000",
+   "icon": "orange",
+   "cost": 0.9,
+   "price": 2.19,
+   "perBox": 12,
+   "level": 7,
+   "shelfLife": 14
+  },
+  {
+   "label": "#f3e5f5",
+   "color2": "#7b1fa2",
+   "popularity": 0.6,
+   "id": "cream",
+   "name": "Whipping Cream",
+   "category": "dairy",
+   "display": [
+    "fridge"
+   ],
+   "shape": "carton",
+   "dims": [
+    0.06,
+    0.12,
+    0.06
+   ],
+   "color": "#ffffff",
+   "icon": "cow",
+   "cost": 0.7,
+   "price": 1.59,
+   "perBox": 18,
+   "level": 10,
+   "shelfLife": 12
+  },
+  {
+   "label": "#d7ccc8",
+   "color2": "#3e2723",
+   "popularity": 0.7,
+   "id": "oatmilk",
+   "name": "Oat Dream Oat Drink",
+   "category": "dairy",
+   "display": [
+    "fridge",
+    "shelf"
+   ],
+   "shape": "carton",
+   "dims": [
+    0.075,
+    0.21,
+    0.075
+   ],
+   "color": "#e8dcc4",
+   "icon": "oat",
+   "cost": 0.9,
+   "price": 2.09,
+   "perBox": 12,
+   "level": 13,
+   "shelfLife": 30
+  },
+  {
+   "label": "#ffffff",
+   "color2": "#43a047",
+   "popularity": 0.8,
+   "id": "skimmilk",
+   "name": "Meadow Skim Milk",
+   "category": "dairy",
+   "display": [
+    "fridge"
+   ],
+   "shape": "carton",
+   "dims": [
+    0.075,
+    0.21,
+    0.075
+   ],
+   "color": "#ffffff",
+   "icon": "cow",
+   "cost": 0.55,
+   "price": 1.19,
+   "perBox": 12,
+   "level": 15,
+   "shelfLife": 8
+  },
+  {
+   "label": "#d32f2f",
+   "color2": "#ffeb3b",
+   "popularity": 1.2,
+   "id": "pizza",
+   "name": "Pizza Napoli",
+   "category": "frozen",
+   "display": [
+    "freezer"
+   ],
+   "shape": "box",
+   "dims": [
+    0.27,
+    0.04,
+    0.27
+   ],
+   "color": "#c62828",
+   "icon": "pizza",
+   "cost": 1.5,
+   "price": 3.99,
+   "perBox": 10,
+   "level": 6,
+   "shelfLife": 90
+  },
+  {
+   "label": "#ffffff",
+   "color2": "#795548",
+   "popularity": 1.1,
+   "id": "icecream",
+   "name": "Polar Scoop Vanilla",
+   "category": "frozen",
+   "display": [
+    "freezer"
+   ],
+   "shape": "tub",
+   "dims": [
+    0.13,
+    0.1,
+    0.13
+   ],
+   "color": "#fff8e1",
+   "icon": "icecream",
+   "cost": 1.6,
+   "price": 3.99,
+   "perBox": 12,
+   "level": 6,
+   "shelfLife": 120
+  },
+  {
+   "label": "#2e7d32",
+   "color2": "#e3f2fd",
+   "popularity": 0.7,
+   "id": "peas",
+   "name": "Frosty Green Peas",
+   "category": "frozen",
+   "display": [
+    "freezer"
+   ],
+   "shape": "bag",
+   "dims": [
+    0.17,
+    0.24,
+    0.05
+   ],
+   "color": "#43a047",
+   "icon": "pea",
+   "cost": 0.6,
+   "price": 1.49,
+   "perBox": 12,
+   "level": 7,
+   "shelfLife": 180
+  },
+  {
+   "label": "#f57f17",
+   "color2": "#c62828",
+   "popularity": 0.9,
+   "id": "fries",
+   "name": "Crispy Oven Fries",
+   "category": "frozen",
+   "display": [
+    "freezer"
+   ],
+   "shape": "bag",
+   "dims": [
+    0.2,
+    0.28,
+    0.06
+   ],
+   "color": "#fbc02d",
+   "icon": "fries",
+   "cost": 0.9,
+   "price": 2.19,
+   "perBox": 10,
+   "level": 9,
+   "shelfLife": 180
+  },
+  {
+   "label": "#01579b",
+   "color2": "#ffeb3b",
+   "popularity": 0.7,
+   "id": "fishsticks",
+   "name": "Captain Fish Sticks",
+   "category": "frozen",
+   "display": [
+    "freezer"
+   ],
+   "shape": "box",
+   "dims": [
+    0.2,
+    0.05,
+    0.14
+   ],
+   "color": "#0277bd",
+   "icon": "fish",
+   "cost": 1.4,
+   "price": 3.29,
+   "perBox": 12,
+   "level": 12,
+   "shelfLife": 180
+  },
+  {
+   "label": "#1a237e",
+   "color2": "#ffffff",
+   "popularity": 0.6,
+   "id": "blueberries",
+   "name": "Wild Blueberries (frozen)",
+   "category": "frozen",
+   "display": [
+    "freezer"
+   ],
+   "shape": "bag",
+   "dims": [
+    0.16,
+    0.22,
+    0.05
+   ],
+   "color": "#283593",
+   "icon": "berry",
+   "cost": 1.2,
+   "price": 2.89,
+   "perBox": 12,
+   "level": 17,
+   "shelfLife": 180
+  },
+  {
+   "label": "#8e24aa",
+   "color2": "#ffeb3b",
+   "popularity": 0.7,
+   "id": "icepops",
+   "name": "Rainbow Ice Pops",
+   "category": "frozen",
+   "display": [
+    "freezer"
+   ],
+   "shape": "box",
+   "dims": [
+    0.18,
+    0.06,
+    0.12
+   ],
+   "color": "#ab47bc",
+   "icon": "icecream",
+   "cost": 1.2,
+   "price": 2.99,
+   "perBox": 12,
+   "level": 22,
+   "shelfLife": 120
+  },
+  {
+   "label": "#e8f5e9",
+   "color2": "#ffffff",
+   "popularity": 0.8,
+   "id": "dishsoap",
+   "name": "Sparkle Dish Soap",
+   "category": "household",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bottle",
+   "dims": [
+    0.07,
+    0.22,
+    0.05
+   ],
+   "color": "#43a047",
+   "icon": "bubbles",
+   "cost": 0.9,
+   "price": 2.29,
+   "perBox": 12,
+   "level": 9,
+   "shelfLife": 0
+  },
+  {
+   "label": "#e1f5fe",
+   "color2": "#4fc3f7",
+   "popularity": 1.1,
+   "id": "toiletpaper",
+   "name": "Cloud Soft Toilet Paper",
+   "category": "household",
+   "display": [
+    "shelf"
+   ],
+   "shape": "tp",
+   "dims": [
+    0.22,
+    0.22,
+    0.22
+   ],
+   "color": "#ffffff",
+   "icon": "heart",
+   "cost": 2.4,
+   "price": 5.29,
+   "perBox": 4,
+   "level": 9,
+   "shelfLife": 0
+  },
+  {
+   "label": "#ffffff",
+   "color2": "#ff9800",
+   "popularity": 0.7,
+   "id": "detergent",
+   "name": "FreshWave Detergent",
+   "category": "household",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bottle",
+   "dims": [
+    0.12,
+    0.28,
+    0.08
+   ],
+   "color": "#1e88e5",
+   "icon": "sparkle",
+   "cost": 3,
+   "price": 7.49,
+   "perBox": 6,
+   "level": 10,
+   "shelfLife": 0
+  },
+  {
+   "label": "#fff176",
+   "color2": "#43a047",
+   "popularity": 0.5,
+   "id": "sponges",
+   "name": "Scrub Sponges (3)",
+   "category": "household",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.12,
+    0.08,
+    0.04
+   ],
+   "color": "#fdd835",
+   "icon": "sparkle",
+   "cost": 0.6,
+   "price": 1.59,
+   "perBox": 18,
+   "level": 11,
+   "shelfLife": 0
+  },
+  {
+   "label": "#ffffff",
+   "color2": "#ffffff",
+   "popularity": 0.6,
+   "id": "cleaner",
+   "name": "Shine All-Purpose Spray",
+   "category": "household",
+   "display": [
+    "shelf"
+   ],
+   "shape": "spray",
+   "dims": [
+    0.08,
+    0.26,
+    0.06
+   ],
+   "color": "#ff7043",
+   "icon": "sparkle",
+   "cost": 1.2,
+   "price": 2.99,
+   "perBox": 12,
+   "level": 13,
+   "shelfLife": 0
+  },
+  {
+   "label": "#263238",
+   "color2": "#ffeb3b",
+   "popularity": 0.5,
+   "id": "trashbags",
+   "name": "Tough Trash Bags",
+   "category": "household",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.14,
+    0.1,
+    0.08
+   ],
+   "color": "#37474f",
+   "icon": "star",
+   "cost": 0.9,
+   "price": 2.39,
+   "perBox": 18,
+   "level": 15,
+   "shelfLife": 0
+  },
+  {
+   "label": "#fff3e0",
+   "color2": "#ff9800",
+   "popularity": 0.6,
+   "id": "papertowel",
+   "name": "Cloud Paper Towels",
+   "category": "household",
+   "display": [
+    "shelf"
+   ],
+   "shape": "tp",
+   "dims": [
+    0.24,
+    0.26,
+    0.12
+   ],
+   "color": "#ffffff",
+   "icon": "heart",
+   "cost": 1.6,
+   "price": 3.79,
+   "perBox": 6,
+   "level": 18,
+   "shelfLife": 0
+  },
+  {
+   "label": "#ffffff",
+   "color2": "#ffb300",
+   "popularity": 0.4,
+   "id": "bulbs",
+   "name": "BrightLite LED Bulbs",
+   "category": "household",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.08,
+    0.13,
+    0.08
+   ],
+   "color": "#fafafa",
+   "icon": "sun",
+   "cost": 1.5,
+   "price": 3.99,
+   "perBox": 12,
+   "level": 27,
+   "shelfLife": 0
+  },
+  {
+   "label": "#ffffff",
+   "color2": "#d32f2f",
+   "popularity": 0.8,
+   "id": "toothpaste",
+   "name": "Smile Toothpaste",
+   "category": "personal",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.19,
+    0.05,
+    0.04
+   ],
+   "color": "#e3f2fd",
+   "icon": "tooth",
+   "cost": 0.8,
+   "price": 2.29,
+   "perBox": 24,
+   "level": 16,
+   "shelfLife": 0
+  },
+  {
+   "label": "#f3e5f5",
+   "color2": "#6a1b9a",
+   "popularity": 0.7,
+   "id": "shampoo",
+   "name": "Silky Shampoo",
+   "category": "personal",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bottle",
+   "dims": [
+    0.08,
+    0.22,
+    0.05
+   ],
+   "color": "#ce93d8",
+   "icon": "flower",
+   "cost": 1.5,
+   "price": 3.99,
+   "perBox": 12,
+   "level": 16,
+   "shelfLife": 0
+  },
+  {
+   "label": "#fce4ec",
+   "color2": "#c2185b",
+   "popularity": 0.6,
+   "id": "soap",
+   "name": "Petal Soap Bars",
+   "category": "personal",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.1,
+    0.05,
+    0.07
+   ],
+   "color": "#f8bbd0",
+   "icon": "flower",
+   "cost": 0.7,
+   "price": 1.89,
+   "perBox": 24,
+   "level": 19,
+   "shelfLife": 0
+  },
+  {
+   "label": "#e3f2fd",
+   "color2": "#b3e5fc",
+   "popularity": 0.6,
+   "id": "deodorant",
+   "name": "Arctic Fresh Deo",
+   "category": "personal",
+   "display": [
+    "shelf"
+   ],
+   "shape": "spray",
+   "dims": [
+    0.05,
+    0.18,
+    0.05
+   ],
+   "color": "#1565c0",
+   "icon": "snow",
+   "cost": 1.3,
+   "price": 3.49,
+   "perBox": 18,
+   "level": 22,
+   "shelfLife": 0
+  },
+  {
+   "label": "#fff3e0",
+   "color2": "#ff6f00",
+   "popularity": 0.4,
+   "id": "vitamins",
+   "name": "Daily Vitamins",
+   "category": "personal",
+   "display": [
+    "shelf"
+   ],
+   "shape": "jar",
+   "dims": [
+    0.06,
+    0.1,
+    0.06
+   ],
+   "color": "#ffffff",
+   "icon": "sun",
+   "cost": 3,
+   "price": 7.99,
+   "perBox": 12,
+   "level": 29,
+   "shelfLife": 0
+  },
+  {
+   "label": "#c0392b",
+   "color2": "#ffffff",
+   "popularity": 1.2,
+   "id": "mince",
+   "name": "Ground Beef 400g",
+   "category": "meat",
+   "display": [
+    "meat",
+    "fridge"
+   ],
+   "shape": "tray",
+   "dims": [
+    0.18,
+    0.05,
+    0.13
+   ],
+   "color": "#c0392b",
+   "icon": "meat",
+   "cost": 2.4,
+   "price": 4.99,
+   "perBox": 10,
+   "level": 21,
+   "shelfLife": 4
+  },
+  {
+   "label": "#f3c1a8",
+   "color2": "#ffffff",
+   "popularity": 1.2,
+   "id": "chicken",
+   "name": "Chicken Breast Fillets",
+   "category": "meat",
+   "display": [
+    "meat",
+    "fridge"
+   ],
+   "shape": "tray",
+   "dims": [
+    0.2,
+    0.05,
+    0.14
+   ],
+   "color": "#f3c1a8",
+   "icon": "chicken",
+   "cost": 2.9,
+   "price": 5.79,
+   "perBox": 10,
+   "level": 21,
+   "shelfLife": 4
+  },
+  {
+   "label": "#b5651d",
+   "color2": "#ffffff",
+   "popularity": 1.1,
+   "id": "sausage",
+   "name": "Grill Sausages",
+   "category": "meat",
+   "display": [
+    "meat",
+    "fridge"
+   ],
+   "shape": "tray",
+   "dims": [
+    0.2,
+    0.05,
+    0.12
+   ],
+   "color": "#b5651d",
+   "icon": "sausage",
+   "cost": 1.5,
+   "price": 3.29,
+   "perBox": 12,
+   "level": 22,
+   "shelfLife": 10
+  },
+  {
+   "label": "#e8a0a0",
+   "color2": "#ffffff",
+   "popularity": 1,
+   "id": "ham",
+   "name": "Smoked Ham Slices",
+   "category": "meat",
+   "display": [
+    "meat",
+    "fridge"
+   ],
+   "shape": "tray",
+   "dims": [
+    0.15,
+    0.03,
+    0.12
+   ],
+   "color": "#e8a0a0",
+   "icon": "meat",
+   "cost": 1.3,
+   "price": 2.89,
+   "perBox": 14,
+   "level": 24,
+   "shelfLife": 12
+  },
+  {
+   "label": "#e0897a",
+   "color2": "#ffffff",
+   "popularity": 0.7,
+   "id": "porkchop",
+   "name": "Pork Chops",
+   "category": "meat",
+   "display": [
+    "meat",
+    "fridge"
+   ],
+   "shape": "tray",
+   "dims": [
+    0.2,
+    0.05,
+    0.14
+   ],
+   "color": "#e0897a",
+   "icon": "meat",
+   "cost": 3,
+   "price": 5.99,
+   "perBox": 10,
+   "level": 27,
+   "shelfLife": 4
+  },
+  {
+   "label": "#9c2a1f",
+   "color2": "#ffffff",
+   "popularity": 0.6,
+   "id": "steak",
+   "name": "Ribeye Steak",
+   "category": "meat",
+   "display": [
+    "meat",
+    "fridge"
+   ],
+   "shape": "tray",
+   "dims": [
+    0.2,
+    0.05,
+    0.14
+   ],
+   "color": "#9c2a1f",
+   "icon": "meat",
+   "cost": 5,
+   "price": 9.99,
+   "perBox": 8,
+   "level": 33,
+   "shelfLife": 4
+  },
+  {
+   "label": "#ff8a65",
+   "color2": "#ffffff",
+   "popularity": 1,
+   "id": "salmon",
+   "name": "Salmon Fillet",
+   "category": "fish",
+   "display": [
+    "fish",
+    "fridge"
+   ],
+   "shape": "tray",
+   "dims": [
+    0.2,
+    0.05,
+    0.13
+   ],
+   "color": "#ff8a65",
+   "icon": "fish",
+   "cost": 4,
+   "price": 7.99,
+   "perBox": 8,
+   "level": 26,
+   "shelfLife": 3
+  },
+  {
+   "label": "#ffab91",
+   "color2": "#ffffff",
+   "popularity": 0.7,
+   "id": "shrimp",
+   "name": "Tiger Shrimp",
+   "category": "fish",
+   "display": [
+    "fish",
+    "fridge"
+   ],
+   "shape": "tray",
+   "dims": [
+    0.18,
+    0.05,
+    0.13
+   ],
+   "color": "#ffab91",
+   "icon": "shrimp",
+   "cost": 3.5,
+   "price": 6.99,
+   "perBox": 8,
+   "level": 28,
+   "shelfLife": 3
+  },
+  {
+   "label": "#90a4ae",
+   "color2": "#ffffff",
+   "popularity": 0.5,
+   "id": "wholefish",
+   "name": "Whole Sea Bream",
+   "category": "fish",
+   "display": [
+    "fish"
+   ],
+   "shape": "fish",
+   "dims": [
+    0.32,
+    0.06,
+    0.11
+   ],
+   "color": "#90a4ae",
+   "icon": "fish",
+   "cost": 3,
+   "price": 6.49,
+   "perBox": 6,
+   "level": 32,
+   "shelfLife": 2
+  },
+  {
+   "label": "#ff7043",
+   "color2": "#ffffff",
+   "popularity": 0.6,
+   "id": "smokedsalmon",
+   "name": "Cold Smoked Salmon",
+   "category": "fish",
+   "display": [
+    "fish",
+    "fridge"
+   ],
+   "shape": "tray",
+   "dims": [
+    0.18,
+    0.03,
+    0.12
+   ],
+   "color": "#ff7043",
+   "icon": "fish",
+   "cost": 2.8,
+   "price": 5.79,
+   "perBox": 10,
+   "level": 38,
+   "shelfLife": 10
+  },
+  {
+   "label": "#0d47a1",
+   "color2": "#ffd54f",
+   "popularity": 1.2,
+   "id": "lager",
+   "name": "Northern Lager",
+   "category": "alcohol",
+   "display": [
+    "shelf",
+    "fridge"
+   ],
+   "shape": "can",
+   "dims": [
+    0.066,
+    0.155,
+    0.066
+   ],
+   "color": "#1565c0",
+   "icon": "beer",
+   "cost": 0.8,
+   "price": 1.99,
+   "perBox": 24,
+   "level": 30,
+   "shelfLife": 0
+  },
+  {
+   "label": "#33691e",
+   "color2": "#ffffff",
+   "popularity": 1,
+   "id": "cider",
+   "name": "Orchard Apple Cider",
+   "category": "alcohol",
+   "display": [
+    "shelf",
+    "fridge"
+   ],
+   "shape": "can",
+   "dims": [
+    0.066,
+    0.155,
+    0.066
+   ],
+   "color": "#689f38",
+   "icon": "apple",
+   "cost": 0.9,
+   "price": 2.19,
+   "perBox": 24,
+   "level": 31,
+   "shelfLife": 0
+  },
+  {
+   "label": "#ff8f00",
+   "color2": "#ff8f00",
+   "popularity": 0.6,
+   "id": "craftbeer",
+   "name": "Hoppy Owl IPA",
+   "category": "alcohol",
+   "display": [
+    "shelf",
+    "fridge"
+   ],
+   "shape": "bottle",
+   "dims": [
+    0.065,
+    0.24,
+    0.065
+   ],
+   "color": "#4e342e",
+   "icon": "beer",
+   "cost": 1.4,
+   "price": 3.49,
+   "perBox": 12,
+   "level": 40,
+   "shelfLife": 0
+  },
+  {
+   "label": "#6a1b9a",
+   "color2": "#ffeb3b",
+   "popularity": 0.7,
+   "id": "catfood",
+   "name": "Whiskers Cat Food",
+   "category": "pets",
+   "display": [
+    "shelf"
+   ],
+   "shape": "can",
+   "dims": [
+    0.085,
+    0.045,
+    0.085
+   ],
+   "color": "#7b1fa2",
+   "icon": "paw",
+   "cost": 0.5,
+   "price": 1.19,
+   "perBox": 24,
+   "level": 36,
+   "shelfLife": 0
+  },
+  {
+   "label": "#bf360c",
+   "color2": "#ffffff",
+   "popularity": 0.6,
+   "id": "dogfood",
+   "name": "Good Boy Dog Food",
+   "category": "pets",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bag",
+   "dims": [
+    0.3,
+    0.42,
+    0.12
+   ],
+   "color": "#e65100",
+   "icon": "paw",
+   "cost": 4,
+   "price": 8.99,
+   "perBox": 4,
+   "level": 37,
+   "shelfLife": 0
+  },
+  {
+   "label": "#607d8b",
+   "color2": "#1565c0",
+   "popularity": 0.4,
+   "id": "catlitter",
+   "name": "Fresh Paws Litter",
+   "category": "pets",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bag",
+   "dims": [
+    0.3,
+    0.4,
+    0.14
+   ],
+   "color": "#90a4ae",
+   "icon": "paw",
+   "cost": 3,
+   "price": 6.49,
+   "perBox": 4,
+   "level": 42,
+   "shelfLife": 0
+  },
+  {
+   "label": "#4fc3f7",
+   "color2": "#ffffff",
+   "popularity": 0.6,
+   "id": "diapers",
+   "name": "Snuggle Diapers",
+   "category": "baby",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.32,
+    0.26,
+    0.15
+   ],
+   "color": "#81d4fa",
+   "icon": "baby",
+   "cost": 6,
+   "price": 12.99,
+   "perBox": 4,
+   "level": 44,
+   "shelfLife": 0
+  },
+  {
+   "label": "#ffffff",
+   "color2": "#4fc3f7",
+   "popularity": 0.5,
+   "id": "babyfood",
+   "name": "Tiny Tummy Purée",
+   "category": "baby",
+   "display": [
+    "shelf"
+   ],
+   "shape": "jar",
+   "dims": [
+    0.06,
+    0.08,
+    0.06
+   ],
+   "color": "#ff8a65",
+   "icon": "baby",
+   "cost": 0.6,
+   "price": 1.49,
+   "perBox": 24,
+   "level": 46,
+   "shelfLife": 0
+  },
+  {
+   "label": "#ffffff",
+   "color2": "#26c6da",
+   "popularity": 0.5,
+   "id": "wipes",
+   "name": "Gentle Baby Wipes",
+   "category": "baby",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.2,
+    0.08,
+    0.11
+   ],
+   "color": "#e1f5fe",
+   "icon": "baby",
+   "cost": 1.1,
+   "price": 2.69,
+   "perBox": 12,
+   "level": 50,
+   "shelfLife": 0
+  },
+  {
+   "label": "#e91e63",
+   "color2": "#ffffff",
+   "popularity": 0.6,
+   "id": "flowers",
+   "name": "Tulip Bouquet",
+   "category": "home",
+   "display": [
+    "produce",
+    "shelf"
+   ],
+   "shape": "flowers",
+   "dims": [
+    0.14,
+    0.4,
+    0.14
+   ],
+   "color": "#e91e63",
+   "icon": "flower",
+   "cost": 3,
+   "price": 6.99,
+   "perBox": 6,
+   "level": 55,
+   "shelfLife": 5
+  },
+  {
+   "label": "#212121",
+   "color2": "#ff6f00",
+   "popularity": 0.5,
+   "id": "charcoal",
+   "name": "BBQ Charcoal 3kg",
+   "category": "home",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bag",
+   "dims": [
+    0.3,
+    0.42,
+    0.1
+   ],
+   "color": "#263238",
+   "icon": "flame",
+   "cost": 3,
+   "price": 6.99,
+   "perBox": 4,
+   "level": 58,
+   "shelfLife": 0
+  },
+  {
+   "label": "#2e7d32",
+   "color2": "#ffffff",
+   "popularity": 0.4,
+   "id": "plant",
+   "name": "Potted Succulent",
+   "category": "home",
+   "display": [
+    "shelf",
+    "produce"
+   ],
+   "shape": "plant",
+   "dims": [
+    0.12,
+    0.18,
+    0.12
+   ],
+   "color": "#2e7d32",
+   "icon": "leaf",
+   "cost": 2.5,
+   "price": 5.99,
+   "perBox": 6,
+   "level": 62,
+   "shelfLife": 0
+  },
+  {
+   "label": "#ffe0b2",
+   "color2": "#e65100",
+   "popularity": 0.4,
+   "id": "candles",
+   "name": "Cozy Candles",
+   "category": "home",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.12,
+    0.12,
+    0.12
+   ],
+   "color": "#fff3e0",
+   "icon": "flame",
+   "cost": 1.5,
+   "price": 3.99,
+   "perBox": 12,
+   "level": 65,
+   "shelfLife": 0
+  },
+  {
+   "label": "#ff7043",
+   "color2": "#ffffff",
+   "popularity": 0.4,
+   "id": "mug",
+   "name": "Happy Mug",
+   "category": "kitchen",
+   "display": [
+    "shelf"
+   ],
+   "shape": "mug",
+   "dims": [
+    0.12,
+    0.1,
+    0.09
+   ],
+   "color": "#ff7043",
+   "icon": "cup",
+   "cost": 2,
+   "price": 4.99,
+   "perBox": 12,
+   "level": 68,
+   "shelfLife": 0
+  },
+  {
+   "label": "#37474f",
+   "color2": "#ffffff",
+   "popularity": 0.3,
+   "id": "pan",
+   "name": "ProChef Frying Pan",
+   "category": "kitchen",
+   "display": [
+    "shelf"
+   ],
+   "shape": "pan",
+   "dims": [
+    0.28,
+    0.06,
+    0.48
+   ],
+   "color": "#37474f",
+   "icon": "flame",
+   "cost": 8,
+   "price": 19.99,
+   "perBox": 4,
+   "level": 72,
+   "shelfLife": 0
+  },
+  {
+   "label": "#ffc107",
+   "color2": "#ffc107",
+   "popularity": 0.6,
+   "id": "batteries",
+   "name": "PowerCell AA (4)",
+   "category": "electronics",
+   "display": [
+    "shelf"
+   ],
+   "shape": "blister",
+   "dims": [
+    0.1,
+    0.17,
+    0.03
+   ],
+   "color": "#212121",
+   "icon": "battery",
+   "cost": 2,
+   "price": 4.99,
+   "perBox": 24,
+   "level": 82,
+   "shelfLife": 0
+  },
+  {
+   "label": "#e3f2fd",
+   "color2": "#1e88e5",
+   "popularity": 0.4,
+   "id": "charger",
+   "name": "QuickCharge Cable",
+   "category": "electronics",
+   "display": [
+    "shelf"
+   ],
+   "shape": "blister",
+   "dims": [
+    0.1,
+    0.17,
+    0.03
+   ],
+   "color": "#ffffff",
+   "icon": "bolt",
+   "cost": 4,
+   "price": 11.99,
+   "perBox": 12,
+   "level": 86,
+   "shelfLife": 0
+  },
+  {
+   "label": "#000000",
+   "color2": "#e91e63",
+   "popularity": 0.3,
+   "id": "headphones",
+   "name": "BassPop Earbuds",
+   "category": "electronics",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.12,
+    0.16,
+    0.06
+   ],
+   "color": "#212121",
+   "icon": "note",
+   "cost": 8,
+   "price": 19.99,
+   "perBox": 8,
+   "level": 92,
+   "shelfLife": 0
+  },
+  {
+   "label": "#1565c0",
+   "color2": "#ffeb3b",
+   "popularity": 0.4,
+   "id": "toycar",
+   "name": "Turbo Racer Toy Car",
+   "category": "toys",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.18,
+    0.1,
+    0.09
+   ],
+   "color": "#e53935",
+   "icon": "star",
+   "cost": 4,
+   "price": 9.99,
+   "perBox": 8,
+   "level": 98,
+   "shelfLife": 0
+  },
+  {
+   "label": "#ffeb3b",
+   "color2": "#e53935",
+   "popularity": 0.4,
+   "id": "ball",
+   "name": "Bouncy Beach Ball",
+   "category": "toys",
+   "display": [
+    "shelf"
+   ],
+   "shape": "ball",
+   "dims": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "color": "#ffeb3b",
+   "icon": "star",
+   "cost": 2.5,
+   "price": 6.49,
+   "perBox": 6,
+   "level": 102,
+   "shelfLife": 0
+  },
+  {
+   "label": "#a1662f",
+   "color2": "#ffffff",
+   "popularity": 0.3,
+   "id": "teddy",
+   "name": "Cuddly Teddy Bear",
+   "category": "toys",
+   "display": [
+    "shelf"
+   ],
+   "shape": "teddy",
+   "dims": [
+    0.18,
+    0.25,
+    0.14
+   ],
+   "color": "#a1662f",
+   "icon": "heart",
+   "cost": 6,
+   "price": 14.99,
+   "perBox": 6,
+   "level": 108,
+   "shelfLife": 0
+  },
+  {
+   "label": "#3949ab",
+   "color2": "#ffffff",
+   "popularity": 0.5,
+   "id": "socks",
+   "name": "Comfy Socks (3)",
+   "category": "clothing",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.12,
+    0.2,
+    0.03
+   ],
+   "color": "#5c6bc0",
+   "icon": "shirt",
+   "cost": 2,
+   "price": 5.99,
+   "perBox": 12,
+   "level": 118,
+   "shelfLife": 0
+  },
+  {
+   "label": "#c62828",
+   "color2": "#ffe0b2",
+   "popularity": 1.6,
+   "id": "gingerbread",
+   "name": "Gingerbread Hearts",
+   "category": "snacks",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.2,
+    0.06,
+    0.12
+   ],
+   "color": "#8d4a24",
+   "icon": "heart",
+   "cost": 1.1,
+   "price": 2.99,
+   "perBox": 16,
+   "level": 1,
+   "shelfLife": 0,
+   "season": "christmas"
+  },
+  {
+   "label": "#1b5e20",
+   "color2": "#ffd54f",
+   "popularity": 1.4,
+   "id": "xmas_choc",
+   "name": "Holiday Chocolate Box",
+   "category": "snacks",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.24,
+    0.05,
+    0.16
+   ],
+   "color": "#b71c1c",
+   "icon": "choco",
+   "cost": 2.4,
+   "price": 5.99,
+   "perBox": 10,
+   "level": 1,
+   "shelfLife": 0,
+   "season": "christmas"
+  },
+  {
+   "label": "#ffffff",
+   "color2": "#ffffff",
+   "popularity": 1.3,
+   "id": "candy_canes",
+   "name": "Candy Canes (12)",
+   "category": "snacks",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bag",
+   "dims": [
+    0.14,
+    0.2,
+    0.05
+   ],
+   "color": "#e53935",
+   "icon": "candy",
+   "cost": 0.8,
+   "price": 1.99,
+   "perBox": 20,
+   "level": 1,
+   "shelfLife": 0,
+   "season": "christmas"
+  },
+  {
+   "label": "#c62828",
+   "color2": "#c62828",
+   "popularity": 1.2,
+   "id": "xmas_porridge",
+   "name": "Christmas Porridge Rice",
+   "category": "pantry",
+   "display": [
+    "shelf"
+   ],
+   "shape": "bag",
+   "dims": [
+    0.12,
+    0.2,
+    0.07
+   ],
+   "color": "#fafafa",
+   "icon": "rice",
+   "cost": 0.7,
+   "price": 1.79,
+   "perBox": 16,
+   "level": 1,
+   "shelfLife": 0,
+   "season": "christmas"
+  },
+  {
+   "label": "#ffcc80",
+   "color2": "#ffcc80",
+   "popularity": 1.4,
+   "id": "mulled_drink",
+   "name": "Winter Spice Berry Drink",
+   "category": "drinks",
+   "display": [
+    "shelf",
+    "fridge"
+   ],
+   "shape": "bottle",
+   "dims": [
+    0.08,
+    0.28,
+    0.08
+   ],
+   "color": "#6a1b9a",
+   "icon": "berry",
+   "cost": 1.2,
+   "price": 3.49,
+   "perBox": 12,
+   "level": 2,
+   "shelfLife": 0,
+   "season": "christmas"
+  },
+  {
+   "label": "#c62828",
+   "color2": "#ffffff",
+   "popularity": 1.2,
+   "id": "stollen",
+   "name": "Christmas Stollen",
+   "category": "bakery",
+   "display": [
+    "bakery",
+    "shelf"
+   ],
+   "shape": "loaf",
+   "dims": [
+    0.11,
+    0.08,
+    0.26
+   ],
+   "color": "#f3e0b5",
+   "icon": "bread",
+   "cost": 1.6,
+   "price": 4.49,
+   "perBox": 8,
+   "level": 3,
+   "shelfLife": 6,
+   "season": "christmas"
+  },
+  {
+   "label": "#ffd54f",
+   "color2": "#ffd54f",
+   "popularity": 1,
+   "id": "xmas_lights",
+   "name": "LED Fairy Lights",
+   "category": "household",
+   "display": [
+    "shelf"
+   ],
+   "shape": "box",
+   "dims": [
+    0.16,
+    0.12,
+    0.1
+   ],
+   "color": "#1b5e20",
+   "icon": "star",
+   "cost": 3.5,
+   "price": 8.99,
+   "perBox": 10,
+   "level": 9,
+   "shelfLife": 0,
+   "season": "christmas"
+  },
+  {
+   "label": "#d98880",
+   "color2": "#ffffff",
+   "popularity": 1.5,
+   "id": "xmas_ham",
+   "name": "Holiday Roast Ham",
+   "category": "meat",
+   "display": [
+    "meat",
+    "fridge"
+   ],
+   "shape": "tray",
+   "dims": [
+    0.24,
+    0.1,
+    0.18
+   ],
+   "color": "#d98880",
+   "icon": "meat",
+   "cost": 6,
+   "price": 12.99,
+   "perBox": 6,
+   "level": 21,
+   "shelfLife": 10,
+   "season": "christmas"
+  },
+  {
+   "label": "#26a69a",
+   "color2": "#ffffff",
+   "popularity": 0.4,
+   "id": "tshirt",
+   "name": "Basic Cotton Tee",
+   "category": "clothing",
+   "display": [
+    "shelf"
+   ],
+   "shape": "folded",
+   "dims": [
+    0.24,
+    0.04,
+    0.3
+   ],
+   "color": "#26a69a",
+   "icon": "shirt",
+   "cost": 4,
+   "price": 9.99,
+   "perBox": 8,
+   "level": 124,
+   "shelfLife": 0
+  }
+ ],
+ "categories": [
+  {
+   "id": "produce",
+   "name": "Fruits & Vegetables",
+   "license": null,
+   "aisle": "FRESH PRODUCE",
+   "color": "#4caf50"
+  },
+  {
+   "id": "pantry",
+   "name": "Pantry",
+   "license": null,
+   "aisle": "PANTRY",
+   "color": "#ff9800"
+  },
+  {
+   "id": "snacks",
+   "name": "Snacks & Sweets",
+   "license": null,
+   "aisle": "SNACKS",
+   "color": "#e91e63"
+  },
+  {
+   "id": "drinks",
+   "name": "Drinks",
+   "license": {
+    "level": 2,
+    "cost": 60,
+    "name": "Beverage Permit"
+   },
+   "aisle": "DRINKS",
+   "color": "#2196f3"
+  },
+  {
+   "id": "bakery",
+   "name": "Bakery",
+   "license": {
+    "level": 3,
+    "cost": 120,
+    "name": "Bakery Permit"
+   },
+   "aisle": "BAKERY",
+   "color": "#a1662f"
+  },
+  {
+   "id": "dairy",
+   "name": "Dairy & Chilled",
+   "license": {
+    "level": 4,
+    "cost": 200,
+    "name": "Chilled Food License"
+   },
+   "aisle": "DAIRY",
+   "color": "#90caf9"
+  },
+  {
+   "id": "frozen",
+   "name": "Frozen Food",
+   "license": {
+    "level": 6,
+    "cost": 350,
+    "name": "Frozen Food License"
+   },
+   "aisle": "FROZEN",
+   "color": "#4dd0e1"
+  },
+  {
+   "id": "household",
+   "name": "Household & Cleaning",
+   "license": {
+    "level": 9,
+    "cost": 400,
+    "name": "Household Goods License"
+   },
+   "aisle": "HOUSEHOLD",
+   "color": "#7e57c2"
+  },
+  {
+   "id": "personal",
+   "name": "Health & Beauty",
+   "license": {
+    "level": 16,
+    "cost": 900,
+    "name": "Cosmetics License"
+   },
+   "aisle": "HEALTH & BEAUTY",
+   "color": "#f06292"
+  },
+  {
+   "id": "meat",
+   "name": "Meat",
+   "license": {
+    "level": 21,
+    "cost": 1500,
+    "name": "Fresh Meat Permit"
+   },
+   "aisle": "MEAT",
+   "color": "#d32f2f"
+  },
+  {
+   "id": "fish",
+   "name": "Fish & Seafood",
+   "license": {
+    "level": 26,
+    "cost": 1800,
+    "name": "Seafood Permit"
+   },
+   "aisle": "SEAFOOD",
+   "color": "#0288d1"
+  },
+  {
+   "id": "alcohol",
+   "name": "Beer & Cider",
+   "license": {
+    "level": 30,
+    "cost": 3000,
+    "name": "Alcohol License"
+   },
+   "aisle": "BEER & CIDER",
+   "color": "#f9a825"
+  },
+  {
+   "id": "pets",
+   "name": "Pet Supplies",
+   "license": {
+    "level": 36,
+    "cost": 2500,
+    "name": "Pet Supplies License"
+   },
+   "aisle": "PETS",
+   "color": "#8d6e63"
+  },
+  {
+   "id": "baby",
+   "name": "Baby",
+   "license": {
+    "level": 44,
+    "cost": 3500,
+    "name": "Baby Care License"
+   },
+   "aisle": "BABY",
+   "color": "#81d4fa"
+  },
+  {
+   "id": "home",
+   "name": "Home & Garden",
+   "license": {
+    "level": 55,
+    "cost": 5000,
+    "name": "Home & Garden License"
+   },
+   "aisle": "HOME & GARDEN",
+   "color": "#66bb6a"
+  },
+  {
+   "id": "kitchen",
+   "name": "Kitchenware",
+   "license": {
+    "level": 68,
+    "cost": 7000,
+    "name": "Kitchenware License"
+   },
+   "aisle": "KITCHEN",
+   "color": "#78909c"
+  },
+  {
+   "id": "electronics",
+   "name": "Electronics",
+   "license": {
+    "level": 82,
+    "cost": 12000,
+    "name": "Electronics License"
+   },
+   "aisle": "ELECTRONICS",
+   "color": "#455a64"
+  },
+  {
+   "id": "toys",
+   "name": "Toys",
+   "license": {
+    "level": 98,
+    "cost": 15000,
+    "name": "Toy Store License"
+   },
+   "aisle": "TOYS",
+   "color": "#ffb300"
+  },
+  {
+   "id": "clothing",
+   "name": "Clothing",
+   "license": {
+    "level": 118,
+    "cost": 20000,
+    "name": "Apparel License"
+   },
+   "aisle": "CLOTHING",
+   "color": "#5c6bc0"
+  }
+ ],
+ "furniture": [
+  {
+   "id": "shelf_small",
+   "name": "Small Shelf",
+   "desc": "Compact 4-level shelf for packaged goods.",
+   "cat": "display",
+   "icon": "🗄️",
+   "price": 150,
+   "level": 1,
+   "size": [
+    1.2,
+    0.5,
+    1.75
+   ],
+   "placement": "sales",
+   "frontClear": 0.9,
+   "slots": [
+    {
+     "x": 0,
+     "y": 0.113,
+     "z": 0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 1.0599999999999998,
+     "d": 0.42,
+     "h": 0.36,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": 0,
+     "y": 0.513,
+     "z": 0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 1.0599999999999998,
+     "d": 0.42,
+     "h": 0.36,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": 0,
+     "y": 0.913,
+     "z": 0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 1.0599999999999998,
+     "d": 0.42,
+     "h": 0.36,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": 0,
+     "y": 1.313,
+     "z": 0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 1.0599999999999998,
+     "d": 0.42,
+     "h": 0.4,
+     "kind": "shelf",
+     "layout": "upright"
+    }
+   ]
+  },
+  {
+   "id": "shelf_wall",
+   "name": "Wall Shelf",
+   "desc": "Tall 5-level shelf, fits against walls.",
+   "cat": "display",
+   "icon": "🗄️",
+   "price": 320,
+   "level": 3,
+   "size": [
+    2,
+    0.55,
+    1.95
+   ],
+   "placement": "sales",
+   "frontClear": 0.9,
+   "slots": [
+    {
+     "x": -0.475,
+     "y": 0.113,
+     "z": 0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.31,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": 0.47499999999999987,
+     "y": 0.113,
+     "z": 0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.31,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": -0.475,
+     "y": 0.463,
+     "z": 0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.31,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": 0.47499999999999987,
+     "y": 0.463,
+     "z": 0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.31,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": -0.475,
+     "y": 0.8130000000000001,
+     "z": 0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.31,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": 0.47499999999999987,
+     "y": 0.8130000000000001,
+     "z": 0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.31,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": -0.475,
+     "y": 1.1629999999999998,
+     "z": 0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.31,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": 0.47499999999999987,
+     "y": 1.1629999999999998,
+     "z": 0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.31,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": -0.475,
+     "y": 1.513,
+     "z": 0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.4,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": 0.47499999999999987,
+     "y": 1.513,
+     "z": 0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.4,
+     "kind": "shelf",
+     "layout": "upright"
+    }
+   ]
+  },
+  {
+   "id": "gondola",
+   "name": "Gondola Shelf",
+   "desc": "Double-sided aisle shelf: products on both sides.",
+   "cat": "display",
+   "icon": "🛒",
+   "price": 520,
+   "level": 7,
+   "size": [
+    2,
+    1.1,
+    1.6
+   ],
+   "placement": "sales",
+   "frontClear": 0.9,
+   "slots": [
+    {
+     "x": -0.475,
+     "y": 0.113,
+     "z": 0.275,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.33,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": 0.47499999999999987,
+     "y": 0.113,
+     "z": 0.275,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.33,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": -0.475,
+     "y": 0.483,
+     "z": 0.275,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.33,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": 0.47499999999999987,
+     "y": 0.483,
+     "z": 0.275,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.33,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": -0.475,
+     "y": 0.853,
+     "z": 0.275,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.33,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": 0.47499999999999987,
+     "y": 0.853,
+     "z": 0.275,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.33,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": -0.475,
+     "y": 1.2229999999999999,
+     "z": 0.275,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.36,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": 0.47499999999999987,
+     "y": 1.2229999999999999,
+     "z": 0.275,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.36,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": 0.475,
+     "y": 0.113,
+     "z": -0.275,
+     "ry": 3.141592653589793,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.33,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": -0.47499999999999987,
+     "y": 0.113,
+     "z": -0.275,
+     "ry": 3.141592653589793,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.33,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": 0.475,
+     "y": 0.483,
+     "z": -0.275,
+     "ry": 3.141592653589793,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.33,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": -0.47499999999999987,
+     "y": 0.483,
+     "z": -0.275,
+     "ry": 3.141592653589793,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.33,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": 0.475,
+     "y": 0.853,
+     "z": -0.275,
+     "ry": 3.141592653589793,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.33,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": -0.47499999999999987,
+     "y": 0.853,
+     "z": -0.275,
+     "ry": 3.141592653589793,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.33,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": 0.475,
+     "y": 1.2229999999999999,
+     "z": -0.275,
+     "ry": 3.141592653589793,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.36,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": -0.47499999999999987,
+     "y": 1.2229999999999999,
+     "z": -0.275,
+     "ry": 3.141592653589793,
+     "tilt": 0,
+     "w": 0.9099999999999999,
+     "d": 0.47,
+     "h": 0.36,
+     "kind": "shelf",
+     "layout": "upright"
+    }
+   ]
+  },
+  {
+   "id": "fruit_rack",
+   "name": "Produce Rack",
+   "desc": "Wooden crate rack for fruits and vegetables.",
+   "cat": "display",
+   "icon": "🍎",
+   "price": 100,
+   "level": 1,
+   "size": [
+    1.2,
+    0.9,
+    1.3
+   ],
+   "placement": "sales",
+   "frontClear": 0.9,
+   "slots": [
+    {
+     "x": 0,
+     "y": 0.24,
+     "z": 0.22,
+     "ry": 0,
+     "tilt": 0.28,
+     "w": 1.02,
+     "d": 0.38,
+     "h": 0.22,
+     "kind": "produce",
+     "layout": "pile"
+    },
+    {
+     "x": 0,
+     "y": 0.54,
+     "z": 0.07999999999999999,
+     "ry": 0,
+     "tilt": 0.28,
+     "w": 1.02,
+     "d": 0.38,
+     "h": 0.22,
+     "kind": "produce",
+     "layout": "pile"
+    },
+    {
+     "x": 0,
+     "y": 0.84,
+     "z": -0.060000000000000026,
+     "ry": 0,
+     "tilt": 0.28,
+     "w": 1.02,
+     "d": 0.38,
+     "h": 0.22,
+     "kind": "produce",
+     "layout": "pile"
+    },
+    {
+     "x": 0,
+     "y": 1.14,
+     "z": -0.20000000000000004,
+     "ry": 0,
+     "tilt": 0.28,
+     "w": 1.02,
+     "d": 0.38,
+     "h": 0.22,
+     "kind": "produce",
+     "layout": "pile"
+    }
+   ]
+  },
+  {
+   "id": "produce_table",
+   "name": "Produce Island",
+   "desc": "Big island table with six crates, accessible from both sides.",
+   "cat": "display",
+   "icon": "🥬",
+   "price": 420,
+   "level": 10,
+   "size": [
+    2.4,
+    1.4,
+    1.6
+   ],
+   "placement": "sales",
+   "frontClear": 0.9,
+   "slots": [
+    {
+     "x": -0.78,
+     "y": 0.58,
+     "z": 0.32,
+     "ry": 0,
+     "tilt": 0.22,
+     "w": 0.68,
+     "d": 0.54,
+     "h": 0.22,
+     "kind": "produce",
+     "layout": "pile"
+    },
+    {
+     "x": -0.78,
+     "y": 0.58,
+     "z": -0.32,
+     "ry": 3.141592653589793,
+     "tilt": 0.22,
+     "w": 0.68,
+     "d": 0.54,
+     "h": 0.22,
+     "kind": "produce",
+     "layout": "pile"
+    },
+    {
+     "x": 0,
+     "y": 0.58,
+     "z": 0.32,
+     "ry": 0,
+     "tilt": 0.22,
+     "w": 0.68,
+     "d": 0.54,
+     "h": 0.22,
+     "kind": "produce",
+     "layout": "pile"
+    },
+    {
+     "x": 0,
+     "y": 0.58,
+     "z": -0.32,
+     "ry": 3.141592653589793,
+     "tilt": 0.22,
+     "w": 0.68,
+     "d": 0.54,
+     "h": 0.22,
+     "kind": "produce",
+     "layout": "pile"
+    },
+    {
+     "x": 0.78,
+     "y": 0.58,
+     "z": 0.32,
+     "ry": 0,
+     "tilt": 0.22,
+     "w": 0.68,
+     "d": 0.54,
+     "h": 0.22,
+     "kind": "produce",
+     "layout": "pile"
+    },
+    {
+     "x": 0.78,
+     "y": 0.58,
+     "z": -0.32,
+     "ry": 3.141592653589793,
+     "tilt": 0.22,
+     "w": 0.68,
+     "d": 0.54,
+     "h": 0.22,
+     "kind": "produce",
+     "layout": "pile"
+    }
+   ]
+  },
+  {
+   "id": "bread_rack",
+   "name": "Bakery Rack",
+   "desc": "Wooden rack with wicker baskets for bread and pastries.",
+   "cat": "display",
+   "icon": "🥖",
+   "price": 300,
+   "level": 3,
+   "size": [
+    1.6,
+    0.6,
+    1.8
+   ],
+   "placement": "sales",
+   "frontClear": 0.9,
+   "slots": [
+    {
+     "x": -0.38,
+     "y": 0.29,
+     "z": 0,
+     "ry": 0,
+     "tilt": 0.12,
+     "w": 0.62,
+     "d": 0.44,
+     "h": 0.3,
+     "kind": "bakery",
+     "layout": "upright"
+    },
+    {
+     "x": 0.38,
+     "y": 0.29,
+     "z": 0,
+     "ry": 0,
+     "tilt": 0.12,
+     "w": 0.62,
+     "d": 0.44,
+     "h": 0.3,
+     "kind": "bakery",
+     "layout": "upright"
+    },
+    {
+     "x": -0.38,
+     "y": 0.66,
+     "z": 0,
+     "ry": 0,
+     "tilt": 0.12,
+     "w": 0.62,
+     "d": 0.44,
+     "h": 0.3,
+     "kind": "bakery",
+     "layout": "upright"
+    },
+    {
+     "x": 0.38,
+     "y": 0.66,
+     "z": 0,
+     "ry": 0,
+     "tilt": 0.12,
+     "w": 0.62,
+     "d": 0.44,
+     "h": 0.3,
+     "kind": "bakery",
+     "layout": "upright"
+    },
+    {
+     "x": -0.38,
+     "y": 1.03,
+     "z": 0,
+     "ry": 0,
+     "tilt": 0.12,
+     "w": 0.62,
+     "d": 0.44,
+     "h": 0.3,
+     "kind": "bakery",
+     "layout": "upright"
+    },
+    {
+     "x": 0.38,
+     "y": 1.03,
+     "z": 0,
+     "ry": 0,
+     "tilt": 0.12,
+     "w": 0.62,
+     "d": 0.44,
+     "h": 0.3,
+     "kind": "bakery",
+     "layout": "upright"
+    },
+    {
+     "x": -0.38,
+     "y": 1.4000000000000001,
+     "z": 0,
+     "ry": 0,
+     "tilt": 0.12,
+     "w": 0.62,
+     "d": 0.44,
+     "h": 0.3,
+     "kind": "bakery",
+     "layout": "upright"
+    },
+    {
+     "x": 0.38,
+     "y": 1.4000000000000001,
+     "z": 0,
+     "ry": 0,
+     "tilt": 0.12,
+     "w": 0.62,
+     "d": 0.44,
+     "h": 0.3,
+     "kind": "bakery",
+     "layout": "upright"
+    }
+   ]
+  },
+  {
+   "id": "promo_stand",
+   "name": "Promo End-Cap",
+   "desc": "Eye-catching sale display. Products here sell 25% faster.",
+   "cat": "display",
+   "icon": "🏷️",
+   "price": 280,
+   "level": 12,
+   "size": [
+    1.2,
+    0.8,
+    1.6
+   ],
+   "placement": "sales",
+   "frontClear": 0.9,
+   "beauty": 1,
+   "slots": [
+    {
+     "x": 0,
+     "y": 0.3,
+     "z": 0.25,
+     "ry": 0,
+     "tilt": 0,
+     "w": 1.1,
+     "d": 0.28,
+     "h": 0.3,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": 0,
+     "y": 0.6,
+     "z": 0.08,
+     "ry": 0,
+     "tilt": 0,
+     "w": 1,
+     "d": 0.22,
+     "h": 0.3,
+     "kind": "shelf",
+     "layout": "upright"
+    },
+    {
+     "x": 0,
+     "y": 0.9,
+     "z": -0.15,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.9,
+     "d": 0.2,
+     "h": 0.3,
+     "kind": "shelf",
+     "layout": "upright"
+    }
+   ]
+  },
+  {
+   "id": "fridge_1",
+   "name": "Drinks Fridge",
+   "desc": "Glass-door fridge (4°C) for drinks and dairy.",
+   "cat": "cold",
+   "icon": "🧊",
+   "price": 650,
+   "level": 2,
+   "size": [
+    0.8,
+    0.75,
+    2.05
+   ],
+   "placement": "sales",
+   "power": 0.35,
+   "coolTarget": 4,
+   "breaks": true,
+   "frontClear": 1,
+   "slots": [
+    {
+     "x": 0,
+     "y": 0.21000000000000002,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": 0,
+     "y": 0.54,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": 0,
+     "y": 0.8700000000000001,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": 0,
+     "y": 1.2,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": 0,
+     "y": 1.53,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "fridge",
+     "layout": "upright"
+    }
+   ]
+  },
+  {
+   "id": "fridge_2",
+   "name": "Double Glass Fridge",
+   "desc": "Two-door fridge (4°C) with ten shelves.",
+   "cat": "cold",
+   "icon": "🧊",
+   "price": 1200,
+   "level": 9,
+   "size": [
+    1.6,
+    0.75,
+    2.05
+   ],
+   "placement": "sales",
+   "power": 0.6,
+   "coolTarget": 4,
+   "breaks": true,
+   "frontClear": 1,
+   "slots": [
+    {
+     "x": -0.4,
+     "y": 0.21000000000000002,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": 0.4,
+     "y": 0.21000000000000002,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": -0.4,
+     "y": 0.54,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": 0.4,
+     "y": 0.54,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": -0.4,
+     "y": 0.8700000000000001,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": 0.4,
+     "y": 0.8700000000000001,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": -0.4,
+     "y": 1.2,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": 0.4,
+     "y": 1.2,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": -0.4,
+     "y": 1.53,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": 0.4,
+     "y": 1.53,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "fridge",
+     "layout": "upright"
+    }
+   ]
+  },
+  {
+   "id": "dairy_open",
+   "name": "Open Dairy Cooler",
+   "desc": "Open multi-deck cooler (3°C). Big capacity, uses more power.",
+   "cat": "cold",
+   "icon": "🥛",
+   "price": 2200,
+   "level": 16,
+   "size": [
+    2.4,
+    0.95,
+    2.05
+   ],
+   "placement": "sales",
+   "power": 1.3,
+   "coolTarget": 3,
+   "breaks": true,
+   "frontClear": 1,
+   "slots": [
+    {
+     "x": -0.75,
+     "y": 0.512,
+     "z": -0.12,
+     "ry": 0,
+     "tilt": 0.08,
+     "w": 0.7,
+     "d": 0.5,
+     "h": 0.3,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": 0,
+     "y": 0.512,
+     "z": -0.12,
+     "ry": 0,
+     "tilt": 0.08,
+     "w": 0.7,
+     "d": 0.5,
+     "h": 0.3,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": 0.75,
+     "y": 0.512,
+     "z": -0.12,
+     "ry": 0,
+     "tilt": 0.08,
+     "w": 0.7,
+     "d": 0.5,
+     "h": 0.3,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": -0.75,
+     "y": 0.872,
+     "z": -0.13999999999999999,
+     "ry": 0,
+     "tilt": 0.08,
+     "w": 0.7,
+     "d": 0.46,
+     "h": 0.3,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": 0,
+     "y": 0.872,
+     "z": -0.13999999999999999,
+     "ry": 0,
+     "tilt": 0.08,
+     "w": 0.7,
+     "d": 0.46,
+     "h": 0.3,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": 0.75,
+     "y": 0.872,
+     "z": -0.13999999999999999,
+     "ry": 0,
+     "tilt": 0.08,
+     "w": 0.7,
+     "d": 0.46,
+     "h": 0.3,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": -0.75,
+     "y": 1.232,
+     "z": -0.16,
+     "ry": 0,
+     "tilt": 0.08,
+     "w": 0.7,
+     "d": 0.42,
+     "h": 0.3,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": 0,
+     "y": 1.232,
+     "z": -0.16,
+     "ry": 0,
+     "tilt": 0.08,
+     "w": 0.7,
+     "d": 0.42,
+     "h": 0.3,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": 0.75,
+     "y": 1.232,
+     "z": -0.16,
+     "ry": 0,
+     "tilt": 0.08,
+     "w": 0.7,
+     "d": 0.42,
+     "h": 0.3,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": -0.75,
+     "y": 1.592,
+     "z": -0.18,
+     "ry": 0,
+     "tilt": 0.08,
+     "w": 0.7,
+     "d": 0.38,
+     "h": 0.3,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": 0,
+     "y": 1.592,
+     "z": -0.18,
+     "ry": 0,
+     "tilt": 0.08,
+     "w": 0.7,
+     "d": 0.38,
+     "h": 0.3,
+     "kind": "fridge",
+     "layout": "upright"
+    },
+    {
+     "x": 0.75,
+     "y": 1.592,
+     "z": -0.18,
+     "ry": 0,
+     "tilt": 0.08,
+     "w": 0.7,
+     "d": 0.38,
+     "h": 0.3,
+     "kind": "fridge",
+     "layout": "upright"
+    }
+   ]
+  },
+  {
+   "id": "freezer_chest",
+   "name": "Chest Freezer",
+   "desc": "Island freezer (-18°C) for frozen food.",
+   "cat": "cold",
+   "icon": "❄️",
+   "price": 750,
+   "level": 5,
+   "size": [
+    1.6,
+    0.85,
+    0.9
+   ],
+   "placement": "sales",
+   "power": 0.45,
+   "coolTarget": -18,
+   "breaks": true,
+   "frontClear": 0.9,
+   "slots": [
+    {
+     "x": -0.4,
+     "y": 0.42,
+     "z": 0.19,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.7,
+     "d": 0.34,
+     "h": 0.4,
+     "kind": "freezer",
+     "layout": "flat"
+    },
+    {
+     "x": -0.4,
+     "y": 0.42,
+     "z": -0.19,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.7,
+     "d": 0.34,
+     "h": 0.4,
+     "kind": "freezer",
+     "layout": "flat"
+    },
+    {
+     "x": 0.4,
+     "y": 0.42,
+     "z": 0.19,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.7,
+     "d": 0.34,
+     "h": 0.4,
+     "kind": "freezer",
+     "layout": "flat"
+    },
+    {
+     "x": 0.4,
+     "y": 0.42,
+     "z": -0.19,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.7,
+     "d": 0.34,
+     "h": 0.4,
+     "kind": "freezer",
+     "layout": "flat"
+    }
+   ]
+  },
+  {
+   "id": "freezer_glass",
+   "name": "Glass Door Freezer",
+   "desc": "Upright freezer (-20°C) with ten shelves.",
+   "cat": "cold",
+   "icon": "❄️",
+   "price": 1700,
+   "level": 14,
+   "size": [
+    1.6,
+    0.75,
+    2.05
+   ],
+   "placement": "sales",
+   "power": 1,
+   "coolTarget": -20,
+   "breaks": true,
+   "frontClear": 1,
+   "slots": [
+    {
+     "x": -0.4,
+     "y": 0.21000000000000002,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "freezer",
+     "layout": "upright"
+    },
+    {
+     "x": 0.4,
+     "y": 0.21000000000000002,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "freezer",
+     "layout": "upright"
+    },
+    {
+     "x": -0.4,
+     "y": 0.54,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "freezer",
+     "layout": "upright"
+    },
+    {
+     "x": 0.4,
+     "y": 0.54,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "freezer",
+     "layout": "upright"
+    },
+    {
+     "x": -0.4,
+     "y": 0.8700000000000001,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "freezer",
+     "layout": "upright"
+    },
+    {
+     "x": 0.4,
+     "y": 0.8700000000000001,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "freezer",
+     "layout": "upright"
+    },
+    {
+     "x": -0.4,
+     "y": 1.2,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "freezer",
+     "layout": "upright"
+    },
+    {
+     "x": 0.4,
+     "y": 1.2,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "freezer",
+     "layout": "upright"
+    },
+    {
+     "x": -0.4,
+     "y": 1.53,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "freezer",
+     "layout": "upright"
+    },
+    {
+     "x": 0.4,
+     "y": 1.53,
+     "z": -0.02,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.66,
+     "d": 0.52,
+     "h": 0.29,
+     "kind": "freezer",
+     "layout": "upright"
+    }
+   ]
+  },
+  {
+   "id": "meat_counter",
+   "name": "Butcher Counter",
+   "desc": "Refrigerated service counter (2°C) for fresh meat.",
+   "cat": "cold",
+   "icon": "🥩",
+   "price": 2800,
+   "level": 21,
+   "size": [
+    2.4,
+    1.3,
+    1.4
+   ],
+   "placement": "sales",
+   "power": 1,
+   "coolTarget": 2,
+   "breaks": true,
+   "frontClear": 1,
+   "slots": [
+    {
+     "x": -0.78,
+     "y": 0.88,
+     "z": 0.1,
+     "ry": 0,
+     "tilt": 0.1,
+     "w": 0.7,
+     "d": 0.4,
+     "h": 0.15,
+     "kind": "meat",
+     "layout": "flat"
+    },
+    {
+     "x": -0.78,
+     "y": 1.1,
+     "z": -0.3,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.7,
+     "d": 0.3,
+     "h": 0.15,
+     "kind": "meat",
+     "layout": "flat"
+    },
+    {
+     "x": 0,
+     "y": 0.88,
+     "z": 0.1,
+     "ry": 0,
+     "tilt": 0.1,
+     "w": 0.7,
+     "d": 0.4,
+     "h": 0.15,
+     "kind": "meat",
+     "layout": "flat"
+    },
+    {
+     "x": 0,
+     "y": 1.1,
+     "z": -0.3,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.7,
+     "d": 0.3,
+     "h": 0.15,
+     "kind": "meat",
+     "layout": "flat"
+    },
+    {
+     "x": 0.78,
+     "y": 0.88,
+     "z": 0.1,
+     "ry": 0,
+     "tilt": 0.1,
+     "w": 0.7,
+     "d": 0.4,
+     "h": 0.15,
+     "kind": "meat",
+     "layout": "flat"
+    },
+    {
+     "x": 0.78,
+     "y": 1.1,
+     "z": -0.3,
+     "ry": 0,
+     "tilt": 0,
+     "w": 0.7,
+     "d": 0.3,
+     "h": 0.15,
+     "kind": "meat",
+     "layout": "flat"
+    }
+   ]
+  },
+  {
+   "id": "fish_counter",
+   "name": "Seafood Counter",
+   "desc": "Ice-bed counter (1°C) for fish and seafood.",
+   "cat": "cold",
+   "icon": "🐟",
+   "price": 3000,
+   "level": 26,
+   "size": [
+    2.4,
+    1.3,
+    1.4
+   ],
+   "placement": "sales",
+   "power": 0.9,
+   "coolTarget": 1,
+   "breaks": true,
+   "frontClear": 1,
+   "slots": [
+    {
+     "x": -0.78,
+     "y": 0.93,
+     "z": 0.12,
+     "ry": 0,
+     "tilt": 0.1,
+     "w": 0.7,
+     "d": 0.36,
+     "h": 0.15,
+     "kind": "fish",
+     "layout": "flat"
+    },
+    {
+     "x": -0.78,
+     "y": 0.93,
+     "z": -0.25,
+     "ry": 0,
+     "tilt": 0.1,
+     "w": 0.7,
+     "d": 0.3,
+     "h": 0.15,
+     "kind": "fish",
+     "layout": "flat"
+    },
+    {
+     "x": 0,
+     "y": 0.93,
+     "z": 0.12,
+     "ry": 0,
+     "tilt": 0.1,
+     "w": 0.7,
+     "d": 0.36,
+     "h": 0.15,
+     "kind": "fish",
+     "layout": "flat"
+    },
+    {
+     "x": 0,
+     "y": 0.93,
+     "z": -0.25,
+     "ry": 0,
+     "tilt": 0.1,
+     "w": 0.7,
+     "d": 0.3,
+     "h": 0.15,
+     "kind": "fish",
+     "layout": "flat"
+    },
+    {
+     "x": 0.78,
+     "y": 0.93,
+     "z": 0.12,
+     "ry": 0,
+     "tilt": 0.1,
+     "w": 0.7,
+     "d": 0.36,
+     "h": 0.15,
+     "kind": "fish",
+     "layout": "flat"
+    },
+    {
+     "x": 0.78,
+     "y": 0.93,
+     "z": -0.25,
+     "ry": 0,
+     "tilt": 0.1,
+     "w": 0.7,
+     "d": 0.3,
+     "h": 0.15,
+     "kind": "fish",
+     "layout": "flat"
+    }
+   ]
+  },
+  {
+   "id": "checkout",
+   "name": "Checkout Counter",
+   "desc": "Conveyor belt, scanner, register and card terminal.",
+   "cat": "checkout",
+   "icon": "🧾",
+   "price": 450,
+   "level": 1,
+   "size": [
+    2.6,
+    0.85,
+    1.2
+   ],
+   "placement": "sales",
+   "power": 0.15,
+   "breaks": true,
+   "interact": "checkout",
+   "frontClear": 1.6
+  },
+  {
+   "id": "self_checkout",
+   "name": "Self-Checkout",
+   "desc": "Customers scan and pay by themselves.",
+   "cat": "checkout",
+   "icon": "🖥️",
+   "price": 1800,
+   "level": 22,
+   "size": [
+    1.3,
+    0.7,
+    1.9
+   ],
+   "placement": "sales",
+   "power": 0.12,
+   "breaks": true,
+   "interact": "selfcheckout",
+   "frontClear": 1.2
+  },
+  {
+   "id": "rack",
+   "name": "Warehouse Rack",
+   "desc": "Heavy-duty rack: 12 spots for product boxes.",
+   "cat": "storage",
+   "icon": "📦",
+   "price": 350,
+   "level": 2,
+   "size": [
+    2.4,
+    1,
+    2.5
+   ],
+   "placement": "storage",
+   "frontClear": 1.2,
+   "rackSpots": [
+    [
+     -0.87,
+     0.14,
+     0
+    ],
+    [
+     -0.29,
+     0.14,
+     0
+    ],
+    [
+     0.29,
+     0.14,
+     0
+    ],
+    [
+     0.87,
+     0.14,
+     0
+    ],
+    [
+     -0.87,
+     0.97,
+     0
+    ],
+    [
+     -0.29,
+     0.97,
+     0
+    ],
+    [
+     0.29,
+     0.97,
+     0
+    ],
+    [
+     0.87,
+     0.97,
+     0
+    ],
+    [
+     -0.87,
+     1.8,
+     0
+    ],
+    [
+     -0.29,
+     1.8,
+     0
+    ],
+    [
+     0.29,
+     1.8,
+     0
+    ],
+    [
+     0.87,
+     1.8,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "pallet",
+   "name": "Pallet",
+   "desc": "Wooden pallet. Boxes on pallets can be moved with a pallet jack.",
+   "cat": "storage",
+   "icon": "🪵",
+   "price": 25,
+   "level": 10,
+   "size": [
+    1.2,
+    1,
+    0.15
+   ],
+   "placement": "any"
+  },
+  {
+   "id": "trash_bin",
+   "name": "Trash Bin",
+   "desc": "For empty boxes and litter. Empty it when full!",
+   "cat": "utility",
+   "icon": "🗑️",
+   "price": 30,
+   "level": 1,
+   "size": [
+    0.5,
+    0.5,
+    1
+   ],
+   "placement": "any",
+   "interact": "trash"
+  },
+  {
+   "id": "recycle_bin",
+   "name": "Cardboard Recycling",
+   "desc": "Recycle empty boxes for a small refund.",
+   "cat": "utility",
+   "icon": "♻️",
+   "price": 120,
+   "level": 5,
+   "size": [
+    1.2,
+    0.5,
+    1
+   ],
+   "placement": "any",
+   "interact": "recycle"
+  },
+  {
+   "id": "basket_stand",
+   "name": "Basket Stand",
+   "desc": "Customers grab baskets here and buy a bit more.",
+   "cat": "utility",
+   "icon": "🧺",
+   "price": 50,
+   "level": 1,
+   "size": [
+    0.55,
+    0.45,
+    1
+   ],
+   "placement": "sales",
+   "interact": "basket"
+  },
+  {
+   "id": "cart_corral",
+   "name": "Shopping Carts",
+   "desc": "Carts let customers buy much bigger baskets.",
+   "cat": "utility",
+   "icon": "🛒",
+   "price": 400,
+   "level": 10,
+   "size": [
+    0.8,
+    1.6,
+    1.1
+   ],
+   "placement": "sales",
+   "interact": "carts"
+  },
+  {
+   "id": "bakery_oven",
+   "name": "Bakery Oven",
+   "desc": "Bake fresh bread from dough boxes. Customers love fresh bread!",
+   "cat": "utility",
+   "icon": "🔥",
+   "price": 3500,
+   "level": 20,
+   "size": [
+    1.4,
+    1,
+    1.8
+   ],
+   "placement": "any",
+   "power": 3,
+   "breaks": true,
+   "interact": "oven"
+  },
+  {
+   "id": "atm",
+   "name": "ATM",
+   "desc": "Earns a small fee from customers every day.",
+   "cat": "utility",
+   "icon": "🏧",
+   "price": 2500,
+   "level": 30,
+   "size": [
+    0.7,
+    0.6,
+    1.7
+   ],
+   "placement": "sales",
+   "power": 0.1,
+   "interact": "atm"
+  },
+  {
+   "id": "plant_decor",
+   "name": "Decorative Plant",
+   "desc": "Makes the store nicer (+satisfaction).",
+   "cat": "decor",
+   "icon": "🪴",
+   "price": 80,
+   "level": 5,
+   "size": [
+    0.6,
+    0.6,
+    1.5
+   ],
+   "placement": "any",
+   "beauty": 1
+  },
+  {
+   "id": "bench",
+   "name": "Bench",
+   "desc": "A comfy bench. Customers like a place to rest.",
+   "cat": "decor",
+   "icon": "🪑",
+   "price": 120,
+   "level": 8,
+   "size": [
+    1.6,
+    0.55,
+    1
+   ],
+   "placement": "any",
+   "beauty": 1
+  },
+  {
+   "id": "desk",
+   "name": "Office Desk",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🖥️",
+   "price": 0,
+   "level": 1,
+   "size": [
+    1.6,
+    0.75,
+    1.2
+   ],
+   "placement": "fixed",
+   "interact": "computer"
+  },
+  {
+   "id": "kiosk",
+   "name": "Store Computer",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🖥️",
+   "price": 0,
+   "level": 1,
+   "size": [
+    0.8,
+    0.5,
+    1.4
+   ],
+   "placement": "fixed",
+   "interact": "computer"
+  },
+  {
+   "id": "officechair",
+   "name": "Office Chair",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🪑",
+   "price": 0,
+   "level": 1,
+   "size": [
+    0.6,
+    0.6,
+    1.1
+   ],
+   "placement": "fixed"
+  },
+  {
+   "id": "filing",
+   "name": "Filing Cabinet",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🗄️",
+   "price": 0,
+   "level": 1,
+   "size": [
+    0.5,
+    0.6,
+    1.3
+   ],
+   "placement": "fixed"
+  },
+  {
+   "id": "safe",
+   "name": "Safe",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🔐",
+   "price": 0,
+   "level": 1,
+   "size": [
+    0.7,
+    0.65,
+    0.9
+   ],
+   "placement": "fixed",
+   "interact": "safe"
+  },
+  {
+   "id": "whiteboard",
+   "name": "Staff Schedule",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "📋",
+   "price": 0,
+   "level": 1,
+   "size": [
+    1.6,
+    0.1,
+    2
+   ],
+   "placement": "fixed",
+   "interact": "whiteboard"
+  },
+  {
+   "id": "breaktable",
+   "name": "Break Table",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🍽️",
+   "price": 0,
+   "level": 1,
+   "size": [
+    2.2,
+    2.2,
+    0.8
+   ],
+   "placement": "fixed"
+  },
+  {
+   "id": "sofa",
+   "name": "Sofa",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🛋️",
+   "price": 0,
+   "level": 1,
+   "size": [
+    2,
+    0.85,
+    0.9
+   ],
+   "placement": "fixed",
+   "interact": "sofa"
+  },
+  {
+   "id": "coffee",
+   "name": "Coffee Corner",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "☕",
+   "price": 0,
+   "level": 1,
+   "size": [
+    1.2,
+    0.6,
+    1.4
+   ],
+   "placement": "fixed",
+   "interact": "coffee",
+   "power": 0.2
+  },
+  {
+   "id": "vending",
+   "name": "Vending Machine",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🥤",
+   "price": 0,
+   "level": 1,
+   "size": [
+    1,
+    0.8,
+    1.9
+   ],
+   "placement": "fixed",
+   "interact": "vending",
+   "power": 0.3
+  },
+  {
+   "id": "kfridge",
+   "name": "Staff Fridge",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🧊",
+   "price": 0,
+   "level": 1,
+   "size": [
+    0.7,
+    0.7,
+    1.8
+   ],
+   "placement": "fixed",
+   "power": 0.1
+  },
+  {
+   "id": "tv",
+   "name": "TV",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "📺",
+   "price": 0,
+   "level": 1,
+   "size": [
+    1.3,
+    0.1,
+    2.1
+   ],
+   "placement": "fixed",
+   "interact": "tv",
+   "power": 0.1
+  },
+  {
+   "id": "lockers",
+   "name": "Staff Lockers",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🔒",
+   "price": 0,
+   "level": 1,
+   "size": [
+    2.4,
+    0.5,
+    2
+   ],
+   "placement": "fixed",
+   "interact": "lockers"
+  },
+  {
+   "id": "lockerbench",
+   "name": "Bench",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🪑",
+   "price": 0,
+   "level": 1,
+   "size": [
+    1.8,
+    0.35,
+    0.5
+   ],
+   "placement": "fixed"
+  },
+  {
+   "id": "toilet",
+   "name": "Toilet",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🚽",
+   "price": 0,
+   "level": 1,
+   "size": [
+    0.45,
+    0.65,
+    0.85
+   ],
+   "placement": "fixed",
+   "interact": "toilet"
+  },
+  {
+   "id": "stall",
+   "name": "Toilet Stall",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🚪",
+   "price": 0,
+   "level": 1,
+   "size": [
+    1.2,
+    1.4,
+    2
+   ],
+   "placement": "fixed"
+  },
+  {
+   "id": "sink",
+   "name": "Sink",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🚰",
+   "price": 0,
+   "level": 1,
+   "size": [
+    0.6,
+    0.45,
+    1.8
+   ],
+   "placement": "fixed",
+   "interact": "sink"
+  },
+  {
+   "id": "breaker",
+   "name": "Breaker Panel",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "⚡",
+   "price": 0,
+   "level": 1,
+   "size": [
+    0.8,
+    0.2,
+    2
+   ],
+   "placement": "fixed",
+   "interact": "breaker"
+  },
+  {
+   "id": "hvac",
+   "name": "HVAC Unit",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🌀",
+   "price": 0,
+   "level": 1,
+   "size": [
+    1.4,
+    0.9,
+    2.8
+   ],
+   "placement": "fixed",
+   "interact": "hvac",
+   "breaks": true
+  },
+  {
+   "id": "heater",
+   "name": "Water Heater",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🔥",
+   "price": 0,
+   "level": 1,
+   "size": [
+    0.6,
+    0.6,
+    2.3
+   ],
+   "placement": "fixed",
+   "interact": "heater"
+  },
+  {
+   "id": "mopbucket",
+   "name": "Mop & Bucket",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🧹",
+   "price": 0,
+   "level": 1,
+   "size": [
+    0.5,
+    0.5,
+    1.5
+   ],
+   "placement": "fixed",
+   "interact": "mop"
+  },
+  {
+   "id": "scrubber",
+   "name": "Floor Scrubber",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🧽",
+   "price": 0,
+   "level": 1,
+   "size": [
+    0.6,
+    0.9,
+    1.3
+   ],
+   "placement": "fixed",
+   "interact": "scrubber"
+  },
+  {
+   "id": "supplies",
+   "name": "Supply Shelf",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🧴",
+   "price": 0,
+   "level": 1,
+   "size": [
+    1.2,
+    0.45,
+    1.9
+   ],
+   "placement": "fixed"
+  },
+  {
+   "id": "dumpster",
+   "name": "Dumpster",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🗑️",
+   "price": 0,
+   "level": 1,
+   "size": [
+    2,
+    1.2,
+    1.4
+   ],
+   "placement": "fixed",
+   "interact": "dumpster"
+  },
+  {
+   "id": "baler",
+   "name": "Cardboard Baler",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "♻️",
+   "price": 0,
+   "level": 1,
+   "size": [
+    1.4,
+    1.1,
+    2.2
+   ],
+   "placement": "fixed",
+   "interact": "baler",
+   "power": 0.5
+  },
+  {
+   "id": "palletjack",
+   "name": "Pallet Jack",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🛻",
+   "price": 0,
+   "level": 1,
+   "size": [
+    0.6,
+    1.4,
+    1.2
+   ],
+   "placement": "fixed",
+   "interact": "palletjack"
+  },
+  {
+   "id": "counter",
+   "name": "Kitchen Counter",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🚰",
+   "price": 0,
+   "level": 1,
+   "size": [
+    2.4,
+    0.6,
+    0.9
+   ],
+   "placement": "fixed"
+  },
+  {
+   "id": "clock",
+   "name": "Clock",
+   "desc": "",
+   "cat": "fixed",
+   "icon": "🕒",
+   "price": 0,
+   "level": 1,
+   "size": [
+    0.4,
+    0.05,
+    2.4
+   ],
+   "placement": "fixed"
+  },
+  {
+   "id": "xmas_tree",
+   "name": "Christmas Tree",
+   "desc": "A big decorated tree with lights and presents. Customers love it!",
+   "cat": "decor",
+   "icon": "🎄",
+   "price": 150,
+   "level": 1,
+   "size": [
+    1.4,
+    1.4,
+    2.6
+   ],
+   "placement": "any",
+   "beauty": 3,
+   "season": "christmas"
+  },
+  {
+   "id": "poster_grand",
+   "name": "Grand Opening Banner",
+   "desc": "Roll-up poster banner. Decorations make customers happier.",
+   "cat": "decor",
+   "icon": "🖼️",
+   "price": 60,
+   "level": 3,
+   "size": [
+    0.95,
+    0.45,
+    2.25
+   ],
+   "placement": "any",
+   "beauty": 1,
+   "poster": "grand"
+  },
+  {
+   "id": "poster_fresh",
+   "name": "Fresh Fruit Daily Banner",
+   "desc": "Roll-up poster banner. Decorations make customers happier.",
+   "cat": "decor",
+   "icon": "🖼️",
+   "price": 80,
+   "level": 5,
+   "size": [
+    0.95,
+    0.45,
+    2.25
+   ],
+   "placement": "any",
+   "beauty": 1,
+   "poster": "fresh"
+  },
+  {
+   "id": "poster_sale",
+   "name": "Big Sale Banner",
+   "desc": "Roll-up poster banner. Decorations make customers happier.",
+   "cat": "decor",
+   "icon": "🖼️",
+   "price": 120,
+   "level": 10,
+   "size": [
+    0.95,
+    0.45,
+    2.25
+   ],
+   "placement": "any",
+   "beauty": 2,
+   "poster": "sale"
+  },
+  {
+   "id": "poster_bbq",
+   "name": "Summer BBQ Banner",
+   "desc": "Roll-up poster banner. Decorations make customers happier.",
+   "cat": "decor",
+   "icon": "🖼️",
+   "price": 160,
+   "level": 18,
+   "size": [
+    0.95,
+    0.45,
+    2.25
+   ],
+   "placement": "any",
+   "beauty": 2,
+   "poster": "bbq"
+  },
+  {
+   "id": "poster_icecream",
+   "name": "Ice Cream Time Banner",
+   "desc": "Roll-up poster banner. Decorations make customers happier.",
+   "cat": "decor",
+   "icon": "🖼️",
+   "price": 220,
+   "level": 25,
+   "size": [
+    0.95,
+    0.45,
+    2.25
+   ],
+   "placement": "any",
+   "beauty": 2,
+   "poster": "icecream"
+  },
+  {
+   "id": "poster_movie",
+   "name": "Space Rangers Movie Banner",
+   "desc": "Roll-up poster banner. Decorations make customers happier.",
+   "cat": "decor",
+   "icon": "🖼️",
+   "price": 300,
+   "level": 35,
+   "size": [
+    0.95,
+    0.45,
+    2.25
+   ],
+   "placement": "any",
+   "beauty": 2,
+   "poster": "movie"
+  },
+  {
+   "id": "poster_coffee",
+   "name": "Morning Coffee Banner",
+   "desc": "Roll-up poster banner. Decorations make customers happier.",
+   "cat": "decor",
+   "icon": "🖼️",
+   "price": 400,
+   "level": 50,
+   "size": [
+    0.95,
+    0.45,
+    2.25
+   ],
+   "placement": "any",
+   "beauty": 2,
+   "poster": "coffee"
+  },
+  {
+   "id": "poster_spooky",
+   "name": "Spooky Sweets Banner",
+   "desc": "Roll-up poster banner. Decorations make customers happier.",
+   "cat": "decor",
+   "icon": "🖼️",
+   "price": 600,
+   "level": 75,
+   "size": [
+    0.95,
+    0.45,
+    2.25
+   ],
+   "placement": "any",
+   "beauty": 3,
+   "poster": "spooky"
+  },
+  {
+   "id": "poster_winter",
+   "name": "Winter Wonderland Banner",
+   "desc": "Roll-up poster banner. Decorations make customers happier.",
+   "cat": "decor",
+   "icon": "🖼️",
+   "price": 900,
+   "level": 100,
+   "size": [
+    0.95,
+    0.45,
+    2.25
+   ],
+   "placement": "any",
+   "beauty": 3,
+   "poster": "winter"
+  },
+  {
+   "id": "poster_local",
+   "name": "Proudly Local Banner",
+   "desc": "Roll-up poster banner. Decorations make customers happier.",
+   "cat": "decor",
+   "icon": "🖼️",
+   "price": 1500,
+   "level": 150,
+   "size": [
+    0.95,
+    0.45,
+    2.25
+   ],
+   "placement": "any",
+   "beauty": 3,
+   "poster": "local"
+  },
+  {
+   "id": "poster_eco",
+   "name": "Go Green Banner",
+   "desc": "Roll-up poster banner. Decorations make customers happier.",
+   "cat": "decor",
+   "icon": "🖼️",
+   "price": 2500,
+   "level": 250,
+   "size": [
+    0.95,
+    0.45,
+    2.25
+   ],
+   "placement": "any",
+   "beauty": 3,
+   "poster": "eco"
+  },
+  {
+   "id": "poster_legend",
+   "name": "Supermarket Legend Banner",
+   "desc": "Roll-up poster banner. Decorations make customers happier.",
+   "cat": "decor",
+   "icon": "🖼️",
+   "price": 25000,
+   "level": 500,
+   "size": [
+    0.95,
+    0.45,
+    2.25
+   ],
+   "placement": "any",
+   "beauty": 6,
+   "poster": "legend"
+  }
+ ],
+ "checkoutSpots": {
+  "cashier": [
+   0.85,
+   -0.85
+  ],
+  "pay": [
+   0.25,
+   0.85
+  ],
+  "queue0": [
+   -0.7,
+   0.85
+  ]
+ },
+ "layout": {
+  "PLOT": 8,
+  "COLS": 8,
+  "ROWS": 4,
+  "SALES_H": 4.4,
+  "BLD_H": 5.2,
+  "ROOM_H": 3,
+  "WALL_T": 0.3,
+  "FLOOR_Y": 0.02,
+  "START_PLOTS": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    0
+   ]
+  ],
+  "ENTRANCE_COLS": [
+   1,
+   5
+  ],
+  "EXPANSIONS": [
+   {
+    "plots": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "level": 4,
+    "cost": 1500
+   },
+   {
+    "plots": [
+     [
+      2,
+      0
+     ],
+     [
+      2,
+      1
+     ]
+    ],
+    "level": 8,
+    "cost": 3200
+   },
+   {
+    "plots": [
+     [
+      3,
+      0
+     ],
+     [
+      3,
+      1
+     ]
+    ],
+    "level": 12,
+    "cost": 5500
+   },
+   {
+    "plots": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      2,
+      2
+     ],
+     [
+      3,
+      2
+     ]
+    ],
+    "level": 18,
+    "cost": 9500
+   },
+   {
+    "plots": [
+     [
+      4,
+      0
+     ],
+     [
+      4,
+      1
+     ]
+    ],
+    "level": 25,
+    "cost": 15000
+   },
+   {
+    "plots": [
+     [
+      4,
+      2
+     ],
+     [
+      5,
+      0
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      5,
+      2
+     ]
+    ],
+    "level": 33,
+    "cost": 24000
+   },
+   {
+    "plots": [
+     [
+      0,
+      3
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      3
+     ]
+    ],
+    "level": 42,
+    "cost": 34000
+   },
+   {
+    "plots": [
+     [
+      3,
+      3
+     ],
+     [
+      4,
+      3
+     ],
+     [
+      5,
+      3
+     ]
+    ],
+    "level": 52,
+    "cost": 47000
+   },
+   {
+    "plots": [
+     [
+      6,
+      0
+     ],
+     [
+      6,
+      1
+     ]
+    ],
+    "level": 64,
+    "cost": 62000
+   },
+   {
+    "plots": [
+     [
+      6,
+      2
+     ],
+     [
+      6,
+      3
+     ]
+    ],
+    "level": 78,
+    "cost": 82000
+   },
+   {
+    "plots": [
+     [
+      7,
+      0
+     ],
+     [
+      7,
+      1
+     ]
+    ],
+    "level": 94,
+    "cost": 108000
+   },
+   {
+    "plots": [
+     [
+      7,
+      2
+     ],
+     [
+      7,
+      3
+     ]
+    ],
+    "level": 112,
+    "cost": 145000
+   }
+  ],
+  "TIERS": [
+   {
+    "name": "Corner Shop",
+    "minPlots": 2
+   },
+   {
+    "name": "Small Supermarket",
+    "minPlots": 4
+   },
+   {
+    "name": "Medium Supermarket",
+    "minPlots": 8
+   },
+   {
+    "name": "Large Supermarket",
+    "minPlots": 14
+   },
+   {
+    "name": "Hypermarket",
+    "minPlots": 20
+   },
+   {
+    "name": "Mega Hypermarket",
+    "minPlots": 32
+   }
+  ],
+  "ROOMS": [
+   {
+    "id": "storage",
+    "name": "Warehouse",
+    "rect": [
+     -8,
+     -12,
+     0,
+     0
+    ],
+    "level": 2,
+    "cost": 150,
+    "floor": "concrete",
+    "height": 4.4,
+    "wall": "#d9dde0",
+    "band": "#f2b705",
+    "desc": "Store boxes on racks. Trucks deliver to the roll-up door."
+   },
+   {
+    "id": "storage2",
+    "name": "Warehouse Extension",
+    "rect": [
+     -16,
+     -12,
+     -8,
+     0
+    ],
+    "level": 20,
+    "cost": 5000,
+    "requires": "storage",
+    "floor": "concrete",
+    "height": 4.4,
+    "wall": "#d9dde0",
+    "band": "#f2b705",
+    "desc": "Doubles the warehouse space."
+   },
+   {
+    "id": "office",
+    "name": "Manager's Office",
+    "rect": [
+     -16,
+     -18,
+     -7,
+     -12
+    ],
+    "level": 4,
+    "cost": 500,
+    "requires": "storage",
+    "floor": "vinyl",
+    "height": 3,
+    "wall": "#e6eef5",
+    "band": "#5b8db8",
+    "desc": "Office computer, safe and staff schedule. Opens the staff corridor."
+   },
+   {
+    "id": "corridor",
+    "name": "Staff Corridor",
+    "rect": [
+     -7,
+     -32,
+     -4,
+     -12
+    ],
+    "level": 4,
+    "cost": 0,
+    "requires": "office",
+    "floor": "vinyl",
+    "height": 3,
+    "wall": "#eceff1",
+    "band": "#90a4ae",
+    "desc": ""
+   },
+   {
+    "id": "breakroom",
+    "name": "Break Room",
+    "rect": [
+     -16,
+     -26,
+     -7,
+     -18
+    ],
+    "level": 6,
+    "cost": 900,
+    "requires": "office",
+    "floor": "wood",
+    "height": 3,
+    "wall": "#f6ead8",
+    "band": "#e07a3a",
+    "desc": "Coffee, snacks and a sofa. You and your staff recover energy here."
+   },
+   {
+    "id": "electrical",
+    "name": "Electrical & Maintenance",
+    "rect": [
+     -16,
+     -32,
+     -7,
+     -26
+    ],
+    "level": 11,
+    "cost": 1200,
+    "requires": "office",
+    "floor": "concrete",
+    "height": 3,
+    "wall": "#dfe3e6",
+    "band": "#c62828",
+    "desc": "Breaker panel, HVAC, cleaning machines. Fix power outages fast."
+   },
+   {
+    "id": "lockers",
+    "name": "Locker Room",
+    "rect": [
+     -4,
+     -18,
+     0,
+     -12
+    ],
+    "level": 8,
+    "cost": 700,
+    "requires": "office",
+    "floor": "vinyl",
+    "height": 3,
+    "wall": "#e3f2fd",
+    "band": "#1e88e5",
+    "desc": "Staff change into uniforms here (+staff morale)."
+   },
+   {
+    "id": "staffwc",
+    "name": "Staff Restroom",
+    "rect": [
+     -4,
+     -22,
+     0,
+     -18
+    ],
+    "level": 9,
+    "cost": 600,
+    "requires": "office",
+    "floor": "smalltile",
+    "height": 3,
+    "wall": "#f5f5f5",
+    "band": "#26a69a",
+    "desc": "A restroom for your employees."
+   },
+   {
+    "id": "custwc",
+    "name": "Customer Restroom",
+    "rect": [
+     -4,
+     -27,
+     0,
+     -22
+    ],
+    "level": 16,
+    "cost": 1500,
+    "requiresPlot": [
+     0,
+     2
+    ],
+    "floor": "smalltile",
+    "height": 3,
+    "wall": "#f5f5f5",
+    "band": "#ab47bc",
+    "desc": "Customers stay happier in big stores with a restroom.",
+    "public": true
+   },
+   {
+    "id": "trashroom",
+    "name": "Trash & Recycling",
+    "rect": [
+     -4,
+     -32,
+     0,
+     -27
+    ],
+    "level": 13,
+    "cost": 1000,
+    "requires": "office",
+    "floor": "concrete",
+    "height": 3,
+    "wall": "#dfe3e6",
+    "band": "#43a047",
+    "desc": "Cardboard baler (sell bales!) and the back door to the dumpster."
+   }
+  ],
+  "DOORS": [
+   {
+    "id": "d_entr1",
+    "room": null,
+    "x": 12,
+    "z": 0,
+    "axis": "x",
+    "w": 2.4,
+    "h": 2.7,
+    "kind": "auto",
+    "plot": [
+     1,
+     0
+    ]
+   },
+   {
+    "id": "d_entr2",
+    "room": null,
+    "x": 44,
+    "z": 0,
+    "axis": "x",
+    "w": 2.4,
+    "h": 2.7,
+    "kind": "auto",
+    "plot": [
+     5,
+     0
+    ]
+   },
+   {
+    "id": "d_wh_store",
+    "room": "storage",
+    "x": 0,
+    "z": -4.6,
+    "axis": "z",
+    "w": 2,
+    "h": 2.6,
+    "kind": "double",
+    "label": "STORAGE"
+   },
+   {
+    "id": "d_wh_front",
+    "room": "storage",
+    "x": -4.5,
+    "z": 0,
+    "axis": "x",
+    "w": 4,
+    "h": 3.4,
+    "kind": "rollup",
+    "label": "DELIVERIES"
+   },
+   {
+    "id": "d_wh2",
+    "room": "storage2",
+    "x": -8,
+    "z": -6,
+    "axis": "z",
+    "w": 10,
+    "h": 3.8,
+    "kind": "opening",
+    "label": "WAREHOUSE EXTENSION"
+   },
+   {
+    "id": "d_corr",
+    "room": "office",
+    "x": -5.5,
+    "z": -12,
+    "axis": "x",
+    "w": 1.4,
+    "h": 2.3,
+    "kind": "single",
+    "label": "STAFF ONLY"
+   },
+   {
+    "id": "d_office",
+    "room": "office",
+    "x": -7,
+    "z": -15,
+    "axis": "z",
+    "w": 1.2,
+    "h": 2.2,
+    "kind": "single",
+    "label": "OFFICE"
+   },
+   {
+    "id": "d_break",
+    "room": "breakroom",
+    "x": -7,
+    "z": -22,
+    "axis": "z",
+    "w": 1.2,
+    "h": 2.2,
+    "kind": "single",
+    "label": "BREAK ROOM"
+   },
+   {
+    "id": "d_elec",
+    "room": "electrical",
+    "x": -7,
+    "z": -29,
+    "axis": "z",
+    "w": 1.2,
+    "h": 2.2,
+    "kind": "single",
+    "label": "ELECTRICAL"
+   },
+   {
+    "id": "d_lockers",
+    "room": "lockers",
+    "x": -4,
+    "z": -15,
+    "axis": "z",
+    "w": 1.2,
+    "h": 2.2,
+    "kind": "single",
+    "label": "LOCKERS"
+   },
+   {
+    "id": "d_swc",
+    "room": "staffwc",
+    "x": -4,
+    "z": -20,
+    "axis": "z",
+    "w": 1,
+    "h": 2.2,
+    "kind": "single",
+    "label": "WC"
+   },
+   {
+    "id": "d_cwc",
+    "room": "custwc",
+    "x": 0,
+    "z": -23.4,
+    "axis": "z",
+    "w": 1.2,
+    "h": 2.2,
+    "kind": "single",
+    "label": "RESTROOM",
+    "plot": [
+     0,
+     2
+    ]
+   },
+   {
+    "id": "d_trash",
+    "room": "trashroom",
+    "x": -4,
+    "z": -29.5,
+    "axis": "z",
+    "w": 1.2,
+    "h": 2.2,
+    "kind": "single",
+    "label": "TRASH ROOM"
+   },
+   {
+    "id": "d_trash_out",
+    "room": "trashroom",
+    "x": -2,
+    "z": -32,
+    "axis": "x",
+    "w": 1.4,
+    "h": 2.3,
+    "kind": "single",
+    "label": "EXIT"
+   }
+  ],
+  "BOH_WALLS": [
+   {
+    "a": [
+     -16,
+     0
+    ],
+    "b": [
+     0,
+     0
+    ],
+    "h": 5.2
+   },
+   {
+    "a": [
+     -16,
+     -32
+    ],
+    "b": [
+     -16,
+     0
+    ],
+    "h": 5.2
+   },
+   {
+    "a": [
+     -16,
+     -32
+    ],
+    "b": [
+     0,
+     -32
+    ],
+    "h": 5.2
+   },
+   {
+    "a": [
+     0,
+     -32
+    ],
+    "b": [
+     0,
+     0
+    ],
+    "h": 5.2
+   },
+   {
+    "a": [
+     -16,
+     -12
+    ],
+    "b": [
+     0,
+     -12
+    ],
+    "h": 4.4
+   },
+   {
+    "a": [
+     -8,
+     -12
+    ],
+    "b": [
+     -8,
+     0
+    ],
+    "h": 4.4
+   },
+   {
+    "a": [
+     -7,
+     -32
+    ],
+    "b": [
+     -7,
+     -12
+    ],
+    "h": 3
+   },
+   {
+    "a": [
+     -4,
+     -32
+    ],
+    "b": [
+     -4,
+     -12
+    ],
+    "h": 3
+   },
+   {
+    "a": [
+     -16,
+     -18
+    ],
+    "b": [
+     -7,
+     -18
+    ],
+    "h": 3
+   },
+   {
+    "a": [
+     -16,
+     -26
+    ],
+    "b": [
+     -7,
+     -26
+    ],
+    "h": 3
+   },
+   {
+    "a": [
+     -4,
+     -18
+    ],
+    "b": [
+     0,
+     -18
+    ],
+    "h": 3
+   },
+   {
+    "a": [
+     -4,
+     -22
+    ],
+    "b": [
+     0,
+     -22
+    ],
+    "h": 3
+   },
+   {
+    "a": [
+     -4,
+     -27
+    ],
+    "b": [
+     0,
+     -27
+    ],
+    "h": 3
+   }
+  ],
+  "ROOM_PROPS": [
+   {
+    "room": "office",
+    "id": "desk",
+    "x": -11.5,
+    "z": -17.2,
+    "ry": 0
+   },
+   {
+    "room": "office",
+    "id": "officechair",
+    "x": -11.5,
+    "z": -16.3,
+    "ry": 3.141592653589793
+   },
+   {
+    "room": "office",
+    "id": "filing",
+    "x": -15.4,
+    "z": -17.4,
+    "ry": 1.5707963267948966
+   },
+   {
+    "room": "office",
+    "id": "safe",
+    "x": -8,
+    "z": -17.4,
+    "ry": 0
+   },
+   {
+    "room": "office",
+    "id": "whiteboard",
+    "x": -15.85,
+    "z": -14.5,
+    "ry": 1.5707963267948966
+   },
+   {
+    "room": "office",
+    "id": "plant_decor",
+    "x": -15.3,
+    "z": -12.7,
+    "ry": 0
+   },
+   {
+    "room": "breakroom",
+    "id": "breaktable",
+    "x": -12.2,
+    "z": -22.3,
+    "ry": 0
+   },
+   {
+    "room": "breakroom",
+    "id": "sofa",
+    "x": -11.5,
+    "z": -25.45,
+    "ry": 0
+   },
+   {
+    "room": "breakroom",
+    "id": "coffee",
+    "x": -15.65,
+    "z": -20.5,
+    "ry": 1.5707963267948966
+   },
+   {
+    "room": "breakroom",
+    "id": "vending",
+    "x": -15.5,
+    "z": -24.6,
+    "ry": 1.5707963267948966
+   },
+   {
+    "room": "breakroom",
+    "id": "kfridge",
+    "x": -15.6,
+    "z": -18.6,
+    "ry": 1.5707963267948966
+   },
+   {
+    "room": "breakroom",
+    "id": "tv",
+    "x": -11.5,
+    "z": -18.12,
+    "ry": 3.141592653589793
+   },
+   {
+    "room": "breakroom",
+    "id": "clock",
+    "x": -7.2,
+    "z": -24.5,
+    "ry": -1.5707963267948966
+   },
+   {
+    "room": "electrical",
+    "id": "breaker",
+    "x": -15.85,
+    "z": -28.8,
+    "ry": 1.5707963267948966
+   },
+   {
+    "room": "electrical",
+    "id": "hvac",
+    "x": -13,
+    "z": -31.4,
+    "ry": 0
+   },
+   {
+    "room": "electrical",
+    "id": "heater",
+    "x": -15.5,
+    "z": -31.4,
+    "ry": 0
+   },
+   {
+    "room": "electrical",
+    "id": "supplies",
+    "x": -9,
+    "z": -31.7,
+    "ry": 0
+   },
+   {
+    "room": "electrical",
+    "id": "scrubber",
+    "x": -10.6,
+    "z": -27,
+    "ry": 3.141592653589793
+   },
+   {
+    "room": "lockers",
+    "id": "lockers",
+    "x": -0.3,
+    "z": -15,
+    "ry": -1.5707963267948966
+   },
+   {
+    "room": "lockers",
+    "id": "lockerbench",
+    "x": -2.3,
+    "z": -15,
+    "ry": 1.5707963267948966
+   },
+   {
+    "room": "staffwc",
+    "id": "toilet",
+    "x": -0.9,
+    "z": -21.55,
+    "ry": 0
+   },
+   {
+    "room": "staffwc",
+    "id": "sink",
+    "x": -0.25,
+    "z": -19,
+    "ry": -1.5707963267948966
+   },
+   {
+    "room": "custwc",
+    "id": "stall",
+    "x": -2.6,
+    "z": -26.25,
+    "ry": 0
+   },
+   {
+    "room": "custwc",
+    "id": "toilet",
+    "x": -2.6,
+    "z": -26.6,
+    "ry": 0
+   },
+   {
+    "room": "custwc",
+    "id": "sink",
+    "x": -3.75,
+    "z": -23.2,
+    "ry": 1.5707963267948966
+   },
+   {
+    "room": "custwc",
+    "id": "sink",
+    "x": -3.75,
+    "z": -24.2,
+    "ry": 1.5707963267948966
+   },
+   {
+    "room": "trashroom",
+    "id": "baler",
+    "x": -0.65,
+    "z": -29.8,
+    "ry": -1.5707963267948966
+   },
+   {
+    "room": "trashroom",
+    "id": "recycle_bin",
+    "x": -2,
+    "z": -27.35,
+    "ry": 3.141592653589793
+   }
+  ],
+  "ALWAYS_PROPS": [
+   {
+    "id": "dumpster",
+    "x": -2.5,
+    "z": -34.6,
+    "ry": 0
+   },
+   {
+    "id": "mopbucket",
+    "x": 0.6,
+    "z": -7.4,
+    "ry": 0
+   }
+  ],
+  "KIOSK_POS": {
+   "x": 6,
+   "z": -0.75,
+   "ry": 3.141592653589793
+  },
+  "DELIVERY_SPOT": {
+   "x": -4.5,
+   "z": 2.8
+  },
+  "TRUCK_STOP": {
+   "x": -4.5,
+   "z": 8
+  },
+  "SIDEWALK_SPAWN_Z": 3.2
+ },
+ "street": {
+  "sidewalkZ0": 0,
+  "sidewalkZ1": 5,
+  "roadZ0": 5.25,
+  "roadZ1": 15.25,
+  "farWalkZ1": 20,
+  "roadY": -0.15,
+  "laneNear": 8,
+  "laneFar": 12.5
+ },
+ "levels": {
+  "max": 500,
+  "xpToNext": [
+   0,
+   39,
+   49,
+   59,
+   70,
+   81,
+   92,
+   104,
+   115,
+   127,
+   140,
+   152,
+   165,
+   178,
+   191,
+   205,
+   219,
+   233,
+   247,
+   262,
+   276,
+   291,
+   306,
+   322,
+   337,
+   353,
+   369,
+   385,
+   401,
+   418,
+   435,
+   452,
+   469,
+   486,
+   504,
+   521,
+   539,
+   557,
+   576,
+   594,
+   613,
+   632,
+   651,
+   670,
+   689,
+   709,
+   728,
+   748,
+   768,
+   789,
+   809,
+   830,
+   850,
+   871,
+   892,
+   914,
+   935,
+   957,
+   979,
+   1001,
+   1023,
+   1045,
+   1067,
+   1090,
+   1113,
+   1136,
+   1159,
+   1182,
+   1206,
+   1229,
+   1253,
+   1277,
+   1301,
+   1325,
+   1349,
+   1374,
+   1399,
+   1424,
+   1449,
+   1474,
+   1499,
+   1524,
+   1550,
+   1576,
+   1602,
+   1628,
+   1654,
+   1680,
+   1707,
+   1734,
+   1760,
+   1787,
+   1815,
+   1842,
+   1869,
+   1897,
+   1924,
+   1952,
+   1980,
+   2009,
+   2037,
+   2065,
+   2094,
+   2123,
+   2151,
+   2180,
+   2210,
+   2239,
+   2268,
+   2298,
+   2328,
+   2358,
+   2388,
+   2418,
+   2448,
+   2478,
+   2509,
+   2540,
+   2571,
+   2602,
+   2633,
+   2664,
+   2695,
+   2727,
+   2759,
+   2791,
+   2823,
+   2855,
+   2887,
+   2919,
+   2952,
+   2984,
+   3017,
+   3050,
+   3083,
+   3116,
+   3150,
+   3183,
+   3217,
+   3250,
+   3284,
+   3318,
+   3352,
+   3387,
+   3421,
+   3456,
+   3490,
+   3525,
+   3560,
+   3595,
+   3630,
+   3666,
+   3701,
+   3737,
+   3772,
+   3808,
+   3844,
+   3880,
+   3916,
+   3953,
+   3989,
+   4026,
+   4063,
+   4100,
+   4137,
+   4174,
+   4211,
+   4248,
+   4286,
+   4323,
+   4361,
+   4399,
+   4437,
+   4475,
+   4514,
+   4552,
+   4591,
+   4629,
+   4668,
+   4707,
+   4746,
+   4785,
+   4824,
+   4864,
+   4903,
+   4943,
+   4983,
+   5023,
+   5063,
+   5103,
+   5143,
+   5184,
+   5224,
+   5265,
+   5306,
+   5346,
+   5387,
+   5429,
+   5470,
+   5511,
+   5553,
+   5594,
+   5636,
+   5678,
+   5720,
+   5762,
+   5804,
+   5847,
+   5889,
+   5932,
+   5975,
+   6017,
+   6060,
+   6104,
+   6147,
+   6190,
+   6234,
+   6277,
+   6321,
+   6365,
+   6409,
+   6453,
+   6497,
+   6541,
+   6585,
+   6630,
+   6675,
+   6719,
+   6764,
+   6809,
+   6854,
+   6900,
+   6945,
+   6990,
+   7036,
+   7082,
+   7128,
+   7173,
+   7220,
+   7266,
+   7312,
+   7358,
+   7405,
+   7452,
+   7498,
+   7545,
+   7592,
+   7639,
+   7686,
+   7734,
+   7781,
+   7829,
+   7877,
+   7924,
+   7972,
+   8020,
+   8068,
+   8117,
+   8165,
+   8214,
+   8262,
+   8311,
+   8360,
+   8409,
+   8458,
+   8507,
+   8556,
+   8606,
+   8655,
+   8705,
+   8754,
+   8804,
+   8854,
+   8904,
+   8954,
+   9005,
+   9055,
+   9106,
+   9156,
+   9207,
+   9258,
+   9309,
+   9360,
+   9411,
+   9463,
+   9514,
+   9566,
+   9617,
+   9669,
+   9721,
+   9773,
+   9825,
+   9877,
+   9930,
+   9982,
+   10034,
+   10087,
+   10140,
+   10193,
+   10246,
+   10299,
+   10352,
+   10405,
+   10459,
+   10512,
+   10566,
+   10620,
+   10674,
+   10728,
+   10782,
+   10836,
+   10890,
+   10945,
+   10999,
+   11054,
+   11108,
+   11163,
+   11218,
+   11273,
+   11329,
+   11384,
+   11439,
+   11495,
+   11550,
+   11606,
+   11662,
+   11718,
+   11774,
+   11830,
+   11886,
+   11943,
+   11999,
+   12056,
+   12112,
+   12169,
+   12226,
+   12283,
+   12340,
+   12398,
+   12455,
+   12512,
+   12570,
+   12627,
+   12685,
+   12743,
+   12801,
+   12859,
+   12917,
+   12976,
+   13034,
+   13093,
+   13151,
+   13210,
+   13269,
+   13328,
+   13387,
+   13446,
+   13505,
+   13564,
+   13624,
+   13684,
+   13743,
+   13803,
+   13863,
+   13923,
+   13983,
+   14043,
+   14103,
+   14164,
+   14224,
+   14285,
+   14346,
+   14407,
+   14467,
+   14529,
+   14590,
+   14651,
+   14712,
+   14774,
+   14835,
+   14897,
+   14959,
+   15021,
+   15083,
+   15145,
+   15207,
+   15269,
+   15331,
+   15394,
+   15457,
+   15519,
+   15582,
+   15645,
+   15708,
+   15771,
+   15834,
+   15898,
+   15961,
+   16025,
+   16088,
+   16152,
+   16216,
+   16280,
+   16344,
+   16408,
+   16472,
+   16537,
+   16601,
+   16666,
+   16730,
+   16795,
+   16860,
+   16925,
+   16990,
+   17055,
+   17120,
+   17186,
+   17251,
+   17317,
+   17382,
+   17448,
+   17514,
+   17580,
+   17646,
+   17712,
+   17779,
+   17845,
+   17911,
+   17978,
+   18045,
+   18111,
+   18178,
+   18245,
+   18312,
+   18380,
+   18447,
+   18514,
+   18582,
+   18649,
+   18717,
+   18785,
+   18853,
+   18921,
+   18989,
+   19057,
+   19125,
+   19194,
+   19262,
+   19331,
+   19399,
+   19468,
+   19537,
+   19606,
+   19675,
+   19744,
+   19814,
+   19883,
+   19953,
+   20022,
+   20092,
+   20162,
+   20232,
+   20302,
+   20372,
+   20442,
+   20512,
+   20582,
+   20653,
+   20724,
+   20794,
+   20865,
+   20936,
+   21007,
+   21078,
+   21149,
+   21220,
+   21292,
+   21363,
+   21435,
+   21506,
+   21578,
+   21650,
+   21722,
+   21794,
+   21866,
+   21938,
+   22011,
+   22083,
+   22156,
+   22228,
+   22301,
+   22374,
+   22447,
+   22520,
+   22593,
+   22666,
+   22740,
+   22813,
+   22887,
+   22960,
+   23034
+  ],
+  "reward": [
+   0,
+   37,
+   49,
+   61,
+   73,
+   85,
+   97,
+   109,
+   121,
+   133,
+   435,
+   157,
+   169,
+   181,
+   193,
+   205,
+   217,
+   229,
+   241,
+   253,
+   795,
+   277,
+   289,
+   301,
+   313,
+   325,
+   337,
+   349,
+   361,
+   373,
+   1155,
+   397,
+   409,
+   421,
+   433,
+   445,
+   457,
+   469,
+   481,
+   493,
+   1515,
+   517,
+   529,
+   541,
+   553,
+   565,
+   577,
+   589,
+   601,
+   613,
+   3750,
+   637,
+   649,
+   661,
+   673,
+   685,
+   697,
+   709,
+   721,
+   733,
+   2235,
+   757,
+   769,
+   781,
+   793,
+   805,
+   817,
+   829,
+   841,
+   853,
+   2595,
+   877,
+   889,
+   901,
+   913,
+   925,
+   937,
+   949,
+   961,
+   973,
+   2955,
+   997,
+   1009,
+   1021,
+   1033,
+   1045,
+   1057,
+   1069,
+   1081,
+   1093,
+   3315,
+   1117,
+   1129,
+   1141,
+   1153,
+   1165,
+   1177,
+   1189,
+   1201,
+   1213,
+   7350,
+   1237,
+   1249,
+   1261,
+   1273,
+   1285,
+   1297,
+   1309,
+   1321,
+   1333,
+   4035,
+   1357,
+   1369,
+   1381,
+   1393,
+   1405,
+   1417,
+   1429,
+   1441,
+   1453,
+   4395,
+   1477,
+   1489,
+   1501,
+   1513,
+   1525,
+   1537,
+   1549,
+   1561,
+   1573,
+   4755,
+   1597,
+   1609,
+   1621,
+   1633,
+   1645,
+   1657,
+   1669,
+   1681,
+   1693,
+   5115,
+   1717,
+   1729,
+   1741,
+   1753,
+   1765,
+   1777,
+   1789,
+   1801,
+   1813,
+   10950,
+   1837,
+   1849,
+   1861,
+   1873,
+   1885,
+   1897,
+   1909,
+   1921,
+   1933,
+   5835,
+   1957,
+   1969,
+   1981,
+   1993,
+   2005,
+   2017,
+   2029,
+   2041,
+   2053,
+   6195,
+   2077,
+   2089,
+   2101,
+   2113,
+   2125,
+   2137,
+   2149,
+   2161,
+   2173,
+   6555,
+   2197,
+   2209,
+   2221,
+   2233,
+   2245,
+   2257,
+   2269,
+   2281,
+   2293,
+   6915,
+   2317,
+   2329,
+   2341,
+   2353,
+   2365,
+   2377,
+   2389,
+   2401,
+   2413,
+   14550,
+   2437,
+   2449,
+   2461,
+   2473,
+   2485,
+   2497,
+   2509,
+   2521,
+   2533,
+   7635,
+   2557,
+   2569,
+   2581,
+   2593,
+   2605,
+   2617,
+   2629,
+   2641,
+   2653,
+   7995,
+   2677,
+   2689,
+   2701,
+   2713,
+   2725,
+   2737,
+   2749,
+   2761,
+   2773,
+   8355,
+   2797,
+   2809,
+   2821,
+   2833,
+   2845,
+   2857,
+   2869,
+   2881,
+   2893,
+   8715,
+   2917,
+   2929,
+   2941,
+   2953,
+   2965,
+   2977,
+   2989,
+   3001,
+   3013,
+   18150,
+   3037,
+   3049,
+   3061,
+   3073,
+   3085,
+   3097,
+   3109,
+   3121,
+   3133,
+   9435,
+   3157,
+   3169,
+   3181,
+   3193,
+   3205,
+   3217,
+   3229,
+   3241,
+   3253,
+   9795,
+   3277,
+   3289,
+   3301,
+   3313,
+   3325,
+   3337,
+   3349,
+   3361,
+   3373,
+   10155,
+   3397,
+   3409,
+   3421,
+   3433,
+   3445,
+   3457,
+   3469,
+   3481,
+   3493,
+   10515,
+   3517,
+   3529,
+   3541,
+   3553,
+   3565,
+   3577,
+   3589,
+   3601,
+   3613,
+   21750,
+   3637,
+   3649,
+   3661,
+   3673,
+   3685,
+   3697,
+   3709,
+   3721,
+   3733,
+   11235,
+   3757,
+   3769,
+   3781,
+   3793,
+   3805,
+   3817,
+   3829,
+   3841,
+   3853,
+   11595,
+   3877,
+   3889,
+   3901,
+   3913,
+   3925,
+   3937,
+   3949,
+   3961,
+   3973,
+   11955,
+   3997,
+   4009,
+   4021,
+   4033,
+   4045,
+   4057,
+   4069,
+   4081,
+   4093,
+   12315,
+   4117,
+   4129,
+   4141,
+   4153,
+   4165,
+   4177,
+   4189,
+   4201,
+   4213,
+   25350,
+   4237,
+   4249,
+   4261,
+   4273,
+   4285,
+   4297,
+   4309,
+   4321,
+   4333,
+   13035,
+   4357,
+   4369,
+   4381,
+   4393,
+   4405,
+   4417,
+   4429,
+   4441,
+   4453,
+   13395,
+   4477,
+   4489,
+   4501,
+   4513,
+   4525,
+   4537,
+   4549,
+   4561,
+   4573,
+   13755,
+   4597,
+   4609,
+   4621,
+   4633,
+   4645,
+   4657,
+   4669,
+   4681,
+   4693,
+   14115,
+   4717,
+   4729,
+   4741,
+   4753,
+   4765,
+   4777,
+   4789,
+   4801,
+   4813,
+   28950,
+   4837,
+   4849,
+   4861,
+   4873,
+   4885,
+   4897,
+   4909,
+   4921,
+   4933,
+   14835,
+   4957,
+   4969,
+   4981,
+   4993,
+   5005,
+   5017,
+   5029,
+   5041,
+   5053,
+   15195,
+   5077,
+   5089,
+   5101,
+   5113,
+   5125,
+   5137,
+   5149,
+   5161,
+   5173,
+   15555,
+   5197,
+   5209,
+   5221,
+   5233,
+   5245,
+   5257,
+   5269,
+   5281,
+   5293,
+   15915,
+   5317,
+   5329,
+   5341,
+   5353,
+   5365,
+   5377,
+   5389,
+   5401,
+   5413,
+   32550,
+   5437,
+   5449,
+   5461,
+   5473,
+   5485,
+   5497,
+   5509,
+   5521,
+   5533,
+   16635,
+   5557,
+   5569,
+   5581,
+   5593,
+   5605,
+   5617,
+   5629,
+   5641,
+   5653,
+   16995,
+   5677,
+   5689,
+   5701,
+   5713,
+   5725,
+   5737,
+   5749,
+   5761,
+   5773,
+   17355,
+   5797,
+   5809,
+   5821,
+   5833,
+   5845,
+   5857,
+   5869,
+   5881,
+   5893,
+   17715,
+   5917,
+   5929,
+   5941,
+   5953,
+   5965,
+   5977,
+   5989,
+   6001,
+   6013,
+   36150
+  ],
+  "titles": [
+   [
+    1,
+    "Shop Assistant"
+   ],
+   [
+    10,
+    "Store Keeper"
+   ],
+   [
+    25,
+    "Shop Owner"
+   ],
+   [
+    50,
+    "Retail Pro"
+   ],
+   [
+    75,
+    "Grocery Boss"
+   ],
+   [
+    100,
+    "Supermarket Manager"
+   ],
+   [
+    150,
+    "Retail Expert"
+   ],
+   [
+    200,
+    "Hypermarket Director"
+   ],
+   [
+    250,
+    "Retail Tycoon"
+   ],
+   [
+    300,
+    "Grocery Mogul"
+   ],
+   [
+    350,
+    "Commerce Legend"
+   ],
+   [
+    400,
+    "Retail Mastermind"
+   ],
+   [
+    450,
+    "Market King"
+   ],
+   [
+    500,
+    "Supermarket Legend"
+   ]
+  ],
+  "upgrades": [
+   {
+    "id": "music",
+    "name": "In-store Music",
+    "icon": "🎵",
+    "level": 3,
+    "cost": 150,
+    "desc": "Relaxing background music. Customers are a bit happier and stay longer."
+   },
+   {
+    "id": "express",
+    "name": "Express Delivery Contract",
+    "icon": "⚡",
+    "level": 5,
+    "cost": 300,
+    "desc": "Unlocks express deliveries (arrive in ~10 minutes)."
+   },
+   {
+    "id": "flyers",
+    "name": "Flyer Campaign",
+    "icon": "📰",
+    "level": 6,
+    "cost": 400,
+    "desc": "Permanent +10% customers from local advertising."
+   },
+   {
+    "id": "palletjack",
+    "name": "Pallet Jack",
+    "icon": "🛻",
+    "level": 10,
+    "cost": 600,
+    "desc": "Big deliveries arrive on pallets. Move a whole pallet of boxes at once."
+   },
+   {
+    "id": "forklift",
+    "name": "Forklift",
+    "icon": "🚜",
+    "level": 25,
+    "cost": 6500,
+    "desc": "Drive a forklift in the warehouse and receiving area: lift whole pallets of boxes and move them fast."
+   },
+   {
+    "id": "scrubber",
+    "name": "Floor Scrubber Machine",
+    "icon": "🧽",
+    "level": 14,
+    "cost": 2500,
+    "desc": "Ride-on scrubber in the maintenance room. Cleans floors 4x faster."
+   },
+   {
+    "id": "led",
+    "name": "LED Lighting",
+    "icon": "💡",
+    "level": 15,
+    "cost": 2500,
+    "desc": "Lighting uses 40% less electricity."
+   },
+   {
+    "id": "loadingdock",
+    "name": "Loading Dock",
+    "icon": "🚛",
+    "level": 20,
+    "cost": 4000,
+    "desc": "Trucks unload directly inside the warehouse."
+   },
+   {
+    "id": "cameras",
+    "name": "Security Cameras",
+    "icon": "📹",
+    "level": 25,
+    "cost": 3000,
+    "desc": "Shoplifting drops by 50%."
+   },
+   {
+    "id": "generator",
+    "name": "Backup Generator",
+    "icon": "🔋",
+    "level": 30,
+    "cost": 8000,
+    "desc": "Keeps the store running during power outages."
+   },
+   {
+    "id": "loyalty",
+    "name": "Loyalty Card Program",
+    "icon": "💳",
+    "level": 35,
+    "cost": 5000,
+    "desc": "Regular customers return more often and spend 5% more."
+   },
+   {
+    "id": "tvads",
+    "name": "Radio & TV Ads",
+    "icon": "📺",
+    "level": 45,
+    "cost": 15000,
+    "desc": "Permanent +20% customers."
+   },
+   {
+    "id": "hvac2",
+    "name": "Smart HVAC",
+    "icon": "🌀",
+    "level": 55,
+    "cost": 18000,
+    "desc": "Heating & cooling use 35% less electricity."
+   },
+   {
+    "id": "parking",
+    "name": "Big Parking Lot",
+    "icon": "🅿️",
+    "level": 60,
+    "cost": 25000,
+    "desc": "More parking: +15% customers, bigger shopping baskets."
+   },
+   {
+    "id": "app",
+    "name": "Store App & Online Coupons",
+    "icon": "📱",
+    "level": 90,
+    "cost": 45000,
+    "desc": "+10% customers and +5% spending."
+   },
+   {
+    "id": "solar",
+    "name": "Solar Panels",
+    "icon": "☀️",
+    "level": 100,
+    "cost": 60000,
+    "desc": "Electricity bills drop by 30%."
+   },
+   {
+    "id": "premium",
+    "name": "Premium Interior",
+    "icon": "✨",
+    "level": 150,
+    "cost": 120000,
+    "desc": "Beautiful renovated interior: +satisfaction, +10% spending."
+   },
+   {
+    "id": "cafe",
+    "name": "In-store Café",
+    "icon": "☕",
+    "level": 200,
+    "cost": 180000,
+    "desc": "Customers grab a coffee: +$0.80 per customer."
+   },
+   {
+    "id": "pharmacy",
+    "name": "Pharmacy Corner",
+    "icon": "💊",
+    "level": 250,
+    "cost": 250000,
+    "desc": "+8% customers, +6% spending."
+   },
+   {
+    "id": "fuel",
+    "name": "Fuel Station",
+    "icon": "⛽",
+    "level": 300,
+    "cost": 400000,
+    "desc": "Fuel sales add $0.03 profit per customer... times thousands."
+   },
+   {
+    "id": "homedelivery",
+    "name": "Home Delivery Service",
+    "icon": "🛵",
+    "level": 350,
+    "cost": 600000,
+    "desc": "Online orders: +15% revenue."
+   },
+   {
+    "id": "flagship",
+    "name": "Flagship Status",
+    "icon": "🏆",
+    "level": 450,
+    "cost": 1500000,
+    "desc": "Your store becomes the city landmark. +25% customers."
+   }
+  ]
+ },
+ "roles": [
+  {
+   "id": "cashier",
+   "name": "Cashier",
+   "icon": "🧾",
+   "level": 5,
+   "wage": 12,
+   "desc": "Works a checkout counter: scans items and takes payments.",
+   "uniform": "#1e88e5",
+   "promoteTo": "deptmanager"
+  },
+  {
+   "id": "stocker",
+   "name": "Shelf Stocker",
+   "icon": "📦",
+   "level": 7,
+   "wage": 12,
+   "desc": "Refills empty shelves from boxes in the warehouse.",
+   "uniform": "#43a047",
+   "promoteTo": "deptmanager"
+  },
+  {
+   "id": "cleaner",
+   "name": "Cleaner",
+   "icon": "🧹",
+   "level": 9,
+   "wage": 11,
+   "desc": "Mops floors, cleans spills, empties trash bins and cleans restrooms.",
+   "uniform": "#8e24aa"
+  },
+  {
+   "id": "warehouse",
+   "name": "Warehouse Worker",
+   "icon": "🚚",
+   "level": 12,
+   "wage": 13,
+   "desc": "Moves delivered boxes to warehouse racks and recycles empty boxes.",
+   "uniform": "#f9a825",
+   "promoteTo": "deptmanager"
+  },
+  {
+   "id": "security",
+   "name": "Security Guard",
+   "icon": "👮",
+   "level": 15,
+   "wage": 14,
+   "desc": "Watches the entrance and stops shoplifters.",
+   "uniform": "#263238"
+  },
+  {
+   "id": "technician",
+   "name": "Maintenance Technician",
+   "icon": "🔧",
+   "level": 18,
+   "wage": 18,
+   "desc": "Repairs broken fridges, registers and HVAC. Keeps equipment in shape.",
+   "uniform": "#ef6c00"
+  },
+  {
+   "id": "baker",
+   "name": "Baker",
+   "icon": "🥐",
+   "level": 20,
+   "wage": 15,
+   "desc": "Bakes fresh bread in the bakery oven and fills the bakery racks.",
+   "uniform": "#fafafa"
+  },
+  {
+   "id": "butcher",
+   "name": "Butcher & Fishmonger",
+   "icon": "🥩",
+   "level": 23,
+   "wage": 17,
+   "desc": "Keeps the meat and seafood counters stocked and fresh.",
+   "uniform": "#b71c1c"
+  },
+  {
+   "id": "deptmanager",
+   "name": "Department Manager",
+   "icon": "📋",
+   "level": 40,
+   "wage": 22,
+   "desc": "All staff work 15% faster. Removes expired products.",
+   "uniform": "#5e35b1",
+   "promoteTo": "manager"
+  },
+  {
+   "id": "manager",
+   "name": "Store Manager",
+   "icon": "👔",
+   "level": 50,
+   "wage": 30,
+   "desc": "Orders stock automatically when the warehouse runs low and opens/closes the store on time.",
+   "uniform": "#37474f"
+  }
+ ],
+ "names": {
+  "male": [
+   "Mikko",
+   "Juha",
+   "Antti",
+   "Liam",
+   "Noah",
+   "Oliver",
+   "Leo",
+   "Elias",
+   "Ville",
+   "Jari",
+   "Tomas",
+   "Omar",
+   "Ali",
+   "David",
+   "Marco",
+   "Jonas",
+   "Aleksi",
+   "Samuel",
+   "Kai",
+   "Lucas",
+   "Ethan",
+   "Matti",
+   "Pekka",
+   "Hassan",
+   "Yusuf",
+   "Arjun",
+   "Kenji",
+   "Diego",
+   "Sami",
+   "Niko"
+  ],
+  "female": [
+   "Aino",
+   "Emma",
+   "Sofia",
+   "Olivia",
+   "Ella",
+   "Lily",
+   "Mia",
+   "Laura",
+   "Anna",
+   "Sara",
+   "Noora",
+   "Fatima",
+   "Aisha",
+   "Maria",
+   "Julia",
+   "Elina",
+   "Helmi",
+   "Nora",
+   "Isla",
+   "Grace",
+   "Zoe",
+   "Leila",
+   "Mei",
+   "Priya",
+   "Lucia",
+   "Hanna",
+   "Venla",
+   "Iida",
+   "Amira",
+   "Chloe"
+  ],
+  "last": [
+   "Virtanen",
+   "Korhonen",
+   "Mäkinen",
+   "Nieminen",
+   "Smith",
+   "Johnson",
+   "Lee",
+   "García",
+   "Khan",
+   "Nguyen",
+   "Müller",
+   "Rossi",
+   "Silva",
+   "Lahtinen",
+   "Heikkinen",
+   "Brown",
+   "Taylor",
+   "Ahmed",
+   "Kim",
+   "Novak",
+   "Laine",
+   "Salo",
+   "Koskinen",
+   "Wilson",
+   "Martin"
+  ]
+ },
+ "reviews": {
+  "great": [
+   "Great prices and super clean!",
+   "My favorite store in town!",
+   "Fresh products, friendly cashier.",
+   "Everything I needed, fast checkout.",
+   "Lovely shop, will come again!",
+   "So well organized!"
+  ],
+  "ok": [
+   "Decent store.",
+   "Okay prices.",
+   "Found most things I needed.",
+   "Not bad, a bit pricey.",
+   "Fine, nothing special."
+  ],
+  "bad": [
+   "Shelves were empty!",
+   "Way too expensive.",
+   "The floor was dirty.",
+   "I waited forever at the checkout.",
+   "Found expired food. Gross.",
+   "Could not find what I needed.",
+   "The cashier gave me the wrong change!"
+  ]
+ },
+ "config": {
+  "minutesPerSecond": 1.45,
+  "nightMinutesPerSecond": 3.5,
+  "energyDrainPerMin": 0.05,
+  "energyRunDrain": 0.12,
+  "energyCarryDrain": 0.04,
+  "rentPerPlot": 9,
+  "rentPerRoom": 5,
+  "insurancePerDay": 4,
+  "electricityPrice": 0.22,
+  "waterPerCustomer": 0.015,
+  "taxRate": 0.2,
+  "loanInterestDaily": 0.008,
+  "bankruptcyDays": 3,
+  "bankruptcyThreshold": -500,
+  "deliveryFee": 3,
+  "expressFee": 15,
+  "standardDeliveryMin": 45,
+  "expressDeliveryMin": 10,
+  "baseCustomersPerHour": 7,
+  "maxQueuePatienceSec": 75,
+  "recyclingPerBox": 0.1,
+  "balePrice": 6
+ },
+ "ads": {
+  "enabled": true,
+  "android": {
+   "testing": false,
+   "appId": "ca-app-pub-2019570815145439~4009444371",
+   "interstitial": "ca-app-pub-2019570815145439/3585551351",
+   "rewarded": "ca-app-pub-2019570815145439/2313219321"
+  },
+  "ios": {
+   "testing": true,
+   "appId": "ca-app-pub-3940256099942544~1458002511",
+   "interstitial": "ca-app-pub-3940256099942544/4411468910",
+   "rewarded": "ca-app-pub-3940256099942544/1712485313"
+  },
+  "interstitialsPerHour": 10,
+  "minSecondsBetween": 360,
+  "firstAdAfterSeconds": 150,
+  "countdownSeconds": 3,
+  "rewardCashBase": 120,
+  "rewardCashPerLevel": 35,
+  "rewardEnergy": 60,
+  "rewardCooldownSec": 120
+ },
+ "startState": {
+  "version": 1,
+  "created": 1797276670869,
+  "storeName": "SuperMart",
+  "money": 400,
+  "loan": 0,
+  "level": 1,
+  "xp": 0,
+  "day": 1,
+  "minutes": 480,
+  "open": false,
+  "phase": "prep",
+  "openHour": 8,
+  "closeHour": 22,
+  "plots": [
+   "0,0",
+   "1,0"
+  ],
+  "rooms": [],
+  "licenses": [
+   "produce",
+   "pantry",
+   "snacks"
+  ],
+  "upgrades": [],
+  "prices": {
+   "apple": 0.59,
+   "orange": 0.55,
+   "banana": 1.59,
+   "avocado": 1.19,
+   "tomato": 0.49,
+   "lemon": 0.45,
+   "potato": 2.49,
+   "onion": 0.42,
+   "carrot": 1.09,
+   "cucumber": 0.79,
+   "pepper": 0.99,
+   "pear": 0.69,
+   "grapes": 2.79,
+   "broccoli": 1.39,
+   "lettuce": 1.19,
+   "strawberry": 3.29,
+   "pineapple": 2.99,
+   "watermelon": 4.79,
+   "greenapple": 0.65,
+   "cereal": 3.29,
+   "pasta": 1.29,
+   "sugar": 1.39,
+   "rice": 2.19,
+   "flour": 1.19,
+   "coffee": 5.49,
+   "tomsauce": 1.99,
+   "beans": 0.99,
+   "tea": 2.49,
+   "oats": 2.19,
+   "soup": 1.49,
+   "cornflakes": 2.89,
+   "spaghetti": 1.19,
+   "ketchup": 1.99,
+   "noodles": 0.89,
+   "jam": 2.49,
+   "tuna": 1.69,
+   "oil": 5.49,
+   "honey": 4.29,
+   "pbutter": 3.19,
+   "mustard": 1.79,
+   "chips": 1.79,
+   "choco": 1.19,
+   "cookies": 2.29,
+   "gummies": 1.49,
+   "paprikachips": 1.79,
+   "licorice": 1.69,
+   "popcorn": 1.59,
+   "pretzels": 1.69,
+   "nuts": 3.99,
+   "water": 0.59,
+   "cola": 0.99,
+   "lemonsoda": 0.99,
+   "bigsoda": 1.69,
+   "energy": 1.99,
+   "applejuice": 1.79,
+   "icedtea": 1.39,
+   "sparkling": 0.89,
+   "bread": 1.89,
+   "rye": 2.19,
+   "buns": 1.99,
+   "baguette": 1.39,
+   "croissant": 0.99,
+   "cinnamon": 1.19,
+   "donut": 1.09,
+   "muffin": 1.29,
+   "milk": 1.29,
+   "yogurt": 0.79,
+   "butter": 2.49,
+   "eggs": 2.99,
+   "cheese": 4.79,
+   "oj": 2.19,
+   "cream": 1.59,
+   "oatmilk": 2.09,
+   "skimmilk": 1.19,
+   "pizza": 3.99,
+   "icecream": 3.99,
+   "peas": 1.49,
+   "fries": 2.19,
+   "fishsticks": 3.29,
+   "blueberries": 2.89,
+   "icepops": 2.99,
+   "dishsoap": 2.29,
+   "toiletpaper": 5.29,
+   "detergent": 7.49,
+   "sponges": 1.59,
+   "cleaner": 2.99,
+   "trashbags": 2.39,
+   "papertowel": 3.79,
+   "bulbs": 3.99,
+   "toothpaste": 2.29,
+   "shampoo": 3.99,
+   "soap": 1.89,
+   "deodorant": 3.49,
+   "vitamins": 7.99,
+   "mince": 4.99,
+   "chicken": 5.79,
+   "sausage": 3.29,
+   "ham": 2.89,
+   "porkchop": 5.99,
+   "steak": 9.99,
+   "salmon": 7.99,
+   "shrimp": 6.99,
+   "wholefish": 6.49,
+   "smokedsalmon": 5.79,
+   "lager": 1.99,
+   "cider": 2.19,
+   "craftbeer": 3.49,
+   "catfood": 1.19,
+   "dogfood": 8.99,
+   "catlitter": 6.49,
+   "diapers": 12.99,
+   "babyfood": 1.49,
+   "wipes": 2.69,
+   "flowers": 6.99,
+   "charcoal": 6.99,
+   "plant": 5.99,
+   "candles": 3.99,
+   "mug": 4.99,
+   "pan": 19.99,
+   "batteries": 4.99,
+   "charger": 11.99,
+   "headphones": 19.99,
+   "toycar": 9.99,
+   "ball": 6.49,
+   "teddy": 14.99,
+   "socks": 5.99,
+   "gingerbread": 2.99,
+   "xmas_choc": 5.99,
+   "candy_canes": 1.99,
+   "xmas_porridge": 1.79,
+   "mulled_drink": 3.49,
+   "stollen": 4.49,
+   "xmas_lights": 8.99,
+   "xmas_ham": 12.99,
+   "tshirt": 9.99
+  },
+  "promos": {},
+  "furniture": [
+   {
+    "uid": 1,
+    "id": "checkout",
+    "x": 8,
+    "z": -2.6,
+    "ry": -1.5707963267948966,
+    "cond": 100,
+    "broken": false,
+    "laneNo": 1,
+    "cash": 0
+   },
+   {
+    "uid": 2,
+    "id": "kiosk",
+    "x": 15.55,
+    "z": -2.2,
+    "ry": -1.5707963267948966,
+    "cond": 100,
+    "broken": false
+   },
+   {
+    "uid": 3,
+    "id": "fruit_rack",
+    "x": 3,
+    "z": -7.25,
+    "ry": 0,
+    "cond": 100,
+    "broken": false,
+    "slots": [
+     {
+      "pid": null,
+      "count": 0,
+      "batches": []
+     },
+     {
+      "pid": null,
+      "count": 0,
+      "batches": []
+     },
+     {
+      "pid": null,
+      "count": 0,
+      "batches": []
+     },
+     {
+      "pid": null,
+      "count": 0,
+      "batches": []
+     }
+    ]
+   },
+   {
+    "uid": 4,
+    "id": "shelf_small",
+    "x": 6.6,
+    "z": -7.62,
+    "ry": 0,
+    "cond": 100,
+    "broken": false,
+    "slots": [
+     {
+      "pid": null,
+      "count": 0,
+      "batches": []
+     },
+     {
+      "pid": null,
+      "count": 0,
+      "batches": []
+     },
+     {
+      "pid": null,
+      "count": 0,
+      "batches": []
+     },
+     {
+      "pid": null,
+      "count": 0,
+      "batches": []
+     }
+    ]
+   },
+   {
+    "uid": 5,
+    "id": "shelf_small",
+    "x": 9,
+    "z": -7.62,
+    "ry": 0,
+    "cond": 100,
+    "broken": false,
+    "slots": [
+     {
+      "pid": null,
+      "count": 0,
+      "batches": []
+     },
+     {
+      "pid": null,
+      "count": 0,
+      "batches": []
+     },
+     {
+      "pid": null,
+      "count": 0,
+      "batches": []
+     },
+     {
+      "pid": null,
+      "count": 0,
+      "batches": []
+     }
+    ]
+   },
+   {
+    "uid": 6,
+    "id": "trash_bin",
+    "x": 15,
+    "z": -4.6,
+    "ry": 0,
+    "cond": 100,
+    "broken": false
+   },
+   {
+    "uid": 7,
+    "id": "basket_stand",
+    "x": 14.3,
+    "z": -0.75,
+    "ry": 0,
+    "cond": 100,
+    "broken": false
+   },
+   {
+    "uid": 8,
+    "id": "desk",
+    "x": -11.5,
+    "z": -17.2,
+    "ry": 0,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "office"
+   },
+   {
+    "uid": 9,
+    "id": "officechair",
+    "x": -11.5,
+    "z": -16.3,
+    "ry": 3.141592653589793,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "office"
+   },
+   {
+    "uid": 10,
+    "id": "filing",
+    "x": -15.4,
+    "z": -17.4,
+    "ry": 1.5707963267948966,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "office"
+   },
+   {
+    "uid": 11,
+    "id": "safe",
+    "x": -8,
+    "z": -17.4,
+    "ry": 0,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "office"
+   },
+   {
+    "uid": 12,
+    "id": "whiteboard",
+    "x": -15.85,
+    "z": -14.5,
+    "ry": 1.5707963267948966,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "office"
+   },
+   {
+    "uid": 13,
+    "id": "plant_decor",
+    "x": -15.3,
+    "z": -12.7,
+    "ry": 0,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "office"
+   },
+   {
+    "uid": 14,
+    "id": "breaktable",
+    "x": -12.2,
+    "z": -22.3,
+    "ry": 0,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "breakroom"
+   },
+   {
+    "uid": 15,
+    "id": "sofa",
+    "x": -11.5,
+    "z": -25.45,
+    "ry": 0,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "breakroom"
+   },
+   {
+    "uid": 16,
+    "id": "coffee",
+    "x": -15.65,
+    "z": -20.5,
+    "ry": 1.5707963267948966,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "breakroom"
+   },
+   {
+    "uid": 17,
+    "id": "vending",
+    "x": -15.5,
+    "z": -24.6,
+    "ry": 1.5707963267948966,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "breakroom"
+   },
+   {
+    "uid": 18,
+    "id": "kfridge",
+    "x": -15.6,
+    "z": -18.6,
+    "ry": 1.5707963267948966,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "breakroom"
+   },
+   {
+    "uid": 19,
+    "id": "tv",
+    "x": -11.5,
+    "z": -18.12,
+    "ry": 3.141592653589793,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "breakroom"
+   },
+   {
+    "uid": 20,
+    "id": "clock",
+    "x": -7.2,
+    "z": -24.5,
+    "ry": -1.5707963267948966,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "breakroom"
+   },
+   {
+    "uid": 21,
+    "id": "breaker",
+    "x": -15.85,
+    "z": -28.8,
+    "ry": 1.5707963267948966,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "electrical"
+   },
+   {
+    "uid": 22,
+    "id": "hvac",
+    "x": -13,
+    "z": -31.4,
+    "ry": 0,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "electrical"
+   },
+   {
+    "uid": 23,
+    "id": "heater",
+    "x": -15.5,
+    "z": -31.4,
+    "ry": 0,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "electrical"
+   },
+   {
+    "uid": 24,
+    "id": "supplies",
+    "x": -9,
+    "z": -31.7,
+    "ry": 0,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "electrical"
+   },
+   {
+    "uid": 25,
+    "id": "scrubber",
+    "x": -10.6,
+    "z": -27,
+    "ry": 3.141592653589793,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "electrical"
+   },
+   {
+    "uid": 26,
+    "id": "lockers",
+    "x": -0.3,
+    "z": -15,
+    "ry": -1.5707963267948966,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "lockers"
+   },
+   {
+    "uid": 27,
+    "id": "lockerbench",
+    "x": -2.3,
+    "z": -15,
+    "ry": 1.5707963267948966,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "lockers"
+   },
+   {
+    "uid": 28,
+    "id": "toilet",
+    "x": -0.9,
+    "z": -21.55,
+    "ry": 0,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "staffwc"
+   },
+   {
+    "uid": 29,
+    "id": "sink",
+    "x": -0.25,
+    "z": -19,
+    "ry": -1.5707963267948966,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "staffwc"
+   },
+   {
+    "uid": 30,
+    "id": "stall",
+    "x": -2.6,
+    "z": -26.25,
+    "ry": 0,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "custwc"
+   },
+   {
+    "uid": 31,
+    "id": "toilet",
+    "x": -2.6,
+    "z": -26.6,
+    "ry": 0,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "custwc"
+   },
+   {
+    "uid": 32,
+    "id": "sink",
+    "x": -3.75,
+    "z": -23.2,
+    "ry": 1.5707963267948966,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "custwc"
+   },
+   {
+    "uid": 33,
+    "id": "sink",
+    "x": -3.75,
+    "z": -24.2,
+    "ry": 1.5707963267948966,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "custwc"
+   },
+   {
+    "uid": 34,
+    "id": "baler",
+    "x": -0.65,
+    "z": -29.8,
+    "ry": -1.5707963267948966,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "trashroom"
+   },
+   {
+    "uid": 35,
+    "id": "recycle_bin",
+    "x": -2,
+    "z": -27.35,
+    "ry": 3.141592653589793,
+    "cond": 100,
+    "broken": false,
+    "fixed": true,
+    "room": "trashroom"
+   },
+   {
+    "uid": 36,
+    "id": "dumpster",
+    "x": -2.5,
+    "z": -34.6,
+    "ry": 0,
+    "cond": 100,
+    "broken": false,
+    "fixed": true
+   },
+   {
+    "uid": 37,
+    "id": "mopbucket",
+    "x": 0.6,
+    "z": -7.4,
+    "ry": 0,
+    "cond": 100,
+    "broken": false,
+    "fixed": true
+   }
+  ],
+  "boxes": [
+   {
+    "uid": 38,
+    "pid": "apple",
+    "count": 12,
+    "exp": 9,
+    "x": -3.9,
+    "y": 0,
+    "z": 2.8,
+    "ry": 0.2,
+    "kind": "box"
+   },
+   {
+    "uid": 39,
+    "pid": "cereal",
+    "count": 12,
+    "exp": 0,
+    "x": -5.3,
+    "y": 0,
+    "z": 2.5,
+    "ry": -0.1,
+    "kind": "box"
+   }
+  ],
+  "employees": [],
+  "candidates": [],
+  "orders": [],
+  "reputation": 3,
+  "reviews": [],
+  "dirt": [],
+  "spills": [],
+  "wcDirt": {
+   "staff": 0,
+   "cust": 0
+  },
+  "today": {
+   "day": 1,
+   "revenue": 0,
+   "tips": 0,
+   "cogs": 0,
+   "expenses": {},
+   "income": {},
+   "customers": 0,
+   "served": 0,
+   "walkouts": 0,
+   "itemsSold": 0,
+   "satSum": 0,
+   "satCount": 0,
+   "sold": {},
+   "xp": 0
+  },
+  "history": [],
+  "energy": 100,
+  "tutorial": 0,
+  "tutorialDone": false,
+  "events": [],
+  "power": {
+   "outageMin": 0,
+   "tripped": false
+  },
+  "weather": "sunny",
+  "player": {
+   "x": 6.5,
+   "y": 0,
+   "z": 3.6,
+   "yaw": 0.25,
+   "pitch": -0.05,
+   "carry": null,
+   "tool": "none"
+  },
+  "playtime": 0,
+  "totals": {
+   "revenue": 0,
+   "customers": 0,
+   "itemsSold": 0,
+   "days": 0
+  },
+  "negativeDays": 0,
+  "lastAdMin": 0,
+  "marketing": 0,
+  "bakeries": 0,
+  "nextUid": 40,
+  "seenTips": [],
+  "stats": {}
+ },
+ "atlas": {
+  "size": 2048,
+  "tile": 128,
+  "cols": 16,
+  "art": {
+   "apple": {
+    "tile": 1,
+    "boxTile": 1
+   },
+   "orange": {
+    "tile": 2,
+    "boxTile": 2
+   },
+   "banana": {
+    "tile": 3,
+    "boxTile": 3
+   },
+   "avocado": {
+    "tile": 4,
+    "boxTile": 4
+   },
+   "tomato": {
+    "tile": 5,
+    "boxTile": 5
+   },
+   "lemon": {
+    "tile": 6,
+    "boxTile": 6
+   },
+   "potato": {
+    "tile": 7,
+    "boxTile": 7
+   },
+   "onion": {
+    "tile": 8,
+    "boxTile": 8
+   },
+   "carrot": {
+    "tile": 9,
+    "boxTile": 9
+   },
+   "cucumber": {
+    "tile": 10,
+    "boxTile": 10
+   },
+   "pepper": {
+    "tile": 11,
+    "boxTile": 11
+   },
+   "pear": {
+    "tile": 12,
+    "boxTile": 12
+   },
+   "grapes": {
+    "tile": 13,
+    "boxTile": 13
+   },
+   "broccoli": {
+    "tile": 14,
+    "boxTile": 14
+   },
+   "lettuce": {
+    "tile": 15,
+    "boxTile": 15
+   },
+   "strawberry": {
+    "tile": 16,
+    "boxTile": 16
+   },
+   "pineapple": {
+    "tile": 17,
+    "boxTile": 17
+   },
+   "watermelon": {
+    "tile": 18,
+    "boxTile": 18
+   },
+   "greenapple": {
+    "tile": 19,
+    "boxTile": 19
+   },
+   "cereal": {
+    "tile": 20,
+    "boxTile": 20
+   },
+   "pasta": {
+    "tile": 21,
+    "boxTile": 21
+   },
+   "sugar": {
+    "tile": 22,
+    "boxTile": 22
+   },
+   "rice": {
+    "tile": 23,
+    "boxTile": 23
+   },
+   "flour": {
+    "tile": 24,
+    "boxTile": 24
+   },
+   "coffee": {
+    "tile": 25,
+    "boxTile": 25
+   },
+   "tomsauce": {
+    "tile": 26,
+    "boxTile": 26
+   },
+   "beans": {
+    "tile": 27,
+    "boxTile": 27
+   },
+   "tea": {
+    "tile": 28,
+    "boxTile": 28
+   },
+   "oats": {
+    "tile": 29,
+    "boxTile": 29
+   },
+   "soup": {
+    "tile": 30,
+    "boxTile": 30
+   },
+   "cornflakes": {
+    "tile": 31,
+    "boxTile": 31
+   },
+   "spaghetti": {
+    "tile": 32,
+    "boxTile": 32
+   },
+   "ketchup": {
+    "tile": 33,
+    "boxTile": 33
+   },
+   "noodles": {
+    "tile": 34,
+    "boxTile": 34
+   },
+   "jam": {
+    "tile": 35,
+    "boxTile": 35
+   },
+   "tuna": {
+    "tile": 36,
+    "boxTile": 36
+   },
+   "oil": {
+    "tile": 37,
+    "boxTile": 37
+   },
+   "honey": {
+    "tile": 38,
+    "boxTile": 38
+   },
+   "pbutter": {
+    "tile": 39,
+    "boxTile": 39
+   },
+   "mustard": {
+    "tile": 40,
+    "boxTile": 40
+   },
+   "chips": {
+    "tile": 41,
+    "boxTile": 41
+   },
+   "choco": {
+    "tile": 42,
+    "boxTile": 42
+   },
+   "cookies": {
+    "tile": 43,
+    "boxTile": 43
+   },
+   "gummies": {
+    "tile": 44,
+    "boxTile": 44
+   },
+   "paprikachips": {
+    "tile": 45,
+    "boxTile": 45
+   },
+   "licorice": {
+    "tile": 46,
+    "boxTile": 46
+   },
+   "popcorn": {
+    "tile": 47,
+    "boxTile": 47
+   },
+   "pretzels": {
+    "tile": 48,
+    "boxTile": 48
+   },
+   "nuts": {
+    "tile": 49,
+    "boxTile": 49
+   },
+   "water": {
+    "tile": 50,
+    "boxTile": 50
+   },
+   "cola": {
+    "tile": 51,
+    "boxTile": 51
+   },
+   "lemonsoda": {
+    "tile": 52,
+    "boxTile": 52
+   },
+   "bigsoda": {
+    "tile": 53,
+    "boxTile": 53
+   },
+   "energy": {
+    "tile": 54,
+    "boxTile": 54
+   },
+   "applejuice": {
+    "tile": 55,
+    "boxTile": 55
+   },
+   "icedtea": {
+    "tile": 56,
+    "boxTile": 56
+   },
+   "sparkling": {
+    "tile": 57,
+    "boxTile": 57
+   },
+   "bread": {
+    "tile": 58,
+    "boxTile": 58
+   },
+   "rye": {
+    "tile": 59,
+    "boxTile": 59
+   },
+   "buns": {
+    "tile": 60,
+    "boxTile": 60
+   },
+   "baguette": {
+    "tile": 61,
+    "boxTile": 61
+   },
+   "croissant": {
+    "tile": 62,
+    "boxTile": 62
+   },
+   "cinnamon": {
+    "tile": 63,
+    "boxTile": 63
+   },
+   "donut": {
+    "tile": 64,
+    "boxTile": 64
+   },
+   "muffin": {
+    "tile": 65,
+    "boxTile": 65
+   },
+   "milk": {
+    "tile": 66,
+    "boxTile": 66
+   },
+   "yogurt": {
+    "tile": 67,
+    "boxTile": 67
+   },
+   "butter": {
+    "tile": 68,
+    "boxTile": 68
+   },
+   "eggs": {
+    "tile": 69,
+    "boxTile": 69
+   },
+   "cheese": {
+    "tile": 70,
+    "boxTile": 70
+   },
+   "oj": {
+    "tile": 71,
+    "boxTile": 71
+   },
+   "cream": {
+    "tile": 72,
+    "boxTile": 72
+   },
+   "oatmilk": {
+    "tile": 73,
+    "boxTile": 73
+   },
+   "skimmilk": {
+    "tile": 74,
+    "boxTile": 74
+   },
+   "pizza": {
+    "tile": 75,
+    "boxTile": 75
+   },
+   "icecream": {
+    "tile": 76,
+    "boxTile": 76
+   },
+   "peas": {
+    "tile": 77,
+    "boxTile": 77
+   },
+   "fries": {
+    "tile": 78,
+    "boxTile": 78
+   },
+   "fishsticks": {
+    "tile": 79,
+    "boxTile": 79
+   },
+   "blueberries": {
+    "tile": 80,
+    "boxTile": 80
+   },
+   "icepops": {
+    "tile": 81,
+    "boxTile": 81
+   },
+   "dishsoap": {
+    "tile": 82,
+    "boxTile": 82
+   },
+   "toiletpaper": {
+    "tile": 83,
+    "boxTile": 83
+   },
+   "detergent": {
+    "tile": 84,
+    "boxTile": 84
+   },
+   "sponges": {
+    "tile": 85,
+    "boxTile": 85
+   },
+   "cleaner": {
+    "tile": 86,
+    "boxTile": 86
+   },
+   "trashbags": {
+    "tile": 87,
+    "boxTile": 87
+   },
+   "papertowel": {
+    "tile": 88,
+    "boxTile": 88
+   },
+   "bulbs": {
+    "tile": 89,
+    "boxTile": 89
+   },
+   "toothpaste": {
+    "tile": 90,
+    "boxTile": 90
+   },
+   "shampoo": {
+    "tile": 91,
+    "boxTile": 91
+   },
+   "soap": {
+    "tile": 92,
+    "boxTile": 92
+   },
+   "deodorant": {
+    "tile": 93,
+    "boxTile": 93
+   },
+   "vitamins": {
+    "tile": 94,
+    "boxTile": 94
+   },
+   "mince": {
+    "tile": 95,
+    "boxTile": 95
+   },
+   "chicken": {
+    "tile": 96,
+    "boxTile": 96
+   },
+   "sausage": {
+    "tile": 97,
+    "boxTile": 97
+   },
+   "ham": {
+    "tile": 98,
+    "boxTile": 98
+   },
+   "porkchop": {
+    "tile": 99,
+    "boxTile": 99
+   },
+   "steak": {
+    "tile": 100,
+    "boxTile": 100
+   },
+   "salmon": {
+    "tile": 101,
+    "boxTile": 101
+   },
+   "shrimp": {
+    "tile": 102,
+    "boxTile": 102
+   },
+   "wholefish": {
+    "tile": 103,
+    "boxTile": 103
+   },
+   "smokedsalmon": {
+    "tile": 104,
+    "boxTile": 104
+   },
+   "lager": {
+    "tile": 105,
+    "boxTile": 105
+   },
+   "cider": {
+    "tile": 106,
+    "boxTile": 106
+   },
+   "craftbeer": {
+    "tile": 107,
+    "boxTile": 107
+   },
+   "catfood": {
+    "tile": 108,
+    "boxTile": 108
+   },
+   "dogfood": {
+    "tile": 109,
+    "boxTile": 109
+   },
+   "catlitter": {
+    "tile": 110,
+    "boxTile": 110
+   },
+   "diapers": {
+    "tile": 111,
+    "boxTile": 111
+   },
+   "babyfood": {
+    "tile": 112,
+    "boxTile": 112
+   },
+   "wipes": {
+    "tile": 113,
+    "boxTile": 113
+   },
+   "flowers": {
+    "tile": 114,
+    "boxTile": 114
+   },
+   "charcoal": {
+    "tile": 115,
+    "boxTile": 115
+   },
+   "plant": {
+    "tile": 116,
+    "boxTile": 116
+   },
+   "candles": {
+    "tile": 117,
+    "boxTile": 117
+   },
+   "mug": {
+    "tile": 118,
+    "boxTile": 118
+   },
+   "pan": {
+    "tile": 119,
+    "boxTile": 119
+   },
+   "batteries": {
+    "tile": 120,
+    "boxTile": 120
+   },
+   "charger": {
+    "tile": 121,
+    "boxTile": 121
+   },
+   "headphones": {
+    "tile": 122,
+    "boxTile": 122
+   },
+   "toycar": {
+    "tile": 123,
+    "boxTile": 123
+   },
+   "ball": {
+    "tile": 124,
+    "boxTile": 124
+   },
+   "teddy": {
+    "tile": 125,
+    "boxTile": 125
+   },
+   "socks": {
+    "tile": 126,
+    "boxTile": 126
+   },
+   "gingerbread": {
+    "tile": 127,
+    "boxTile": 127
+   },
+   "xmas_choc": {
+    "tile": 128,
+    "boxTile": 128
+   },
+   "candy_canes": {
+    "tile": 129,
+    "boxTile": 129
+   },
+   "xmas_porridge": {
+    "tile": 130,
+    "boxTile": 130
+   },
+   "mulled_drink": {
+    "tile": 131,
+    "boxTile": 131
+   },
+   "stollen": {
+    "tile": 132,
+    "boxTile": 132
+   },
+   "xmas_lights": {
+    "tile": 133,
+    "boxTile": 133
+   },
+   "xmas_ham": {
+    "tile": 134,
+    "boxTile": 134
+   },
+   "tshirt": {
+    "tile": 135,
+    "boxTile": 135
+   }
+  }
+ }
+}
