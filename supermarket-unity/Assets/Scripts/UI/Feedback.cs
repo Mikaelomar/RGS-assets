@@ -112,6 +112,7 @@ namespace Supermarket
         public static Dialog Show(Dialog d)
         {
             if (d.buttons.Count == 0) d.Button("OK", UiKit.Blue);
+            if (UiKit.input != null) UiKit.input.CancelUiTouch();
             queue.Add(d);
             return d;
         }

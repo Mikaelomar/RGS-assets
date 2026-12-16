@@ -129,6 +129,19 @@ namespace Supermarket
             return input.Tapped(sr);
         }
 
+        /// <summary>Forgets this frame's taps (after a tap changed the screen, so it does not also hit what is drawn next).</summary>
+        public static void ConsumeTaps() => input.taps.Clear();
+
+        /// <summary>Draws a texture region (uv in 0..1, y up) into a rect.</summary>
+        public static void Image(Rect r, Texture tex, Rect uv)
+        {
+            if (tex == null) return;
+            var old = GUI.color;
+            GUI.color = new Color(1, 1, 1, alpha);
+            GUI.DrawTextureWithTexCoords(r, tex, uv, true);
+            GUI.color = old;
+        }
+
         /// <summary>A rounded button; returns true when tapped. Disabled buttons are greyed out and never fire.</summary>
         public static bool Button(Rect r, string label, Color bg, float css = 18, bool enabled = true, Color? fg = null)
         {

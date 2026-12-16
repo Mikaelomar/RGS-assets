@@ -53,6 +53,9 @@ namespace Supermarket
 
         public bool IsIndoors(float x, float z) => AreaAt(x, z) != "outside";
 
+        /// <summary>True for the walls, pillars and glass fronts of the building (they hide what is behind them).</summary>
+        public bool IsWall(Collider c) => c != null && colliders != null && c.transform.IsChildOf(colliders);
+
         /// <summary>True when the collider is the blocker of a door (passable for people unless the door is locked).</summary>
         public bool IsDoorBlocker(Collider c, out bool locked)
         {
@@ -122,6 +125,7 @@ namespace Supermarket
                 var p = k.Split(',');
                 var r = PlotRect(int.Parse(p[0]), int.Parse(p[1]), L.PLOT);
                 floors["sales"].Floor(r.x, r.y, r.z, r.w, L.FLOOR_Y);
+                FloorCollider(r.x, r.y, r.z, r.w);
                 ceiling.Ceiling(r.x, r.y, r.z, r.w, L.SALES_H);
                 roof.Floor(r.x, r.y, r.z, r.w, L.BLD_H - 0.45f);
                 for (int i = 0; i < 3; i++) glow.Box(6.2f, 0.04f, 0.22f, panelLight, (r.x + r.z) / 2, L.SALES_H - 0.03f, r.y + 1.33f + i * 2.67f);
@@ -130,6 +134,7 @@ namespace Supermarket
             {
                 if (!floors.TryGetValue(room.floor, out var fb)) fb = floors["concrete"];
                 fb.Floor(room.x0, room.z0, room.x1, room.z1, L.FLOOR_Y);
+                FloorCollider(room.x0, room.z0, room.x1, room.z1);
                 ceiling.Ceiling(room.x0, room.z0, room.x1, room.z1, room.height);
                 if (rooms.Contains(room.id))
                 {
@@ -194,6 +199,16 @@ namespace Supermarket
         {
             if (d.kind == "auto" && d.plot != null) return IsPlot(d.plot[0], d.plot[1]);
             return true;
+        }
+
+        /// <summary>The store floor is 2 cm above the ground: boxes and people stand on the tiles, not in them.</summary>
+        void FloorCollider(float x0, float z0, float x1, float z1)
+        {
+            var go = new GameObject("floor");
+            go.transform.SetParent(geo, false);
+            var bc = go.AddComponent<BoxCollider>();
+            bc.center = WS.U((x0 + x1) / 2, L.FLOOR_Y - 0.25f, (z0 + z1) / 2);
+            bc.size = new Vector3(Mathf.Abs(x1 - x0), 0.5f, Mathf.Abs(z1 - z0));
         }
 
         void AddCollider(float x0, float z0, float x1, float z1, float y0, float y1)

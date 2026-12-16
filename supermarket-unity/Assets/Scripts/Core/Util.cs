@@ -18,6 +18,26 @@ namespace Supermarket
         public static void Bump(int min) { if (next <= min) next = min + 1; }
     }
 
+    /// <summary>Seasonal events from the device's calendar (port of game/Season.ts): Christmas is 20 November - 6 January.</summary>
+    public static class Season
+    {
+        public static bool enabled = true;
+
+        /// <summary>"christmas" or null.</summary>
+        public static string Current()
+        {
+            var d = DateTime.Now;
+            int m = d.Month, day = d.Day;
+            bool xmas = (m == 11 && day >= 20) || m == 12 || (m == 1 && day <= 6);
+            return enabled && xmas ? "christmas" : null;
+        }
+
+        public static string Name(string id) => id == "christmas" ? "Christmas" : id;
+
+        /// <summary>Products and furniture without a season are always available, seasonal ones only in their season.</summary>
+        public static bool InSeason(string season) => string.IsNullOrEmpty(season) || season == Current();
+    }
+
     public static class Util
     {
         public static readonly string[] Weekdays = { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" };

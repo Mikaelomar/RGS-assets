@@ -8,6 +8,10 @@ namespace Supermarket
     {
         public const float EYE = 1.62f, RADIUS = 0.3f, WALK = 3f, RUN = 5f;
         public Camera cam;
+        /// <summary>Draws only the carried box on top of the world, so it never sinks into walls or shelves.</summary>
+        public Camera heldCam;
+        /// <summary>Where a carried box sits: in front of the camera, slightly below the eyes and tilted.</summary>
+        public Transform holder;
         public GameInput input;
         public CharacterController cc;
         /// <summary>Web-space yaw and pitch in radians (yaw 0 looks along web -z, i.e. into the store).</summary>
@@ -54,6 +58,21 @@ namespace Supermarket
             cam.clearFlags = CameraClearFlags.Skybox;
             camGo.AddComponent<AudioListener>();
             p.cam = cam;
+            // the carried box lives on its own layer, drawn by an overlay camera after the world
+            cam.cullingMask &= ~(1 << BoxSystem.HELD_LAYER);
+            var hgo = new GameObject("HeldCamera");
+            hgo.transform.SetParent(camGo.transform, false);
+            var hc = hgo.AddComponent<Camera>();
+            hc.clearFlags = CameraClearFlags.Depth;
+            hc.cullingMask = 1 << BoxSystem.HELD_LAYER;
+            hc.depth = cam.depth + 1;
+            hc.nearClipPlane = 0.02f;
+            hc.farClipPlane = 6;
+            hc.useOcclusionCulling = false;
+            hc.allowHDR = cam.allowHDR;
+            p.heldCam = hc;
+            p.holder = new GameObject("Holder").transform;
+            p.holder.SetParent(camGo.transform, false);
             p.ApplyCamera(0);
             return p;
         }
@@ -111,7 +130,29 @@ namespace Supermarket
             // the body turns with the yaw, the camera pitches; web pitch up = Unity negative X rotation
             transform.rotation = WS.Yaw(yaw);
             cam.transform.localRotation = Quaternion.Euler(-pitch * Mathf.Rad2Deg, 0, Mathf.Sin(bobPhase) * 0.004f * Mathf.Rad2Deg);
+            // carried box: web (sway, -0.52 + bob, -0.85) in camera space, tilted 0.32 rad towards the eyes
+            if (holder != null)
+            {
+                holder.localPosition = new Vector3(Mathf.Sin(bobPhase) * 0.015f, -0.52f + Mathf.Abs(Mathf.Cos(bobPhase)) * 0.012f, 0.85f);
+                holder.localRotation = Quaternion.Euler(-0.32f * Mathf.Rad2Deg, 0, 0);
+            }
+            if (heldCam != null) heldCam.fieldOfView = cam.fieldOfView;
         }
+
+        /// <summary>Walking into loose boxes pushes them (light ones more than heavy ones).</summary>
+        void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            var rb = hit.collider.attachedRigidbody;
+            if (rb == null || rb.isKinematic || hit.moveDirection.y < -0.3f) return;
+            var dir = new Vector3(hit.moveDirection.x, 0, hit.moveDirection.z);
+            if (dir.sqrMagnitude < 1e-4f) return;
+            float push = Mathf.Clamp(5f / Mathf.Max(0.5f, rb.mass), 0.4f, 2.2f);
+            var v = Phys.Velocity(rb);
+            Phys.SetVelocity(rb, new Vector3(dir.x * push, v.y, dir.z * push));
+        }
+
+        /// <summary>Web-space forward direction on the ground (yaw only).</summary>
+        public Vector3 WebForward => new Vector3(-Mathf.Sin(yaw), 0, -Mathf.Cos(yaw));
 
         /// <summary>Teleports the player (web coordinates).</summary>
         public void SetPose(float x, float z, float yawRad, float pitchRad = 0)

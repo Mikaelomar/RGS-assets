@@ -1,0 +1,685 @@
+// The store computer / manager app (port of ui/ManagerApp.ts, drawn with IMGUI): the market with products
+// and flat-pack furniture, the cart with standard or express delivery, prices and promotions, deliveries on
+// the way, licenses and upgrades, and the price card of a single product (opened from a shelf's price tag).
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Supermarket
+{
+    public class PhoneApp
+    {
+        readonly GameRoot g;
+        bool open;
+        string tab = "market", sub = "products";
+        int filter;
+        readonly List<OrderLine> cart = new List<OrderLine>();
+        readonly Dictionary<string, int> qtySel = new Dictionary<string, int>();
+        bool express;
+        float scrollMain, scrollCart;
+        string pricePid;
+        int openedFrame = -1;
+        /// <summary>Something was bought while the app was open (a natural break for an ad when it closes).</summary>
+        public bool bought;
+        List<(string id, string name)> filters;
+
+        static float s => UiKit.s;
+        static readonly string[] Tabs = { "market", "prices", "orders", "store" };
+        static readonly string[] TabNames = { "MARKET", "PRICES", "ORDERS", "STORE" };
+        static readonly int[] Promos = { 0, 10, 20, 30, 50 };
+        static readonly Color Line = new Color(0, 0, 0, 0.07f), TabOff = UiKit.Hex("#dfe5ea");
+
+        public PhoneApp(GameRoot root) { g = root; }
+
+        GameState S => g.state;
+        public bool IsOpen => open || pricePid != null;
+
+        // ------------------------------------------------------------------ open / close
+        public void Open(string t = null)
+        {
+            if (t != null) tab = t;
+            if (!open)
+            {
+                bought = false;
+                scrollMain = 0;
+            }
+            open = true;
+            Attach();
+        }
+
+        /// <summary>The price card for one product (from a shelf's price tag or the prices list).</summary>
+        public void OpenPrice(string pid)
+        {
+            if (!Data.productMap.ContainsKey(pid)) return;
+            pricePid = pid;
+            Attach();
+        }
+
+        void Attach()
+        {
+            openedFrame = Time.frameCount;
+            g.input.CancelUiTouch();
+            g.hud.overlay = Draw;
+        }
+
+        public void Close()
+        {
+            if (!IsOpen) return;
+            bool wasApp = open;
+            open = false;
+            pricePid = null;
+            if (wasApp) g.OnAppClosed(bought);
+        }
+
+        /// <summary>Keys: Esc / Tab close the price card first, then the app.</summary>
+        public void Tick()
+        {
+            if (!IsOpen || Time.frameCount == openedFrame) return;
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Tab))
+            {
+                if (pricePid != null && open) pricePid = null;
+                else Close();
+            }
+        }
+
+        bool Draw()
+        {
+            if (!IsOpen) return false;
+            UiKit.Backdrop(0.5f);
+            if (open) DrawApp();
+            if (pricePid != null) DrawPriceCard();
+            return IsOpen;
+        }
+
+        // ------------------------------------------------------------------ helpers
+        static bool Pill(Rect r, string text, bool on, float css = 15)
+        {
+            UiKit.Fill(r, on ? UiKit.Blue : TabOff, 17);
+            UiKit.Text(r, text, css, TextAnchor.MiddleCenter, on ? Color.white : UiKit.Muted);
+            return !on && UiKit.Tapped(r);
+        }
+
+        static void FitText(Rect r, string text, float css, Color c, TextAnchor anchor = TextAnchor.MiddleLeft, Font f = null)
+        {
+            while (css > 11 && UiKit.TextWidth(text, css, f) > r.width) css -= 1;
+            UiKit.Text(r, text, css, anchor, c, false, false, f);
+        }
+
+        /// <summary>The product's box label from the box atlas (brand, picture and count) as its icon.</summary>
+        static void BoxTile(Rect r, ProductDef p)
+        {
+            var a = Data.atlas;
+            int tile = a != null ? a["art"][p.id]["boxTile"].I(-1) : -1;
+            var tex = tile >= 0 ? Mats.Tex("box_atlas") : null;
+            if (tex == null)
+            {
+                UiKit.Fill(r, UiKit.Hex(string.IsNullOrEmpty(p.color) ? "#90a4ae" : p.color), 10);
+                return;
+            }
+            int cols = a["cols"].I(16), ts = a["tile"].I(128), size = a["size"].I(2048);
+            int x = tile % cols * ts, y = tile / cols * ts;
+            var uv = new Rect((x + 2f) / size, 1 - (y + ts - 2f) / size, (ts - 4f) / size, (ts - 4f) / size);
+            UiKit.Image(r, tex, uv);
+        }
+
+        string Unavailable(ProductDef p)
+        {
+            if (p.level > S.level) return "Level " + p.level;
+            if (Data.categoryMap.TryGetValue(p.category, out var c) && c.NeedsLicense && !S.licenses.Contains(p.category)) return c.licenseName;
+            return null;
+        }
+
+        List<(string id, string name)> Filters()
+        {
+            if (filters != null) return filters;
+            filters = new List<(string, string)> { ("all", "All products"), ("stocked", "Sold in my store"), ("available", "Available now") };
+            string season = Season.Current();
+            if (season != null) filters.Add(("season", Season.Name(season) + " specials"));
+            foreach (var c in Data.categories) filters.Add((c.id, c.name));
+            return filters;
+        }
+
+        List<ProductDef> FilteredProducts()
+        {
+            var fl = Filters();
+            if (filter >= fl.Count) filter = 0;
+            string f = fl[filter].id;
+            HashSet<string> stocked = null;
+            if (f == "stocked")
+            {
+                stocked = new HashSet<string>();
+                foreach (var r in g.shelves.All) { var st = r.Stock; if (st != null && st.pid != null) stocked.Add(st.pid); }
+            }
+            var list = new List<ProductDef>();
+            foreach (var p in Data.products)
+            {
+                if (!Season.InSeason(p.season)) continue;
+                if (f == "stocked" && !stocked.Contains(p.id)) continue;
+                if (f == "available" && Unavailable(p) != null) continue;
+                if (f == "season" && string.IsNullOrEmpty(p.season)) continue;
+                if (f != "all" && f != "stocked" && f != "available" && f != "season" && p.category != f) continue;
+                list.Add(p);
+            }
+            var keys = new Dictionary<ProductDef, int>();
+            for (int i = 0; i < list.Count; i++) keys[list[i]] = (Unavailable(list[i]) != null ? 1 : 0) * 10000000 + list[i].level * 1000 + i;
+            list.Sort((a, b) => keys[a].CompareTo(keys[b]));
+            return list;
+        }
+
+        void AddCart(string pid, string fid, int n)
+        {
+            foreach (var l in cart)
+                if (l.pid == pid && l.fid == fid) { l.qty += n; return; }
+            cart.Add(new OrderLine { pid = pid, fid = fid, qty = n });
+        }
+
+        double CartTotal()
+        {
+            double t = 0;
+            foreach (var l in cart) t += OrderSystem.LinePrice(l);
+            return Util.R2(t);
+        }
+
+        void Buy()
+        {
+            if (cart.Count == 0) return;
+            var lines = new List<OrderLine>();
+            foreach (var l in cart) lines.Add(new OrderLine { pid = l.pid, fid = l.fid, qty = l.qty });
+            if (g.orders.Place(lines, express && S.HasUpgrade("express")))
+            {
+                cart.Clear();
+                bought = true;
+            }
+        }
+
+        // ------------------------------------------------------------------ the app window
+        void DrawApp()
+        {
+            var safe = UiKit.safe;
+            float m = 8 * s;
+            float w = Mathf.Min(1000 * s, safe.width - 2 * m), h = safe.height - 2 * m;
+            var box = new Rect(safe.center.x - w / 2, safe.y + m, w, h);
+            UiKit.Panel(box, UiKit.Light, 16);
+            float hh = 44 * s;
+            var head = new Rect(box.x, box.y, box.width, hh);
+            UiKit.Fill(head, UiKit.Ink, 16);
+            UiKit.Fill(new Rect(head.x, head.yMax - 16 * s, head.width, 16 * s), UiKit.Ink);
+            UiKit.Text(new Rect(head.x + 16 * s, head.y, 260 * s, hh), "STORE MANAGER", 20, TextAnchor.MiddleLeft, Color.white);
+            var close = new Rect(head.xMax - hh - 4 * s, head.y, hh, hh);
+            UiKit.Text(new Rect(close.x - 250 * s, head.y, 240 * s, hh), "Cash " + Util.Money(S.money), 17, TextAnchor.MiddleRight,
+                S.money < 0 ? UiKit.Hex("#ff8a80") : UiKit.Hex("#9be7a6"));
+            UiKit.Fill(new Rect(close.x + 6 * s, close.y + 6 * s, close.width - 12 * s, close.height - 12 * s), UiKit.Red, 8);
+            UiKit.Text(close, "X", 20, TextAnchor.MiddleCenter, Color.white);
+            if (UiKit.Tapped(close))
+            {
+                UiKit.ConsumeTaps();
+                Close();
+                return;
+            }
+            float th = 38 * s, tw = box.width / Tabs.Length;
+            for (int i = 0; i < Tabs.Length; i++)
+            {
+                var r = new Rect(box.x + i * tw, head.yMax, tw, th);
+                bool on = tab == Tabs[i];
+                UiKit.Fill(r, on ? Color.white : TabOff);
+                if (on) UiKit.Fill(new Rect(r.x, r.yMax - 3 * s, r.width, 3 * s), UiKit.Blue);
+                string label = TabNames[i];
+                if (Tabs[i] == "orders" && S.orders.Count > 0) label += " (" + S.orders.Count + ")";
+                UiKit.Text(r, label, 16, TextAnchor.MiddleCenter, on ? UiKit.Blue : UiKit.Muted);
+                if (!on && UiKit.Tapped(r))
+                {
+                    tab = Tabs[i];
+                    scrollMain = 0;
+                    UiKit.ConsumeTaps();
+                }
+            }
+            float top = head.yMax + th + 8 * s;
+            var content = new Rect(box.x + 10 * s, top, box.width - 20 * s, box.yMax - top - 10 * s);
+            switch (tab)
+            {
+                case "market": DrawMarket(content); break;
+                case "prices": DrawPrices(content); break;
+                case "orders": DrawOrders(content); break;
+                case "store": DrawStore(content); break;
+            }
+        }
+
+        // ------------------------------------------------------------------ market
+        void DrawMarket(Rect c)
+        {
+            bool side = c.width >= 640 * s;
+            float cartW = 270 * s, cartH = 150 * s;
+            var main = side ? new Rect(c.x, c.y, c.width - cartW - 10 * s, c.height) : new Rect(c.x, c.y, c.width, c.height - cartH - 8 * s);
+            var cartR = side ? new Rect(main.xMax + 10 * s, c.y, cartW, c.height) : new Rect(c.x, main.yMax + 8 * s, c.width, cartH);
+            float bh = 34 * s;
+            var pr = new Rect(main.x, main.y, 116 * s, bh);
+            var fr = new Rect(pr.xMax + 6 * s, main.y, 116 * s, bh);
+            if (Pill(pr, "PRODUCTS", sub == "products")) { sub = "products"; scrollMain = 0; UiKit.ConsumeTaps(); }
+            if (Pill(fr, "FURNITURE", sub == "furniture")) { sub = "furniture"; scrollMain = 0; UiKit.ConsumeTaps(); }
+            float listTop = main.y + bh + 8 * s;
+            if (sub == "products")
+            {
+                // category filter: < name >
+                float x0 = fr.xMax + 10 * s;
+                var row = main.xMax - x0 >= 220 * s ? new Rect(x0, main.y, main.xMax - x0, bh) : new Rect(main.x, listTop, main.width, bh);
+                if (row.y > main.y) listTop += bh + 8 * s;
+                var fl = Filters();
+                var prev = new Rect(row.x, row.y, bh, bh);
+                var next = new Rect(row.xMax - bh, row.y, bh, bh);
+                if (UiKit.Button(prev, "<", UiKit.Grey, 18)) { filter = (filter + fl.Count - 1) % fl.Count; scrollMain = 0; }
+                if (UiKit.Button(next, ">", UiKit.Grey, 18)) { filter = (filter + 1) % fl.Count; scrollMain = 0; }
+                var mid = new Rect(prev.xMax + 4 * s, row.y, next.x - prev.xMax - 8 * s, bh);
+                UiKit.Fill(mid, Color.white, 10);
+                FitText(mid, fl[Mathf.Min(filter, fl.Count - 1)].name, 16, UiKit.Ink, TextAnchor.MiddleCenter);
+            }
+            var list = new Rect(main.x, listTop, main.width, main.yMax - listTop);
+            if (sub == "products") DrawProducts(list);
+            else DrawFurnitureShop(list);
+            DrawCart(cartR, side);
+        }
+
+        void DrawProducts(Rect list)
+        {
+            var items = FilteredProducts();
+            float gap = 8 * s;
+            int cols = Mathf.Max(1, Mathf.FloorToInt((list.width + gap) / (270 * s)));
+            float cw = (list.width - gap * (cols - 1)) / cols, ch = 112 * s;
+            int rows = (items.Count + cols - 1) / cols;
+            float contentH = rows * (ch + gap);
+            UiKit.BeginScroll(list, ref scrollMain, contentH);
+            int r0 = Mathf.Max(0, Mathf.FloorToInt(scrollMain / (ch + gap)));
+            int r1 = Mathf.Min(rows - 1, Mathf.FloorToInt((scrollMain + list.height) / (ch + gap)));
+            for (int row = r0; row <= r1; row++)
+                for (int col = 0; col < cols; col++)
+                {
+                    int i = row * cols + col;
+                    if (i < items.Count) ProductCard(new Rect(col * (cw + gap), row * (ch + gap), cw, ch), items[i]);
+                }
+            UiKit.EndScroll();
+            UiKit.ScrollBar(list, scrollMain, contentH);
+            if (items.Count == 0) UiKit.Text(list, "Nothing here yet.", 16, TextAnchor.MiddleCenter, UiKit.Muted);
+        }
+
+        void ProductCard(Rect r, ProductDef p)
+        {
+            string why = Unavailable(p);
+            UiKit.Panel(r, Color.white, 12, false);
+            var icon = new Rect(r.x + 6 * s, r.y + 6 * s, 70 * s, 70 * s);
+            BoxTile(icon, p);
+            float tx = icon.xMax + 8 * s, tw = r.xMax - tx - 8 * s;
+            FitText(new Rect(tx, r.y + 6 * s, tw, 22 * s), (p.season == "christmas" ? "Xmas: " : "") + p.name, 17, UiKit.Ink);
+            UiKit.Text(new Rect(tx, r.y + 28 * s, tw, 18 * s), $"{p.perBox} per box · sells ~{Util.Money(p.price)}", 13, TextAnchor.MiddleLeft, UiKit.Muted, false, false, UiKit.body);
+            int owned = g.shelves.ShelfCount(p.id) + g.boxes.CountInBoxes(p.id);
+            string meta = (p.shelfLife > 0 ? $"Fresh {p.shelfLife} d" : "Long life") + (owned > 0 ? $" · you have {owned}" : "");
+            UiKit.Text(new Rect(tx, r.y + 46 * s, tw, 18 * s), meta, 13, TextAnchor.MiddleLeft, owned > 0 ? UiKit.Blue : UiKit.Muted, false, false, UiKit.body);
+            float by = r.yMax - 34 * s;
+            UiKit.Text(new Rect(r.x + 10 * s, by, 96 * s, 28 * s), Util.Money(Util.R2(p.cost * p.perBox)), 18, TextAnchor.MiddleLeft, UiKit.Green);
+            if (why != null)
+            {
+                UiKit.Fill(r, new Color(1, 1, 1, 0.5f), 12);
+                var lr = new Rect(r.xMax - 168 * s, by, 160 * s, 28 * s);
+                UiKit.Fill(lr, UiKit.Hex("#eceff1"), 8);
+                FitText(new Rect(lr.x + 6 * s, lr.y, lr.width - 12 * s, lr.height), "LOCKED · " + why, 13, UiKit.Red, TextAnchor.MiddleCenter);
+                return;
+            }
+            int q = qtySel.TryGetValue(p.id, out var qq) ? qq : 1;
+            var add = new Rect(r.xMax - 62 * s, by, 54 * s, 28 * s);
+            var plus = new Rect(add.x - 34 * s, by, 28 * s, 28 * s);
+            var qtyR = new Rect(plus.x - 30 * s, by, 30 * s, 28 * s);
+            var minus = new Rect(qtyR.x - 28 * s, by, 28 * s, 28 * s);
+            if (UiKit.Button(minus, "-", UiKit.Grey, 18)) qtySel[p.id] = Mathf.Max(1, q - 1);
+            UiKit.Text(qtyR, q.ToString(), 17, TextAnchor.MiddleCenter, UiKit.Ink);
+            if (UiKit.Button(plus, "+", UiKit.Grey, 18)) qtySel[p.id] = Mathf.Min(50, q + 1);
+            if (UiKit.Button(add, "ADD", UiKit.Blue, 15))
+            {
+                AddCart(p.id, null, q);
+                qtySel[p.id] = 1;
+            }
+        }
+
+        void DrawFurnitureShop(Rect list)
+        {
+            var items = new List<FurnDef>();
+            foreach (var f in Data.furniture) if (f.cat != "fixed" && f.price > 0 && Season.InSeason(f.season)) items.Add(f);
+            var keys = new Dictionary<FurnDef, int>();
+            for (int i = 0; i < items.Count; i++) keys[items[i]] = (items[i].level > S.level ? 1 : 0) * 10000000 + items[i].level * 1000 + i;
+            items.Sort((a, b) => keys[a].CompareTo(keys[b]));
+            float gap = 8 * s;
+            int cols = Mathf.Max(1, Mathf.FloorToInt((list.width + gap) / (270 * s)));
+            float cw = (list.width - gap * (cols - 1)) / cols, ch = 112 * s;
+            int rows = (items.Count + cols - 1) / cols;
+            float contentH = rows * (ch + gap);
+            UiKit.BeginScroll(list, ref scrollMain, contentH);
+            int r0 = Mathf.Max(0, Mathf.FloorToInt(scrollMain / (ch + gap)));
+            int r1 = Mathf.Min(rows - 1, Mathf.FloorToInt((scrollMain + list.height) / (ch + gap)));
+            for (int row = r0; row <= r1; row++)
+                for (int col = 0; col < cols; col++)
+                {
+                    int i = row * cols + col;
+                    if (i < items.Count) FurnitureCard(new Rect(col * (cw + gap), row * (ch + gap), cw, ch), items[i]);
+                }
+            UiKit.EndScroll();
+            UiKit.ScrollBar(list, scrollMain, contentH);
+        }
+
+        static readonly Dictionary<string, string> CatColors = new Dictionary<string, string>
+        {
+            { "display", "#ff9800" }, { "cold", "#29b6f6" }, { "checkout", "#66bb6a" }, { "storage", "#8d6e63" },
+            { "utility", "#78909c" }, { "decor", "#ab47bc" },
+        };
+
+        void FurnitureCard(Rect r, FurnDef f)
+        {
+            bool locked = f.level > S.level;
+            UiKit.Panel(r, Color.white, 12, false);
+            var icon = new Rect(r.x + 6 * s, r.y + 6 * s, 70 * s, 70 * s);
+            UiKit.Fill(icon, UiKit.Hex(CatColors.TryGetValue(f.cat ?? "", out var col) ? col : "#90a4ae"), 12);
+            UiKit.Text(icon, (f.cat ?? "").ToUpperInvariant(), 12, TextAnchor.MiddleCenter, Color.white);
+            float tx = icon.xMax + 8 * s, tw = r.xMax - tx - 8 * s;
+            FitText(new Rect(tx, r.y + 6 * s, tw, 22 * s), f.name, 17, UiKit.Ink);
+            UiKit.Text(new Rect(tx, r.y + 28 * s, tw, 36 * s), f.desc, 12, TextAnchor.UpperLeft, UiKit.Muted, false, true, UiKit.body);
+            float by = r.yMax - 34 * s;
+            UiKit.Text(new Rect(r.x + 10 * s, by, 110 * s, 28 * s), Util.Money(f.price, 0), 18, TextAnchor.MiddleLeft, UiKit.Green);
+            if (f.power > 0) UiKit.Text(new Rect(r.x + 100 * s, by, 70 * s, 28 * s), f.power.ToString("0.#") + " kW", 13, TextAnchor.MiddleLeft, UiKit.Muted, false, false, UiKit.body);
+            if (locked)
+            {
+                UiKit.Fill(r, new Color(1, 1, 1, 0.5f), 12);
+                var lr = new Rect(r.xMax - 118 * s, by, 110 * s, 28 * s);
+                UiKit.Fill(lr, UiKit.Hex("#eceff1"), 8);
+                UiKit.Text(lr, "LOCKED · Level " + f.level, 13, TextAnchor.MiddleCenter, UiKit.Red);
+                return;
+            }
+            int inCart = 0;
+            foreach (var l in cart) if (l.fid == f.id) inCart = l.qty;
+            var add = new Rect(r.xMax - 62 * s, by, 54 * s, 28 * s);
+            if (inCart > 0) UiKit.Text(new Rect(add.x - 64 * s, by, 58 * s, 28 * s), "x" + inCart, 15, TextAnchor.MiddleRight, UiKit.Blue);
+            if (UiKit.Button(add, "ADD", UiKit.Blue, 15)) AddCart(null, f.id, 1);
+        }
+
+        void DrawCart(Rect r, bool side)
+        {
+            UiKit.Panel(r, Color.white, 12, false);
+            float pad = 10 * s;
+            bool hasExpress = S.HasUpgrade("express");
+            if (!hasExpress) express = false;
+            double fee = express ? Data.Cfg("expressFee", 15) : Data.Cfg("deliveryFee", 3);
+            double total = CartTotal();
+            // controls: the bottom of the side panel, or the right part of the strip under the market (portrait)
+            var ctrl = side ? new Rect(r.x + pad, r.yMax - pad - 112 * s, r.width - 2 * pad, 112 * s)
+                            : new Rect(r.x + r.width * 0.52f, r.y + pad, r.width * 0.48f - pad, r.height - 2 * pad);
+            var listR = side ? new Rect(r.x + pad, r.y + 32 * s, r.width - 2 * pad, ctrl.y - 8 * s - (r.y + 32 * s))
+                             : new Rect(r.x + pad, r.y + 32 * s, r.width * 0.52f - 2 * pad, r.height - 32 * s - pad);
+            UiKit.Text(new Rect(r.x + pad, r.y + 4 * s, 200 * s, 26 * s), "CART", 17, TextAnchor.MiddleLeft, UiKit.Ink);
+            // lines
+            float lh = 30 * s;
+            float contentH = cart.Count * lh;
+            if (cart.Count == 0) UiKit.Text(listR, "Your cart is empty. Add products or furniture.", 13, TextAnchor.MiddleCenter, UiKit.Muted, false, true, UiKit.body);
+            UiKit.BeginScroll(listR, ref scrollCart, contentH);
+            for (int i = 0; i < cart.Count; i++)
+            {
+                var l = cart[i];
+                float y = i * lh;
+                string name = l.pid != null ? (Data.productMap.TryGetValue(l.pid, out var p) ? p.name : l.pid) : (Data.furnMap.TryGetValue(l.fid, out var fd) ? fd.name : l.fid);
+                var x = new Rect(listR.width - 26 * s, y + 3 * s, 24 * s, 24 * s);
+                string price = Util.Money(OrderSystem.LinePrice(l));
+                float pw = UiKit.TextWidth(price, 13, UiKit.body);
+                FitText(new Rect(0, y, x.x - pw - 10 * s, lh), $"{l.qty}x {name}", 14, UiKit.Ink, TextAnchor.MiddleLeft, UiKit.body);
+                UiKit.Text(new Rect(x.x - pw - 6 * s, y, pw + 2 * s, lh), price, 13, TextAnchor.MiddleRight, UiKit.Muted, false, false, UiKit.body);
+                UiKit.Fill(new Rect(0, y + lh - 1 * s, listR.width, 1 * s), Line);
+                if (UiKit.Button(x, "x", UiKit.Red, 13))
+                {
+                    cart.RemoveAt(i);
+                    UiKit.ConsumeTaps();
+                    break;
+                }
+            }
+            UiKit.EndScroll();
+            // delivery choice
+            float half = (ctrl.width - 6 * s) / 2;
+            var std = new Rect(ctrl.x, ctrl.y, half, 30 * s);
+            var exp = new Rect(std.xMax + 6 * s, ctrl.y, half, 30 * s);
+            if (UiKit.Button(std, "Standard " + Util.Money(Data.Cfg("deliveryFee", 3), 0), express ? UiKit.Grey : UiKit.Blue, 13)) express = false;
+            if (UiKit.Button(exp, hasExpress ? "Express " + Util.Money(Data.Cfg("expressFee", 15), 0) : "Express (upgrade)", express ? UiKit.Orange : UiKit.Grey, 13, hasExpress)) express = true;
+            var tot = new Rect(ctrl.x, std.yMax + 4 * s, ctrl.width, 30 * s);
+            UiKit.Text(tot, "TOTAL", 16, TextAnchor.MiddleLeft, UiKit.Ink);
+            UiKit.Text(tot, Util.Money(total + (cart.Count > 0 ? fee : 0)), 18, TextAnchor.MiddleRight, total + fee > S.money && cart.Count > 0 ? UiKit.Red : UiKit.Ink);
+            var buy = new Rect(ctrl.x, tot.yMax + 4 * s, ctrl.width - 50 * s, 40 * s);
+            var clear = new Rect(buy.xMax + 6 * s, buy.y, 44 * s, 40 * s);
+            if (UiKit.Button(buy, "BUY", UiKit.Green, 20, cart.Count > 0)) { Buy(); UiKit.ConsumeTaps(); }
+            if (UiKit.Button(clear, "X", UiKit.Red, 16, cart.Count > 0)) cart.Clear();
+        }
+
+        // ------------------------------------------------------------------ prices
+        void DrawPrices(Rect c)
+        {
+            float bh = 34 * s, gap = 6 * s;
+            float bw = (c.width - 2 * gap) / 3;
+            if (UiKit.Button(new Rect(c.x, c.y, bw, bh), "All to market price", UiKit.Blue, 14)) BulkPrice(1);
+            if (UiKit.Button(new Rect(c.x + bw + gap, c.y, bw, bh), "Market +10%", UiKit.Orange, 14)) BulkPrice(1.1f);
+            if (UiKit.Button(new Rect(c.x + 2 * (bw + gap), c.y, bw, bh), "Market -5%", UiKit.Green, 14)) BulkPrice(0.95f);
+            var note = new Rect(c.x, c.y + bh + 4 * s, c.width, 34 * s);
+            UiKit.Text(note, "Customers compare your price with the market price. Above +15% many walk away; sales attract more shoppers.", 12,
+                TextAnchor.MiddleLeft, UiKit.Muted, false, true, UiKit.body);
+            var list = new Rect(c.x, note.yMax + 4 * s, c.width, c.yMax - note.yMax - 4 * s);
+            var rel = new List<ProductDef>();
+            foreach (var p in Data.products)
+                if (g.shelves.AssignedSlots(p.id).Count > 0 || g.boxes.CountInBoxes(p.id) > 0 || g.boxes.ByPid(p.id).Count > 0 || S.today.sold.ContainsKey(p.id))
+                    rel.Add(p);
+            if (rel.Count == 0)
+            {
+                UiKit.Text(list, "Products you stock will appear here. You can also look at a shelf and tap its price tag.", 15, TextAnchor.MiddleCenter, UiKit.Muted, false, true, UiKit.body);
+                return;
+            }
+            float rh = 52 * s;
+            float contentH = rel.Count * rh;
+            UiKit.BeginScroll(list, ref scrollMain, contentH);
+            float w = list.width;
+            int r0 = Mathf.Max(0, Mathf.FloorToInt(scrollMain / rh)), r1 = Mathf.Min(rel.Count - 1, Mathf.FloorToInt((scrollMain + list.height) / rh));
+            for (int i = r0; i <= r1; i++) PriceRow(new Rect(0, i * rh, w, rh), rel[i]);
+            UiKit.EndScroll();
+            UiKit.ScrollBar(list, scrollMain, contentH);
+        }
+
+        void PriceRow(Rect r, ProductDef p)
+        {
+            UiKit.Fill(new Rect(r.x, r.yMax - 1 * s, r.width, 1 * s), Line);
+            float w = r.width;
+            var nameR = new Rect(r.x + 4 * s, r.y + 4 * s, w * 0.34f, 24 * s);
+            FitText(nameR, p.name, 16, UiKit.Ink);
+            UiKit.Text(new Rect(nameR.x, r.y + 26 * s, w * 0.34f, 20 * s), $"Cost {Util.Money(p.cost)} · Market {Util.Money(p.price)}", 12, TextAnchor.MiddleLeft, UiKit.Muted, false, false, UiKit.body);
+            float price = S.prices.TryGetValue(p.id, out var v) ? v : p.price;
+            float bx = r.x + w * 0.36f, bs = 30 * s, by = r.y + (r.height - bs) / 2;
+            if (UiKit.Button(new Rect(bx, by, bs, bs), "-", UiKit.Red, 18)) g.shelves.SetPrice(p.id, price - 0.1f);
+            var pr = new Rect(bx + bs, by, w * 0.3f - 2 * bs, bs);
+            UiKit.Text(pr, Util.Money(g.shelves.PriceOf(p.id)), 16, TextAnchor.MiddleCenter, UiKit.Ink);
+            if (UiKit.Tapped(pr)) { OpenPrice(p.id); UiKit.ConsumeTaps(); }
+            if (UiKit.Button(new Rect(pr.xMax, by, bs, bs), "+", UiKit.Green, 18)) g.shelves.SetPrice(p.id, price + 0.1f);
+            price = S.prices.TryGetValue(p.id, out v) ? v : p.price;
+            float margin = price > 0 ? (price - p.cost) / price : 0;
+            Color mc = price > p.price * 1.15f ? UiKit.Hex("#d32f2f") : margin < 0.1f ? UiKit.Hex("#e65100") : UiKit.Hex("#1f9e42");
+            UiKit.Text(new Rect(r.x + w * 0.67f, r.y, w * 0.1f, r.height), Mathf.RoundToInt(margin * 100) + "%", 15, TextAnchor.MiddleCenter, mc);
+            UiKit.Text(new Rect(r.x + w * 0.77f, r.y, w * 0.08f, r.height), g.shelves.ShelfCount(p.id).ToString(), 14, TextAnchor.MiddleCenter, UiKit.Muted, false, false, UiKit.body);
+            int promo = S.promos.TryGetValue(p.id, out var pv) ? Mathf.RoundToInt(pv) : 0;
+            var sale = new Rect(r.x + w * 0.86f, by, w * 0.14f - 4 * s, bs);
+            if (UiKit.Button(sale, promo > 0 ? "-" + promo + "%" : "SALE", promo > 0 ? UiKit.Hex("#f9a825") : UiKit.Grey, 13))
+            {
+                int idx = System.Array.IndexOf(Promos, promo);
+                g.shelves.SetPromo(p.id, Promos[(idx + 1) % Promos.Length]);
+            }
+        }
+
+        void BulkPrice(float mul)
+        {
+            foreach (var p in Data.products) S.prices[p.id] = (float)Util.R2(Mathf.Max(0.05f, p.price * mul));
+            g.shelves.RefreshTags();
+            Toasts.Show(mul == 1 ? "All prices set to the market price" : $"All prices set to market {(mul > 1 ? "+" : "")}{Mathf.RoundToInt((mul - 1) * 100)}%", ToastKind.Good);
+        }
+
+        // ------------------------------------------------------------------ deliveries
+        void DrawOrders(Rect c)
+        {
+            UiKit.Text(new Rect(c.x, c.y, c.width, 30 * s), "Deliveries on the way", 18, TextAnchor.MiddleLeft, UiKit.Ink);
+            var list = new Rect(c.x, c.y + 36 * s, c.width, c.height - 36 * s);
+            var orders = S.orders;
+            if (orders.Count == 0)
+            {
+                UiKit.Text(list, "No deliveries on the way. Order products in the Market tab.", 15, TextAnchor.MiddleCenter, UiKit.Muted, false, true, UiKit.body);
+                return;
+            }
+            float ch = 78 * s, gap = 8 * s;
+            float contentH = orders.Count * (ch + gap);
+            UiKit.BeginScroll(list, ref scrollMain, contentH);
+            for (int i = 0; i < orders.Count; i++)
+            {
+                var o = orders[i];
+                var r = new Rect(0, i * (ch + gap), list.width, ch);
+                UiKit.Panel(r, Color.white, 12, false);
+                var badge = new Rect(r.x + 8 * s, r.y + 8 * s, 62 * s, 62 * s);
+                UiKit.Fill(badge, o.express ? UiKit.Orange : UiKit.Blue, 12);
+                UiKit.Text(badge, o.express ? "EXPRESS" : "TRUCK", 12, TextAnchor.MiddleCenter, Color.white);
+                float tx = badge.xMax + 10 * s, tw = r.xMax - tx - 8 * s;
+                UiKit.Text(new Rect(tx, r.y + 6 * s, tw, 22 * s), $"Order #{o.uid} · {Util.Money(o.total)}", 16, TextAnchor.MiddleLeft, UiKit.Ink);
+                var parts = new List<string>();
+                foreach (var l in o.lines)
+                    parts.Add($"{l.qty}x " + (l.pid != null ? (Data.productMap.TryGetValue(l.pid, out var p) ? p.name : l.pid) : (Data.furnMap.TryGetValue(l.fid ?? "", out var f) ? f.name : l.fid)));
+                FitText(new Rect(tx, r.y + 28 * s, tw, 20 * s), string.Join(", ", parts), 13, UiKit.Muted, TextAnchor.MiddleLeft, UiKit.body);
+                string status = o.status == "pending" ? $"Arrives in ~{Mathf.Max(1, Mathf.CeilToInt(g.orders.SecondsLeft(o.uid)))} s" : "The truck is unloading...";
+                UiKit.Text(new Rect(tx, r.y + 50 * s, tw, 20 * s), status, 14, TextAnchor.MiddleLeft, o.status == "pending" ? UiKit.Blue : UiKit.Green, false, false, UiKit.body);
+            }
+            UiKit.EndScroll();
+            UiKit.ScrollBar(list, scrollMain, contentH);
+        }
+
+        // ------------------------------------------------------------------ licenses and upgrades
+        void DrawStore(Rect c)
+        {
+            var lic = new List<CategoryDef>();
+            foreach (var cat in Data.categories) if (cat.NeedsLicense) lic.Add(cat);
+            var ups = new List<JNode>();
+            if (Data.upgrades != null) foreach (var u in Data.upgrades.Items) ups.Add(u);
+            float gap = 8 * s, headH = 32 * s;
+            int cols = Mathf.Max(1, Mathf.FloorToInt((c.width + gap) / (270 * s)));
+            float cw = (c.width - gap * (cols - 1)) / cols;
+            float lh = 86 * s, uh = 100 * s;
+            int lrows = (lic.Count + cols - 1) / cols, urows = (ups.Count + cols - 1) / cols;
+            float uTop = headH + lrows * (lh + gap) + 10 * s;
+            float contentH = uTop + headH + urows * (uh + gap);
+            UiKit.BeginScroll(c, ref scrollMain, contentH);
+            UiKit.Text(new Rect(0, 0, c.width, headH), "LICENSES", 18, TextAnchor.MiddleLeft, UiKit.Ink);
+            for (int i = 0; i < lic.Count; i++)
+            {
+                var cat = lic[i];
+                var r = new Rect(i % cols * (cw + gap), headH + i / cols * (lh + gap), cw, lh);
+                if (r.yMax < scrollMain || r.y > scrollMain + c.height) continue;
+                bool has = S.licenses.Contains(cat.id), locked = S.level < cat.licenseLevel;
+                UiKit.Panel(r, Color.white, 12, false);
+                var badge = new Rect(r.x + 8 * s, r.y + 8 * s, 8 * s, r.height - 16 * s);
+                UiKit.Fill(badge, UiKit.Hex(string.IsNullOrEmpty(cat.color) ? "#90a4ae" : cat.color), 4);
+                float tx = badge.xMax + 10 * s, tw = r.xMax - tx - 8 * s;
+                FitText(new Rect(tx, r.y + 6 * s, tw, 22 * s), cat.licenseName, 16, UiKit.Ink);
+                UiKit.Text(new Rect(tx, r.y + 28 * s, tw, 18 * s), "Sell " + cat.name, 13, TextAnchor.MiddleLeft, UiKit.Muted, false, false, UiKit.body);
+                var br = new Rect(r.xMax - 108 * s, r.yMax - 36 * s, 100 * s, 28 * s);
+                if (has)
+                {
+                    UiKit.Fill(br, UiKit.Hex("#e8f5e9"), 8);
+                    UiKit.Text(br, "OWNED", 14, TextAnchor.MiddleCenter, UiKit.Green);
+                    continue;
+                }
+                UiKit.Text(new Rect(tx, r.yMax - 36 * s, 100 * s, 28 * s), Util.Money(cat.licenseCost, 0), 17, TextAnchor.MiddleLeft, UiKit.Green);
+                if (UiKit.Button(br, locked ? "Level " + cat.licenseLevel : "BUY", locked ? UiKit.Grey : UiKit.Green, 14, !locked)) BuyLicense(cat);
+            }
+            UiKit.Text(new Rect(0, uTop, c.width, headH), "UPGRADES", 18, TextAnchor.MiddleLeft, UiKit.Ink);
+            for (int i = 0; i < ups.Count; i++)
+            {
+                var u = ups[i];
+                var r = new Rect(i % cols * (cw + gap), uTop + headH + i / cols * (uh + gap), cw, uh);
+                if (r.yMax < scrollMain || r.y > scrollMain + c.height) continue;
+                string id = u["id"].S();
+                int level = u["level"].I(), cost = u["cost"].I();
+                bool has = S.upgrades.Contains(id), locked = S.level < level;
+                UiKit.Panel(r, Color.white, 12, false);
+                float tx = r.x + 10 * s, tw = r.width - 20 * s;
+                FitText(new Rect(tx, r.y + 6 * s, tw, 22 * s), u["name"].S(id), 16, UiKit.Ink);
+                UiKit.Text(new Rect(tx, r.y + 28 * s, tw, 34 * s), u["desc"].S(""), 12, TextAnchor.UpperLeft, UiKit.Muted, false, true, UiKit.body);
+                var br = new Rect(r.xMax - 108 * s, r.yMax - 34 * s, 100 * s, 28 * s);
+                if (has)
+                {
+                    UiKit.Fill(br, UiKit.Hex("#e8f5e9"), 8);
+                    UiKit.Text(br, "OWNED", 14, TextAnchor.MiddleCenter, UiKit.Green);
+                    continue;
+                }
+                UiKit.Text(new Rect(tx, r.yMax - 34 * s, 120 * s, 28 * s), Util.Money(cost, 0), 17, TextAnchor.MiddleLeft, UiKit.Green);
+                if (UiKit.Button(br, locked ? "Level " + level : "BUY", locked ? UiKit.Grey : UiKit.Green, 14, !locked)) BuyUpgrade(id, u["name"].S(id), level, cost);
+            }
+            UiKit.EndScroll();
+            UiKit.ScrollBar(c, scrollMain, contentH);
+        }
+
+        void BuyLicense(CategoryDef c)
+        {
+            if (!c.NeedsLicense || S.licenses.Contains(c.id) || S.level < c.licenseLevel) return;
+            if (!g.eco.Pay(c.licenseCost, "licenses")) return;
+            S.licenses.Add(c.id);
+            Toasts.Show($"{c.licenseName} acquired! You can now sell {c.name}.", ToastKind.Good);
+        }
+
+        void BuyUpgrade(string id, string name, int level, int cost)
+        {
+            if (S.upgrades.Contains(id) || S.level < level) return;
+            if (!g.eco.Pay(cost, "upgrades")) return;
+            S.upgrades.Add(id);
+            Toasts.Show($"{name} unlocked!", ToastKind.Good);
+        }
+
+        // ------------------------------------------------------------------ the price card
+        void DrawPriceCard()
+        {
+            if (!Data.productMap.TryGetValue(pricePid, out var p)) { pricePid = null; return; }
+            var safe = UiKit.safe;
+            if (open) UiKit.Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0, 0, 0, 0.35f));
+            float w = Mathf.Min(470 * s, safe.width - 24 * s), h = Mathf.Min(300 * s, safe.height - 16 * s);
+            var box = new Rect(safe.center.x - w / 2, safe.center.y - h / 2, w, h);
+            UiKit.Panel(box, UiKit.Light, 16);
+            float hh = 40 * s, pad = 12 * s;
+            var head = new Rect(box.x, box.y, box.width, hh);
+            UiKit.Fill(head, UiKit.Blue, 16);
+            UiKit.Fill(new Rect(head.x, head.yMax - 16 * s, head.width, 16 * s), UiKit.Blue);
+            UiKit.Text(head, "SET PRICE", 20, TextAnchor.MiddleCenter, Color.white, true);
+            float cur = S.prices.TryGetValue(p.id, out var v) ? v : p.price;
+            // product, info and the verdict
+            var icon = new Rect(box.x + pad, head.yMax + 8 * s, 64 * s, 64 * s);
+            BoxTile(icon, p);
+            float tx = icon.xMax + 10 * s, tw = box.xMax - pad - tx;
+            FitText(new Rect(tx, icon.y, tw, 22 * s), p.name, 18, UiKit.Ink);
+            float margin = cur > 0 ? (cur - p.cost) / cur : 0;
+            UiKit.Text(new Rect(tx, icon.y + 22 * s, tw, 20 * s), $"Cost {Util.Money(p.cost)} · Market {Util.Money(p.price)} · Margin {Mathf.RoundToInt(margin * 100)}%",
+                12, TextAnchor.MiddleLeft, UiKit.Muted, false, false, UiKit.body);
+            float ratio = cur / p.price;
+            string verdict; Color vc;
+            if (ratio > 1.25f) { verdict = "Customers think this is way too expensive"; vc = UiKit.Red; }
+            else if (ratio > 1.1f) { verdict = "A bit pricey - some customers will skip it"; vc = UiKit.Hex("#e65100"); }
+            else if (ratio < 0.9f) { verdict = "Bargain! Customers love it (low margin)"; vc = UiKit.Green; }
+            else { verdict = "Fair price"; vc = UiKit.Green; }
+            FitText(new Rect(tx, icon.y + 42 * s, tw, 20 * s), verdict, 14, vc, TextAnchor.MiddleLeft, UiKit.body);
+            // the price
+            var big = new Rect(box.x, icon.yMax + 2 * s, box.width, 46 * s);
+            UiKit.Text(big, Util.Money(g.shelves.PriceOf(p.id)), 36, TextAnchor.MiddleCenter, UiKit.Ink);
+            if (S.promos.TryGetValue(p.id, out var promo) && promo > 0)
+                UiKit.Text(new Rect(big.xMax - 140 * s, big.y, 130 * s, big.height), $"sale -{Mathf.RoundToInt(promo)}%", 14, TextAnchor.MiddleRight, UiKit.Hex("#f9a825"));
+            // steppers
+            float[] steps = { -1, -0.1f, -0.01f, 0.01f, 0.1f, 1 };
+            string[] labels = { "-1", "-0.10", "-0.01", "+0.01", "+0.10", "+1" };
+            float gap = 6 * s, bw = (box.width - 2 * pad - gap * 5) / 6, by = big.yMax + 4 * s;
+            for (int i = 0; i < 6; i++)
+                if (UiKit.Button(new Rect(box.x + pad + i * (bw + gap), by, bw, 36 * s), labels[i], steps[i] < 0 ? UiKit.Red : UiKit.Green, 15))
+                    g.shelves.SetPrice(p.id, cur + steps[i]);
+            float b3 = (box.width - 2 * pad - gap * 2) / 3, y2 = by + 36 * s + 8 * s;
+            if (UiKit.Button(new Rect(box.x + pad, y2, b3, 38 * s), "Market price", UiKit.Grey, 15)) g.shelves.SetPrice(p.id, p.price);
+            if (UiKit.Button(new Rect(box.x + pad + b3 + gap, y2, b3, 38 * s), "Round to .99", UiKit.Grey, 15)) g.shelves.SetPrice(p.id, Mathf.Floor(cur) + 0.99f);
+            if (UiKit.Button(new Rect(box.x + pad + 2 * (b3 + gap), y2, b3, 38 * s), "Done", UiKit.Blue, 16))
+            {
+                pricePid = null;
+                UiKit.ConsumeTaps();
+            }
+        }
+    }
+}

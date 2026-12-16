@@ -102,6 +102,24 @@ namespace Supermarket
                 new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1), c);
         }
 
+        /// <summary>Cylinder around a web-space axis through `center`, both ends capped.</summary>
+        public void Cyl(float r, float len, Color c, Vector3 center, Vector3 axis, int seg = 12)
+        {
+            axis.Normalize();
+            Vector3 u = Vector3.Cross(axis, Mathf.Abs(axis.y) < 0.9f ? Vector3.up : Vector3.right).normalized;
+            Vector3 v = Vector3.Cross(axis, u);
+            Vector3 a = center - axis * (len / 2), b = center + axis * (len / 2);
+            var z = Vector2.zero;
+            for (int i = 0; i < seg; i++)
+            {
+                float t0 = 2 * Mathf.PI * i / seg, t1 = 2 * Mathf.PI * (i + 1) / seg;
+                Vector3 d0 = u * Mathf.Cos(t0) + v * Mathf.Sin(t0), d1 = u * Mathf.Cos(t1) + v * Mathf.Sin(t1);
+                Quad(a + d0 * r, a + d1 * r, b + d1 * r, b + d0 * r, (d0 + d1).normalized, z, z, z, z, c);
+                Quad(b, b + d0 * r, b + d1 * r, b + d1 * r, axis, z, z, z, z, c);
+                Quad(a, a + d1 * r, a + d0 * r, a + d0 * r, -axis, z, z, z, z, c);
+            }
+        }
+
         public Mesh ToMesh(string name)
         {
             var m = new Mesh { name = name };

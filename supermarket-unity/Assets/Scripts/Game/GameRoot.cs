@@ -1,6 +1,6 @@
 // Starts the game in any scene: loads the data exported from the web version, builds the world
-// (city, store, furniture, stock), the player, the HUD and the people, and runs the economy, the clock,
-// the day cycle and the autosave (port of game/Game.ts).
+// (city, store, furniture, shelves, boxes), the player, the HUD and the people, and runs the economy, the clock,
+// the day cycle, deliveries, the player's interactions, the manager app and the autosave (port of game/Game.ts).
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -18,13 +18,16 @@ namespace Supermarket
         public Store store;
         public StockSystem stock;
         public FurnitureSystem furniture;
+        public ShelfSystem shelves;
+        public BoxSystem boxes;
+        public OrderSystem orders;
+        public Interaction interact;
+        public PhoneApp app;
         public GameInput input;
         public PlayerController player;
         public Hud hud;
         /// <summary>Pedestrians, shoppers and the cashier (realistic Rocketbox characters).</summary>
         public PeopleDemo people;
-        /// <summary>Fill the shelves with products so the store looks alive (until ordering works in the Unity version).</summary>
-        public bool demoStock = true;
         /// <summary>Simulation paused (a dialog or a full-screen menu is open).</summary>
         public bool Paused => input != null && input.modal;
         public bool endingDay;
@@ -79,8 +82,16 @@ namespace Supermarket
 
             stock = StockSystem.Create(transform);
             furniture = FurnitureSystem.Create(transform, stock);
-            if (demoStock && fresh) DemoStock();
-            foreach (var f in state.furniture) furniture.Add(f);
+            shelves = ShelfSystem.Create(this);
+            foreach (var f in state.furniture)
+            {
+                var rt = furniture.Add(f);
+                if (rt != null) shelves.Attach(rt);
+            }
+            boxes = BoxSystem.Create(this);
+            foreach (var b in state.boxes) boxes.Add(b);
+            orders = OrderSystem.Create(this);
+            orders.Load();
 
             input = gameObject.AddComponent<GameInput>();
             input.sensitivity = settings.sensitivity;
@@ -88,6 +99,9 @@ namespace Supermarket
             player.cam.fieldOfView = settings.fov;
             hud = gameObject.AddComponent<Hud>();
             hud.Init(this, input);
+            app = new PhoneApp(this);
+            interact = new Interaction(this);
+            interact.RestoreCarry();
 
             dayNight.Tick(state.minutes, player.transform.position, 0);
             SetupReflections();
@@ -120,39 +134,6 @@ namespace Supermarket
             probe.RenderProbe();
         }
 
-        /// <summary>Fills every shelf slot with products that belong there (milestone 1 preview of a stocked store).</summary>
-        void DemoStock()
-        {
-            var byKind = new Dictionary<string, List<ProductDef>>();
-            foreach (var p in Data.products)
-            {
-                if (!string.IsNullOrEmpty(p.season)) continue;
-                if (p.display == null) continue;
-                foreach (var k in p.display)
-                {
-                    if (!byKind.TryGetValue(k, out var list)) byKind[k] = list = new List<ProductDef>();
-                    list.Add(p);
-                }
-            }
-            int pick = 0;
-            foreach (var f in state.furniture)
-            {
-                if (f.slots == null || !Data.furnMap.TryGetValue(f.id, out var def)) continue;
-                for (int i = 0; i < f.slots.Count && i < def.slots.Length; i++)
-                {
-                    var sd = def.slots[i];
-                    if (!byKind.TryGetValue(sd.kind ?? "shelf", out var cands) || cands.Count == 0) continue;
-                    var p = cands[(pick++ * 7) % cands.Count];
-                    int cap = FurnitureSystem.Capacity(sd, p);
-                    var slot = f.slots[i];
-                    slot.pid = p.id;
-                    slot.count = cap;
-                    slot.batches.Clear();
-                    slot.batches.Add(new Batch { n = cap, exp = state.day + (p.shelfLife > 0 ? p.shelfLife : 999) });
-                }
-            }
-        }
-
         // ------------------------------------------------------------------ store open / close
         public void ToggleOpen()
         {
@@ -172,6 +153,7 @@ namespace Supermarket
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             Toasts.Tick(dt);
             Floaties.Tick(dt);
+            app.Tick();
             if (!Paused)
             {
                 if (player.moving)
@@ -181,6 +163,8 @@ namespace Supermarket
                 }
                 player.speedMul = state.energy < 15 ? 0.7f : 1f;
                 eco.Update(dt);
+                orders.Tick(dt);
+                interact.Tick(dt);
                 // level-up dialogs at a calm moment
                 if (levelQueue.Count > 0 && !Dialogs.Open && !endingDay)
                 {
@@ -196,6 +180,8 @@ namespace Supermarket
                 }
             }
             player.locked = Paused;
+            city.blockers.Clear();
+            orders.AddBlockers(city.blockers);
             dayNight.Tick(state.minutes, player.transform.position, dt);
             store.doorAgents.Clear();
             store.doorAgents.Add(player.WebXZ);
@@ -316,6 +302,7 @@ namespace Supermarket
         void StartNextDay()
         {
             eco.StartNewDay();
+            shelves.SetDay(state.day);
             player.SetPose(6.5f, 3.4f, 0.2f, -0.05f);
             endingDay = false;
             Toasts.Show($"Day {state.day} · {state.Weekday}: open the store when you're ready!", ToastKind.Info, 4);
@@ -342,6 +329,9 @@ namespace Supermarket
         /// <summary>Copies the live world (player pose, ids) into the state before saving.</summary>
         public GameState Serialize()
         {
+            boxes.SyncStates();
+            interact.SyncCarry();
+            state.player.carry = interact.carry != null ? interact.carry.s.uid : 0;
             var w = player.WebPos;
             state.player.x = w.x;
             state.player.y = 0;
@@ -367,12 +357,24 @@ namespace Supermarket
             Toasts.Clear();
             levelQueue.Clear();
             endingDay = false;
+            app.Close();
+            interact.carry = null;
+            foreach (var uid in new List<int>(boxes.items.Keys)) boxes.Remove(uid);
+            shelves.Clear();
             foreach (var uid in new List<int>(furniture.items.Keys)) furniture.Remove(uid);
             state = s;
             Uid.Set(s.nextUid);
             store.Rebuild(s);
-            foreach (var f in s.furniture) furniture.Add(f);
+            shelves.day = s.day;
+            foreach (var f in s.furniture)
+            {
+                var rt = furniture.Add(f);
+                if (rt != null) shelves.Attach(rt);
+            }
+            foreach (var b in s.boxes) boxes.Add(b);
+            orders.Load();
             player.SetPose(s.player.x, s.player.z, s.player.yaw, s.player.pitch);
+            interact.RestoreCarry();
             if (people != null) people.ResetAll();
             dayNight.Tick(state.minutes, player.transform.position, 0);
             autosaveT = 75;
@@ -398,6 +400,56 @@ namespace Supermarket
             Save("auto", true);
             Toasts.Show($"Welcome to {s.storeName}! Open the store when you're ready.", ToastKind.Good, 4);
         }
+
+        // ------------------------------------------------------------------ world objects
+        /// <summary>Adds a box to the game (state + physics object).</summary>
+        public BoxRT AddBox(BoxState s, Vector3? velWeb = null)
+        {
+            state.boxes.Add(s);
+            return boxes.Add(s, velWeb);
+        }
+
+        public void RemoveBox(int uid)
+        {
+            boxes.Remove(uid);
+            state.boxes.RemoveAll(b => b.uid == uid);
+        }
+
+        /// <summary>A new piece of furniture with empty shelves (like newFurnitureState() in the web version).</summary>
+        public FurnState NewFurnitureState(string id, float x, float z, float ry)
+        {
+            var def = Data.furnMap[id];
+            var f = new FurnState { uid = Uid.Next(), id = id, x = x, z = z, ry = ry, cond = 100 };
+            if (def.slots.Length > 0)
+            {
+                f.slots = new List<SlotStock>();
+                for (int i = 0; i < def.slots.Length; i++) f.slots.Add(new SlotStock());
+            }
+            if (def.rackSpots.Length > 0) f.rack = new List<int>(new int[def.rackSpots.Length]);
+            if (def.coolTarget.HasValue) f.raw = JNode.Obj().Set("temp", JNode.Of(def.coolTarget.Value + 8));
+            if (def.interact == "checkout")
+            {
+                // lowest free lane number (lanes can be sold and bought again)
+                var used = new HashSet<int>();
+                foreach (var o in state.furniture) if (o.id == id) used.Add(o.laneNo);
+                int n = 1;
+                while (used.Contains(n)) n++;
+                f.laneNo = n;
+            }
+            return f;
+        }
+
+        public FurnRT AddFurniture(FurnState fs)
+        {
+            state.furniture.Add(fs);
+            var rt = furniture.Add(fs);
+            if (rt != null) shelves.Attach(rt);
+            if (people != null) people.FurnitureChanged();
+            return rt;
+        }
+
+        /// <summary>The manager app was closed (a natural break: an interstitial ad may show here once ads are in).</summary>
+        public void OnAppClosed(bool bought) { }
 
         void OnApplicationPause(bool paused)
         {

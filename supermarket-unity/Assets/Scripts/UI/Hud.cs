@@ -26,7 +26,16 @@ namespace Supermarket
 
         /// <summary>What the crosshair points at ("Pick up Apples box"), set every frame by the interaction system.</summary>
         public string prompt;
+        /// <summary>Second line of the prompt ("12 items · best before day 4").</summary>
+        public string promptSub;
+        /// <summary>The prompt is a warning (red): the action is not possible or has a cost.</summary>
+        public bool promptWarn;
+        /// <summary>0..1 progress of a hold action (repair, waste...), negative = none.</summary>
+        public float holdProgress = -1;
         public readonly List<HudAction> actions = new List<HudAction>();
+        /// <summary>Where each action button was drawn last frame (screen GUI rects), for press / hold detection.</summary>
+        readonly Dictionary<string, Rect> actionRects = new Dictionary<string, Rect>();
+        Rect appRect;
         /// <summary>Action buttons tapped this frame (ids), read by the interaction system.</summary>
         public readonly List<string> tappedActions = new List<string>();
         /// <summary>Extra full-screen UI drawn by other systems (phone app...): returns true while it stays open.</summary>
@@ -46,20 +55,27 @@ namespace Supermarket
             g = root;
             input = gi;
             hint = input.touchMode
-                ? "Welcome to your store! Drag on the left side to walk and on the right side to look around."
-                : "Welcome to your store! WASD walks, Shift runs. Click to look around with the mouse (Esc frees it).";
+                ? "Welcome to your store! Drag on the left side to walk and on the right side to look around. Order products with APP."
+                : "Welcome! WASD walks, Shift runs, E uses, Q drops, Tab opens the manager app. Click to look around (Esc frees the mouse).";
             if (g.state.day > 1 || g.state.totals.days > 0) hintTimer = 0;
         }
 
         public bool MenuOpen => menu != Menu.None;
+
+        /// <summary>The on-screen action button went down this frame (touch).</summary>
+        public bool ActionPressed(string id) => actionRects.TryGetValue(id, out var r) && input.UiPressedIn(r);
+
+        /// <summary>The on-screen action button is being held (touch).</summary>
+        public bool ActionHeld(string id) => actionRects.TryGetValue(id, out var r) && input.UiHeldIn(r);
 
         void Update()
         {
             if (g == null || g.state == null) return;
             hintTimer -= Time.deltaTime;
             tappedActions.Clear();
-            // Esc frees the mouse (GameInput) and opens or closes the menu
-            if ((Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Tab)) && overlay == null) ToggleMenu();
+            // Esc frees the mouse (GameInput) and opens or closes the menu; Tab opens the manager app
+            if (Input.GetKeyDown(KeyCode.Escape) && overlay == null) ToggleMenu();
+            else if (Input.GetKeyDown(KeyCode.Tab) && overlay == null && menu == Menu.None && !Dialogs.Open && g.app != null) g.app.Open();
             if (menu == Menu.NewGame) TypeName();
         }
 
@@ -158,13 +174,35 @@ namespace Supermarket
             UiKit.Block(gearRect);
             if (UiKit.Tapped(gearRect) && !Dialogs.Open && overlay == null) ToggleMenu();
 
+            // manager app (orders, prices)
+            appRect = new Rect(right - 56 * s, top + h + 10 * s, 56 * s, 56 * s);
+            if (!modalUi)
+            {
+                UiKit.Circle(appRect.center, appRect.width / 2, UiKit.PillBg);
+                UiKit.Text(appRect, "APP", 16, TextAnchor.MiddleCenter, Color.white, true);
+                int orders = st.orders.Count;
+                if (orders > 0)
+                {
+                    var b = new Vector2(appRect.xMax - 8 * s, appRect.y + 8 * s);
+                    UiKit.Circle(b, 11 * s, UiKit.Red);
+                    UiKit.Text(new Rect(b.x - 11 * s, b.y - 11 * s, 22 * s, 22 * s), orders.ToString(), 13, TextAnchor.MiddleCenter, Color.white);
+                }
+                UiKit.Block(appRect);
+                if (UiKit.Tapped(appRect) && g.app != null)
+                {
+                    UiKit.ConsumeTaps();
+                    g.app.Open();
+                }
+            }
+
+            actionRects.Clear();
             if (!modalUi) DrawWorldUi(safe);
-            DrawToasts(safe, moneyRect.yMax + 12 * s);
 
             // ---------------------------------------------------------------- full-screen layers
             if (overlay != null && !overlay()) overlay = null;
             if (menu != Menu.None) DrawMenu(safe);
             if (Dialogs.Open) DrawDialog(Dialogs.Current, safe);
+            DrawToasts(safe, moneyRect.yMax + 12 * s);
         }
 
         void DrawWorldUi(Rect safe)
@@ -189,15 +227,30 @@ namespace Supermarket
             var c = new Vector2(Screen.width / 2f, Screen.height / 2f);
             bool target = !string.IsNullOrEmpty(prompt);
             UiKit.Circle(c, (target ? 8 : 6) * s, new Color(0, 0, 0, 0.35f));
-            UiKit.Circle(c, (target ? 6 : 4) * s, target ? UiKit.Hex("#ffd54f") : Color.white);
+            UiKit.Circle(c, (target ? 6 : 4) * s, target ? (promptWarn ? UiKit.Hex("#ff7043") : UiKit.Hex("#ffd54f")) : Color.white);
+            // hold progress: a ring that fills around the crosshair
+            if (holdProgress >= 0)
+            {
+                const int segs = 28;
+                int lit = Mathf.Clamp(Mathf.RoundToInt(holdProgress * segs), 0, segs);
+                for (int i = 0; i < segs; i++)
+                {
+                    float a = (i / (float)segs) * Mathf.PI * 2 - Mathf.PI / 2;
+                    var pt = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 20 * s;
+                    UiKit.Circle(pt, 3 * s, i < lit ? UiKit.Hex("#ffd54f") : new Color(0, 0, 0, 0.35f));
+                }
+            }
 
-            // interaction prompt under the crosshair
+            // interaction prompt under the crosshair (and its second line)
             if (target)
             {
-                float w = UiKit.TextWidth(prompt, 17) + 28 * s;
-                var pr = new Rect(c.x - w / 2, c.y + 28 * s, w, 34 * s);
-                UiKit.Panel(pr, UiKit.PillBg, 17, false);
-                UiKit.Text(pr, prompt, 17, TextAnchor.MiddleCenter, Color.white);
+                bool hasSub = !string.IsNullOrEmpty(promptSub);
+                float w = Mathf.Max(UiKit.TextWidth(prompt, 17), hasSub ? UiKit.TextWidth(promptSub, 14, UiKit.body) : 0) + 28 * s;
+                w = Mathf.Min(w, safe.width - 20 * s);
+                var pr = new Rect(c.x - w / 2, c.y + 28 * s, w, (hasSub ? 54 : 34) * s);
+                UiKit.Panel(pr, promptWarn ? new Color(0.62f, 0.13f, 0.11f, 0.92f) : UiKit.PillBg, 17, false);
+                UiKit.Text(new Rect(pr.x, pr.y + 2 * s, pr.width, 30 * s), prompt, 17, TextAnchor.MiddleCenter, Color.white);
+                if (hasSub) UiKit.Text(new Rect(pr.x + 8 * s, pr.y + 28 * s, pr.width - 16 * s, 22 * s), promptSub, 14, TextAnchor.MiddleCenter, UiKit.Hex("#cfd8dc"), false, false, UiKit.body);
             }
 
             // action buttons: a column on the right (touch) or key hints at the bottom (desktop)
@@ -205,14 +258,17 @@ namespace Supermarket
             {
                 if (input.touchMode)
                 {
+                    // fixed places so a button never moves under the thumb: main action at the bottom, drop above it, then the rest
                     float bw = 150 * s, bh = 52 * s;
-                    float x = safe.xMax - 18 * s - bw, y = safe.yMax - 190 * s - (actions.Count - 1) * (bh + 10 * s);
+                    float x = safe.xMax - 18 * s - bw;
+                    int extra = 3;
                     foreach (var a in actions)
                     {
-                        var r = new Rect(x, y, bw, bh);
+                        int slot = a.id == "act" ? 0 : a.id == "drop" ? 1 : a.id == "alt" ? 2 : extra++;
+                        var r = new Rect(x, safe.yMax - 190 * s - slot * (bh + 10 * s), bw, bh);
                         UiKit.Block(r);
+                        actionRects[a.id] = r;
                         if (UiKit.Button(r, a.label, a.color, 17, a.enabled)) tappedActions.Add(a.id);
-                        y += bh + 10 * s;
                     }
                 }
                 else
@@ -234,12 +290,12 @@ namespace Supermarket
                 }
             }
 
-            // welcome hint
+            // welcome hint (left of the app button)
             if (hintTimer > 0 && !string.IsNullOrEmpty(hint))
             {
                 UiKit.alpha = Mathf.Clamp01(hintTimer / 0.6f);
-                float w = Mathf.Min(420 * s, safe.width - 20 * s);
-                var hr = new Rect(safe.xMax - 10 * s - w, safe.y + 64 * s, w, 60 * s);
+                float w = Mathf.Min(420 * s, safe.width - 96 * s);
+                var hr = new Rect(appRect.x - 10 * s - w, safe.y + 64 * s, w, 60 * s);
                 UiKit.Panel(hr, new Color(24 / 255f, 40 / 255f, 54 / 255f, 0.92f));
                 UiKit.Text(new Rect(hr.x + 14 * s, hr.y, hr.width - 28 * s, hr.height), hint, 15, TextAnchor.MiddleLeft, Color.white, false, true);
                 UiKit.alpha = 1;

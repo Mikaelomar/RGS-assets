@@ -46,6 +46,11 @@ namespace Supermarket
         bool clickLocked;
         /// <summary>A short tap on the look side of the screen this frame (touch).</summary>
         public bool worldTap;
+        /// <summary>Keyboard / mouse buttons for the interaction system: E or left click (pointer locked) = action,
+        /// Q / G or right click (pointer locked) = drop.</summary>
+        public bool actionDown, actionPressed, dropPressed;
+        int uiDownFrame = -1;
+        bool uiNoTap;
         bool keyboardRun;
         bool axisOk = true;
         Vector3 lastMouse;
@@ -89,7 +94,22 @@ namespace Supermarket
             uiId = id;
             uiStart = uiLast = g;
             uiDragging = false;
+            uiNoTap = false;
+            uiDownFrame = Time.frameCount;
         }
+
+        /// <summary>The finger now on the screen will not tap anything when it lifts (a button press just opened a
+        /// window, so the release must not hit what appeared under it).</summary>
+        public void CancelUiTouch()
+        {
+            if (uiId != -2) uiNoTap = true;
+        }
+
+        /// <summary>A finger (or the mouse) went down inside the screen rect this frame.</summary>
+        public bool UiPressedIn(Rect screenRect) => uiId != -2 && uiDownFrame == Time.frameCount && screenRect.Contains(uiStart);
+
+        /// <summary>A finger (or the mouse) that went down inside the screen rect is still down.</summary>
+        public bool UiHeldIn(Rect screenRect) => uiId != -2 && screenRect.Contains(uiStart);
 
         void UiMoveTo(Vector2 g)
         {
@@ -101,7 +121,7 @@ namespace Supermarket
 
         void UiUp(Vector2 g)
         {
-            if (!uiDragging) taps.Add(g);
+            if (!uiDragging && !uiNoTap) taps.Add(g);
             uiId = -2;
             uiDragging = false;
         }
@@ -275,6 +295,12 @@ namespace Supermarket
             }
             if (!enabledMove) move = Vector2.zero;
             if (move.sqrMagnitude > 1) move.Normalize();
+
+            // ---------------------------------------------------------------- action buttons (keyboard / mouse)
+            bool pointer = !touchMode && Cursor.lockState == CursorLockMode.Locked && !clickLocked;
+            actionDown = !modal && (Input.GetKey(KeyCode.E) || (pointer && Input.GetMouseButton(0)));
+            actionPressed = !modal && (Input.GetKeyDown(KeyCode.E) || (pointer && Input.GetMouseButtonDown(0)));
+            dropPressed = !modal && (Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.G) || (pointer && Input.GetMouseButtonDown(1)));
         }
 
         /// <summary>True when a tap (touch released or mouse click) happened inside the rect this frame.</summary>
