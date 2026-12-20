@@ -16,6 +16,8 @@ namespace Supermarket
 
         public event Action<int> LevelUp;
         public event Action Minute;
+        /// <summary>A new hour started (the hour of the day, 9 = 09:00).</summary>
+        public event Action<int> Hour;
         public event Action<bool> OpenChanged;
 
         /// <summary>Investments / balance-sheet moves that are not operating costs.</summary>
@@ -157,11 +159,12 @@ namespace Supermarket
         void TickMinute()
         {
             S.minutes += 1;
+            Minute?.Invoke();
+            if (Mathf.RoundToInt(S.minutes) % 60 == 0) Hour?.Invoke(Mathf.RoundToInt(S.minutes) / 60);
             if (S.open && S.minutes >= S.closeHour * 60) CloseStore(true);
             if (!S.open && S.phase == "closing" && S.minutes >= S.closeHour * 60) S.phase = "night";
             // player energy drains slowly over time
             S.energy = Mathf.Max(0, S.energy - Cfg("energyDrainPerMin", 0.05f));
-            Minute?.Invoke();
             if (S.minutes >= 26 * 60)
             {
                 // 2 AM: forced end of day

@@ -78,6 +78,12 @@ namespace Supermarket
             return true;
         }
 
+        /// <summary>The truck is late (stuck in traffic): sec more real seconds.</summary>
+        public void Delay(int uid, float sec)
+        {
+            if (timers.TryGetValue(uid, out var t)) timers[uid] = t + sec;
+        }
+
         public float SecondsLeft(int uid) => timers.TryGetValue(uid, out var t) ? Mathf.Max(0, t) : 0;
 
         /// <summary>Delivers all pending orders right away (rewarded ad perk).</summary>

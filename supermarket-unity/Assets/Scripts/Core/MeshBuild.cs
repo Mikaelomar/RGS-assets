@@ -120,6 +120,67 @@ namespace Supermarket
             }
         }
 
+        /// <summary>A quad with its own normal per corner (smooth spheres and tori).</summary>
+        void QuadSmooth(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, Vector3 n0, Vector3 n1, Vector3 n2, Vector3 n3, Color c)
+        {
+            Vector3 n = n0 + n1 + n2 + n3;
+            // the summed triangle normals also work for the degenerate quads at a sphere's poles
+            if (Vector3.Dot(Vector3.Cross(p1 - p0, p2 - p0) + Vector3.Cross(p2 - p0, p3 - p0), n) < 0)
+            {
+                (p1, p3) = (p3, p1);
+                (n1, n3) = (n3, n1);
+            }
+            int b = pos.Count;
+            Color32 c32 = c;
+            pos.Add(WS.U(p0)); pos.Add(WS.U(p1)); pos.Add(WS.U(p2)); pos.Add(WS.U(p3));
+            nor.Add(new Vector3(n0.x, n0.y, -n0.z)); nor.Add(new Vector3(n1.x, n1.y, -n1.z));
+            nor.Add(new Vector3(n2.x, n2.y, -n2.z)); nor.Add(new Vector3(n3.x, n3.y, -n3.z));
+            var z = Vector2.zero;
+            uv.Add(z); uv.Add(z); uv.Add(z); uv.Add(z);
+            col.Add(c32); col.Add(c32); col.Add(c32); col.Add(c32);
+            idx.Add(b); idx.Add(b + 2); idx.Add(b + 1);
+            idx.Add(b); idx.Add(b + 3); idx.Add(b + 2);
+        }
+
+        /// <summary>UV sphere of radius r at (x, y, z), optionally squashed vertically by sy (GeoBuilder.sphere).</summary>
+        public void Sphere(float r, Color c, float x, float y, float z, int ws = 8, int hs = 6, float sy = 1f)
+        {
+            var o = new Vector3(x, y, z);
+            Vector3 Dir(int i, int j)
+            {
+                float th = Mathf.PI * i / hs, ph = 2 * Mathf.PI * j / ws;
+                return new Vector3(Mathf.Sin(th) * Mathf.Cos(ph), Mathf.Cos(th), Mathf.Sin(th) * Mathf.Sin(ph));
+            }
+            Vector3 P(Vector3 d) => o + new Vector3(d.x * r, d.y * r * sy, d.z * r);
+            Vector3 N(Vector3 d) => new Vector3(d.x, d.y / Mathf.Max(0.05f, sy), d.z).normalized;
+            for (int i = 0; i < hs; i++)
+                for (int j = 0; j < ws; j++)
+                {
+                    Vector3 d0 = Dir(i, j), d1 = Dir(i, j + 1), d2 = Dir(i + 1, j + 1), d3 = Dir(i + 1, j);
+                    QuadSmooth(P(d0), P(d1), P(d2), P(d3), N(d0), N(d1), N(d2), N(d3), c);
+                }
+        }
+
+        /// <summary>Torus in the XY plane (facing +z in web space) around (x, y, z) (GeoBuilder.torus).</summary>
+        public void Torus(float radius, float tube, Color c, float x, float y, float z, int rs = 8, int ts = 18)
+        {
+            var o = new Vector3(x, y, z);
+            Vector3 N(int i, int j)
+            {
+                float u = 2 * Mathf.PI * i / ts, v = 2 * Mathf.PI * j / rs;
+                return new Vector3(Mathf.Cos(v) * Mathf.Cos(u), Mathf.Cos(v) * Mathf.Sin(u), Mathf.Sin(v));
+            }
+            Vector3 P(int i, int j)
+            {
+                float u = 2 * Mathf.PI * i / ts, v = 2 * Mathf.PI * j / rs;
+                float k = radius + tube * Mathf.Cos(v);
+                return o + new Vector3(k * Mathf.Cos(u), k * Mathf.Sin(u), tube * Mathf.Sin(v));
+            }
+            for (int i = 0; i < ts; i++)
+                for (int j = 0; j < rs; j++)
+                    QuadSmooth(P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1), N(i, j), N(i + 1, j), N(i + 1, j + 1), N(i, j + 1), c);
+        }
+
         public Mesh ToMesh(string name)
         {
             var m = new Mesh { name = name };

@@ -8,7 +8,7 @@ namespace Supermarket
 {
     public static class Mats
     {
-        static Shader lit, glass, unlit, sky, additive, text, decal;
+        static Shader lit, glass, unlit, sky, additive, text, decal, particle;
         static readonly Dictionary<string, Material> cache = new Dictionary<string, Material>();
         static readonly Dictionary<string, Texture2D> textures = new Dictionary<string, Texture2D>();
         static readonly Dictionary<Font, Material> textMats = new Dictionary<Font, Material>();
@@ -34,6 +34,12 @@ namespace Supermarket
             additive = Find("Supermarket/Additive", "Particles/Standard Unlit");
             text = Find("Supermarket/Text", "GUI/Text Shader");
             decal = Find("Supermarket/Decal", "Legacy Shaders/Transparent/Diffuse");
+            particle = Shader.Find("Supermarket/Particle");
+            if (particle == null)
+            {
+                Debug.LogError("Supermarket: shader Supermarket/Particle not found (Assets/Resources/Shaders).");
+                particle = additive;
+            }
         }
 
         /// <summary>Texture from Resources/WebExport/Textures or Resources/WebExport (e.g. "City/city_3_n").</summary>
@@ -123,6 +129,18 @@ namespace Supermarket
             var t = Tex(tex);
             if (t != null) { t.wrapMode = TextureWrapMode.Clamp; m.SetTexture("_MainTex", t); }
             m.renderQueue = 3010;
+            cache[key] = m;
+            return m;
+        }
+
+        /// <summary>Alpha-blended particle material (rain, snow) with its own texture.</summary>
+        public static Material Particle(string key, Texture2D tex)
+        {
+            Init();
+            if (cache.TryGetValue(key, out var m)) return m;
+            m = new Material(particle) { name = key };
+            if (tex != null) m.SetTexture("_MainTex", tex);
+            m.renderQueue = 3020;
             cache[key] = m;
             return m;
         }

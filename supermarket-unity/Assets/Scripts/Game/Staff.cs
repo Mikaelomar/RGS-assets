@@ -1408,6 +1408,13 @@ namespace Supermarket
             var t = e.task;
             if (t == null)
             {
+                // the main breaker tripped: the technician resets it in the electrical room
+                if (g.power.Tripped && S.rooms.Contains("electrical") && !list.Exists(o => o.task != null && o.task.kind == "breaker"))
+                {
+                    e.task = new StaffTask { kind = "breaker" };
+                    a.GoTo(-14.8f, -28.8f, P.nav);
+                    return;
+                }
                 if ((e.retryT -= dt) > 0)
                 {
                     Wander(e, dt);
@@ -1434,10 +1441,20 @@ namespace Supermarket
                 if (!a.arrived && t.t < 45) return;
                 t.step = 1;
                 t.t = 0;
-                a.faceYaw = YawTo(a.pos, t.f.world.MultiplyPoint3x4(Vector3.zero));
+                a.faceYaw = t.f != null ? YawTo(a.pos, t.f.world.MultiplyPoint3x4(Vector3.zero)) : YawTo(a.pos, new Vector3(-15.85f, 0, -28.8f));
             }
             Pose(a, "work");
             t.t += dt * e.SpeedMul;
+            if (t.kind == "breaker")
+            {
+                if (t.t > 3)
+                {
+                    g.power.ResetBreaker();
+                    Pose(a, null);
+                    e.task = null;
+                }
+                return;
+            }
             if (t.t > 5)
             {
                 var f = t.f;
@@ -1446,9 +1463,7 @@ namespace Supermarket
                     if (f.s.broken)
                     {
                         g.eco.Spend(Interaction.RepairCost(f), "repairs");
-                        f.s.broken = false;
-                        f.s.cond = 100;
-                        g.furniture.UpdateGlow(f);
+                        g.power.Repaired(f);
                         Toasts.Show($"{e.name} repaired the {f.def.name}", ToastKind.Good, 3, "🔧");
                     }
                     else f.s.cond = 100;

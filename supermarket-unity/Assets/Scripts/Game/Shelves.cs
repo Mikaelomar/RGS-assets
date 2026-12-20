@@ -193,6 +193,16 @@ namespace Supermarket
             return n;
         }
 
+        /// <summary>Everything in the slot goes bad (a cooler was too warm for an hour).</summary>
+        public void Spoil(SlotRef r)
+        {
+            var st = r.Stock;
+            if (st == null) return;
+            float bad = Mathf.Max(0.5f, day - 1);
+            foreach (var b in st.batches) b.exp = Mathf.Min(b.exp > 0 ? b.exp : bad, bad);
+            Sync(r);
+        }
+
         /// <summary>Forgets the product of an empty slot (so another product can be placed there).</summary>
         public void ClearAssignment(SlotRef r)
         {

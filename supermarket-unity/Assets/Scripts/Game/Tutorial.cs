@@ -210,6 +210,13 @@ namespace Supermarket
                 ic = "😴";
                 tx = "You are exhausted! Drink a coffee in the break room or end the day.";
             }
+            else if (g.power != null && g.power.Outage)
+            {
+                ic = "⚡";
+                if (S.HasUpgrade("generator")) tx = "Power outage: the backup generator is running.";
+                else if (g.power.Tripped) tx = S.rooms.Contains("electrical") ? "Power is out! Reset the breaker in the Electrical room." : "Power is out! An electrician is on the way.";
+                else tx = "Power outage! Coolers are warming up.";
+            }
             else if (AnyFurn(f => f.s.broken))
             {
                 ic = "🔧";

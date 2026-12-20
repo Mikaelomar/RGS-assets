@@ -83,6 +83,11 @@ namespace Supermarket
         public void Tick()
         {
             if (!IsOpen || Time.frameCount == openedFrame) return;
+            if (renameText != null)
+            {
+                TickRename();
+                return;
+            }
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Tab))
             {
                 if (pricePid != null && open) ClosePrice();
@@ -736,9 +741,13 @@ namespace Supermarket
             float gap = 8 * s, headH = 32 * s;
             int cols = Mathf.Max(1, Mathf.FloorToInt((c.width + gap) / (270 * s)));
             float cw = (c.width - gap * (cols - 1)) / cols;
-            float infoH = 62 * s, exH = 92 * s, rh = 104 * s, lh = 86 * s, uh = 100 * s;
+            float infoH = 62 * s, setH = 48 * s, mh = 112 * s, exH = 92 * s, rh = 104 * s, lh = 86 * s, uh = 100 * s;
+            var camps = Marketing.Campaigns;
+            int mrows = (camps.Length + cols - 1) / cols;
             int rrows = (rooms.Count + cols - 1) / cols, lrows = (lic.Count + cols - 1) / cols, urows = (ups.Count + cols - 1) / cols;
-            float exTop = headH + infoH + 10 * s;
+            float setTop = headH + infoH + 8 * s;
+            float mTop = setTop + setH + 10 * s;
+            float exTop = mTop + headH + mrows * (mh + gap) + 10 * s;
             float rTop = exTop + headH + exH + 10 * s;
             float lTop = rTop + headH + rrows * (rh + gap) + 10 * s;
             float uTop = lTop + headH + lrows * (lh + gap) + 10 * s;
@@ -767,6 +776,20 @@ namespace Supermarket
                     UiKit.Text(new Rect(kr.x, kr.y, kr.width, 16 * s), kpis[i].Item1, 11, TextAnchor.MiddleLeft, UiKit.Muted, false, false, UiKit.body);
                     FitText(new Rect(kr.x, kr.y + 17 * s, kr.width, 24 * s), kpis[i].Item2, 16, UiKit.Ink);
                 }
+            }
+
+            // name and opening hours
+            var sr = new Rect(0, setTop, c.width, setH);
+            if (sr.yMax >= scrollMain && sr.y <= scrollMain + c.height) DrawStoreSettings(sr);
+
+            // marketing campaigns
+            int boost = Mathf.RoundToInt(Marketing.Boost(S) * 100);
+            UiKit.Text(new Rect(0, mTop, c.width, headH), "MARKETING" + (boost > 0 ? $"  ·  now +{boost}% customers" : ""), 18, TextAnchor.MiddleLeft, UiKit.Ink);
+            for (int i = 0; i < camps.Length; i++)
+            {
+                var r = new Rect(i % cols * (cw + gap), mTop + headH + i / cols * (mh + gap), cw, mh);
+                if (r.yMax < scrollMain || r.y > scrollMain + c.height) continue;
+                DrawCampaignCard(r, camps[i]);
             }
 
             // the next expansion
@@ -831,6 +854,132 @@ namespace Supermarket
             }
             UiKit.EndScroll();
             UiKit.ScrollBar(c, scrollMain, contentH);
+        }
+
+        void DrawCampaignCard(Rect r, CampaignDef d)
+        {
+            bool locked = S.level < d.level;
+            int left = Marketing.DaysLeft(S, d.id);
+            UiKit.Panel(r, left > 0 ? UiKit.Hex("#f1f8e9") : Color.white, 12, false);
+            var badge = new Rect(r.x + 8 * s, r.y + 8 * s, 40 * s, 40 * s);
+            UiKit.Fill(badge, UiKit.Hex(left > 0 ? "#dcedc8" : "#fff3e0"), 10);
+            UiKit.Text(badge, d.icon, 21, TextAnchor.MiddleCenter, UiKit.Ink);
+            float tx = badge.xMax + 8 * s, tw = r.xMax - tx - 8 * s;
+            FitText(new Rect(tx, r.y + 6 * s, tw, 22 * s), d.name, 16, locked ? UiKit.Muted : UiKit.Ink);
+            string more = $"+{Mathf.RoundToInt(d.boost * 100)}% customers for {d.days} day{(d.days > 1 ? "s" : "")}.";
+            UiKit.Text(new Rect(tx, r.y + 28 * s, tw, 40 * s), d.desc + " " + more, 12, TextAnchor.UpperLeft, UiKit.Muted, false, true, UiKit.body);
+            var br = new Rect(r.xMax - 128 * s, r.yMax - 34 * s, 120 * s, 28 * s);
+            var info = new Rect(r.x + 10 * s, r.yMax - 34 * s, br.x - r.x - 16 * s, 28 * s);
+            if (left > 0)
+            {
+                UiKit.Fill(info, UiKit.Hex("#c8e6c9"), 8);
+                FitText(info, $"RUNNING · {left} day{(left > 1 ? "s" : "")} left", 13, UiKit.Green, TextAnchor.MiddleCenter);
+            }
+            else UiKit.Text(info, Util.Money(d.cost, 0), 17, TextAnchor.MiddleLeft, UiKit.Green);
+            string label = locked ? "Level " + d.level : left > 0 ? "EXTEND " + Util.Money(d.cost, 0) : "LAUNCH";
+            if (UiKit.Button(br, label, locked ? UiKit.Grey : UiKit.Orange, 14, !locked) && Marketing.Launch(g, d.id)) bought = true;
+        }
+
+        // ------------------------------------------------------------------ store name and opening hours
+        TouchScreenKeyboard renameKb;
+        /// <summary>The new name being typed (null = not renaming).</summary>
+        string renameText;
+
+        void DrawStoreSettings(Rect r)
+        {
+            UiKit.Panel(r, Color.white, 12, false);
+            float bh = 30 * s, by = r.y + (r.height - bh) / 2;
+            float half = r.width * 0.56f;
+            // the name (with a caret while it is being typed)
+            var nameR = new Rect(r.x + 10 * s, r.y + 4 * s, half - 120 * s, r.height - 8 * s);
+            UiKit.Text(new Rect(nameR.x, nameR.y, nameR.width, 14 * s), "STORE NAME", 11, TextAnchor.MiddleLeft, UiKit.Muted, false, false, UiKit.body);
+            if (renameText != null)
+            {
+                string caret = renameKb == null && Time.unscaledTime % 1 < 0.5f ? "|" : "";
+                FitText(new Rect(nameR.x, nameR.y + 14 * s, nameR.width, 24 * s), renameText + caret, 16, UiKit.Blue);
+                var ok = new Rect(r.x + half - 108 * s, by, 52 * s, bh);
+                var no = new Rect(r.x + half - 52 * s, by, 46 * s, bh);
+                if (UiKit.Button(ok, "SAVE", UiKit.Green, 13)) ApplyRename();
+                if (UiKit.Button(no, "X", UiKit.Grey, 13)) CancelRename();
+            }
+            else
+            {
+                FitText(new Rect(nameR.x, nameR.y + 14 * s, nameR.width, 24 * s), S.storeName, 16, UiKit.Ink);
+                if (UiKit.Button(new Rect(r.x + half - 108 * s, by, 100 * s, bh), "RENAME", UiKit.Blue, 13)) StartRename();
+            }
+            // closing time
+            float x2 = r.x + half + 8 * s, w2 = r.xMax - x2 - 10 * s;
+            UiKit.Text(new Rect(x2, r.y + 4 * s, w2, 14 * s), $"OPENS {S.openHour}:00 · CLOSES", 11, TextAnchor.MiddleLeft, UiKit.Muted, false, false, UiKit.body);
+            var minus = new Rect(x2, r.y + 18 * s, 34 * s, 26 * s);
+            var hourR = new Rect(minus.xMax + 4 * s, minus.y, 70 * s, 26 * s);
+            var plus = new Rect(hourR.xMax + 4 * s, minus.y, 34 * s, 26 * s);
+            UiKit.Text(hourR, S.closeHour + ":00", 17, TextAnchor.MiddleCenter, UiKit.Ink);
+            if (UiKit.Button(minus, "-", UiKit.Blue, 16, S.closeHour > 17, sound: "key")) SetCloseHour(S.closeHour - 1);
+            if (UiKit.Button(plus, "+", UiKit.Blue, 16, S.closeHour < 24, sound: "key")) SetCloseHour(S.closeHour + 1);
+            if (plus.xMax + 8 * s < r.xMax - 10 * s)
+                FitText(new Rect(plus.xMax + 8 * s, minus.y, r.xMax - plus.xMax - 18 * s, 26 * s), "Late hours bring evening shoppers", 12, UiKit.Muted, TextAnchor.MiddleLeft, UiKit.body);
+        }
+
+        void SetCloseHour(int h)
+        {
+            h = Mathf.Clamp(h, 17, 24);
+            if (h == S.closeHour) return;
+            // the clock is already past the new closing time: the store closes right away
+            S.closeHour = h;
+            g.RefreshMarketingVisuals();
+            Toasts.Show($"Store now closes at {h}:00", ToastKind.Info, 2.5f, "🕒");
+        }
+
+        void StartRename()
+        {
+            renameText = S.storeName;
+            renameKb = null;
+            if (g.input.touchMode && TouchScreenKeyboard.isSupported)
+                renameKb = TouchScreenKeyboard.Open(S.storeName, TouchScreenKeyboardType.Default, false, false, false, false, "Store name", 22);
+        }
+
+        void TickRename()
+        {
+            if (renameKb != null)
+            {
+                renameText = renameKb.text ?? renameText;
+                if (renameText.Length > 22) renameText = renameText.Substring(0, 22);
+                var st = renameKb.status;
+                if (st == TouchScreenKeyboard.Status.Done) ApplyRename();
+                else if (st == TouchScreenKeyboard.Status.Canceled) CancelRename();
+                else if (st != TouchScreenKeyboard.Status.Visible) renameKb = null; // closed: SAVE or X in the app
+                return;
+            }
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                CancelRename();
+                return;
+            }
+            foreach (char ch in Input.inputString)
+            {
+                if (ch == '\b') { if (renameText.Length > 0) renameText = renameText.Substring(0, renameText.Length - 1); }
+                else if (ch == '\n' || ch == '\r') { ApplyRename(); return; }
+                else if (renameText.Length < 22 && !char.IsControl(ch)) renameText += ch;
+            }
+        }
+
+        void CancelRename()
+        {
+            if (renameKb != null && renameKb.active) renameKb.active = false;
+            renameKb = null;
+            renameText = null;
+        }
+
+        void ApplyRename()
+        {
+            string v = (renameText ?? "").Trim();
+            CancelRename();
+            if (v.Length == 0 || v == S.storeName) return;
+            S.storeName = v;
+            g.expansion.RebuildStore();
+            g.RefreshMarketingVisuals();
+            GameAudio.Play("success");
+            Toasts.Show($"Store renamed to {v}!", ToastKind.Good);
         }
 
         void DrawExpansionCard(Rect r, Expansion ex)

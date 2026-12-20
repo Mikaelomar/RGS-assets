@@ -47,6 +47,43 @@ namespace Supermarket
         public bool IsPlot(int c, int r) => plots.Contains(c + "," + r);
         public bool HasRoom(string id) => rooms.Contains(id);
 
+        GameObject billboardAd;
+        string billboardKey;
+
+        /// <summary>The street billboard across the road shows the store's own ad while a billboard campaign
+        /// runs (otherwise the cola ad of the city model shows).</summary>
+        public void SetBillboard(string storeName, string hours)
+        {
+            string key = storeName != null ? storeName + "|" + hours : null;
+            if (key == billboardKey) return;
+            billboardKey = key;
+            if (billboardAd != null) Destroy(billboardAd);
+            billboardAd = null;
+            if (storeName == null) return;
+            var root = new GameObject("BillboardAd");
+            root.transform.SetParent(transform, false);
+            billboardAd = root;
+            // the web billboard panel is 6 x 3 m at (17, 6.1, 19.3) and faces the store (-z)
+            var t = new GameObject("ad").transform;
+            t.SetParent(root.transform, false);
+            t.localPosition = WS.U(17, 6.1f, 19.25f);
+            t.localRotation = Quaternion.LookRotation(-WS.U(Vector3.back), Vector3.up);
+            var mb = new MeshBuild();
+            mb.Box(6.04f, 3.04f, 0.03f, Data.HexLinear("#ff8f00"), 0, 0, 0);
+            mb.Box(5.86f, 2.86f, 0.04f, Data.HexLinear("#d84a25"), 0, 0, 0);
+            for (int i = 0; i < 6; i++) mb.Box(0.32f, 2.86f, 0.05f, Data.HexLinear("#e0623a"), -2.6f + i * 1.05f, 0, 0);
+            mb.Box(2.9f, 0.56f, 0.012f, Data.HexLinear("#ffd23f"), 0, -0.82f, 0.031f);
+            mb.Spawn(t, "plate", Mats.Paint, false, true);
+            var font = Mats.GetFont("LilitaOne");
+            var body = Mats.GetFont("Nunito-ExtraBold") ?? font;
+            SignText(t, storeName.ToUpperInvariant(), font, "#ffffff", 0.78f, 5.3f, new Vector3(0, 0.72f, -0.035f));
+            SignText(t, "Fresh deals every day!", body, "#ffffff", 0.34f, 5.2f, new Vector3(0, -0.02f, -0.035f));
+            SignText(t, "OPEN " + hours, font, "#7a1e12", 0.32f, 2.6f, new Vector3(0, -0.82f, -0.045f));
+        }
+
+        /// <summary>The ceiling lights go dim during a power outage.</summary>
+        public void SetPower(bool on) => Mats.Glow.SetColor("_Color", on ? Color.white : new Color(0.2f, 0.2f, 0.2f));
+
         public static Vector4 PlotRect(int c, int r, float plot) => new Vector4(c * plot, -(r + 1) * plot, (c + 1) * plot, -r * plot);
 
         /// <summary>Which area a web-space point belongs to: "sales", a room id or "outside".</summary>
@@ -214,6 +251,63 @@ namespace Supermarket
             BuildSign(state);
             BuildOpenSign(state);
             ExpansionSigns(state);
+            if (Season.Current() == "christmas") BuildXmasDecor();
+        }
+
+        /// <summary>Christmas: string lights along the storefront and wreaths on the entrance doors (web buildXmasDecor).</summary>
+        void BuildXmasDecor()
+        {
+            var bulbs = new MeshBuild();
+            var wire = new MeshBuild();
+            string[] cols = { "#ff3b30", "#ffcc00", "#34c759", "#0a84ff", "#ff9f0a", "#bf5af2" };
+            var bulbCols = new Color[cols.Length];
+            for (int i = 0; i < cols.Length; i++) bulbCols[i] = Data.HexLinear(cols[i]);
+            var wireCol = Data.HexLinear("#1b3d23");
+            int k = 0;
+            float z = L.WALL_T / 2 + 0.07f;
+            void Garland(float x0, float x1, float yTop, float sag, float span)
+            {
+                int n = Mathf.Max(1, Mathf.RoundToInt((x1 - x0) / span));
+                float seg = (x1 - x0) / n;
+                Vector2? prev = null;
+                for (int i = 0; i < n; i++)
+                    for (int j = 0; j <= 6; j++)
+                    {
+                        float t = j / 6f;
+                        float x = x0 + seg * (i + t);
+                        float y = yTop - sag * (1 - (2 * t - 1) * (2 * t - 1));
+                        if (prev.HasValue)
+                        {
+                            var a = prev.Value;
+                            var d = new Vector3(x - a.x, y - a.y, 0);
+                            if (d.sqrMagnitude > 1e-6f) wire.Cyl(0.006f, d.magnitude, wireCol, new Vector3((x + a.x) / 2, (y + a.y) / 2, z), d, 4);
+                        }
+                        prev = new Vector2(x, y);
+                        if (j < 6) bulbs.Sphere(0.062f, bulbCols[k++ % bulbCols.Length], x, y - 0.06f, z + 0.02f, 6, 4);
+                    }
+            }
+            for (int c = 0; c < L.COLS; c++)
+            {
+                if (!IsPlot(c, 0)) continue;
+                Garland(c * L.PLOT + 0.05f, (c + 1) * L.PLOT - 0.05f, L.BLD_H - 0.08f, 0.22f, 2);
+                Garland(c * L.PLOT + 0.35f, (c + 1) * L.PLOT - 0.35f, 3.98f, 0.18f, 1.6f);
+            }
+            var wreath = new MeshBuild();
+            var green = Data.HexLinear("#1f6b34");
+            foreach (var d in L.doors)
+            {
+                if (d.kind != "auto" || d.plot == null || !IsPlot(d.plot[0], d.plot[1])) continue;
+                wreath.Torus(0.3f, 0.075f, green, d.x, 3.0f, 0.17f, 8, 18);
+                for (int i = 0; i < 8; i++)
+                {
+                    float a = i / 8f * Mathf.PI * 2;
+                    wreath.Sphere(0.035f, Data.HexLinear(i % 2 == 1 ? "#d32f2f" : "#ffd54f"), d.x + Mathf.Cos(a) * 0.3f, 3.0f + Mathf.Sin(a) * 0.3f, 0.24f, 6, 4);
+                }
+                wreath.Box(0.2f, 0.12f, 0.05f, Data.HexLinear("#c62828"), d.x, 2.72f, 0.24f);
+            }
+            bulbs.Spawn(geo, "xmas_bulbs", Mats.Unlit("xmas_bulbs", Color.white), false, false);
+            wire.Spawn(geo, "xmas_wire", Mats.Paint, false, false);
+            wreath.Spawn(geo, "xmas_wreaths", Mats.Paint, true, true);
         }
 
         bool DoorExists(DoorDef d)

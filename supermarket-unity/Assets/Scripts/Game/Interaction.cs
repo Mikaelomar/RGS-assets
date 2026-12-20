@@ -530,9 +530,16 @@ namespace Supermarket
                 case "carts":
                     return c != null ? null : P(def.name, "Customers use these while shopping", "");
                 case "tv":
-                    return c != null ? null : P("TV", "The weather forecast is on", "");
+                    return c != null ? null : P("TV: the weather forecast", $"Today: {EventSystem.WeatherName(S.weather)}, {g.power.outdoorTemp:0}°C outside", "");
                 case "atm":
                     return c != null ? null : P("ATM", "Earns small fees every day", "");
+                case "breaker":
+                    if (c != null) return null;
+                    if (g.power.Outage)
+                        return P(g.power.Tripped ? "Reset the main breaker" : "Grid outage: start the generator", "Hold to restore power", "Reset", hold: true, holdTime: 2.5f, warn: true);
+                    return P("Breaker panel", $"Power use: {g.power.currentKW:0.0} kW of {g.power.CapacityKW():0} kW", "");
+                case "hvac":
+                    return c != null ? null : P("HVAC unit", $"Indoor {g.power.indoorTemp:0}°C · outdoor {g.power.outdoorTemp:0}°C", "");
             }
             if (c == null && def.cat != "fixed")
                 return P(def.name, def.slots.Length > 0 ? "Look at a shelf level to stock it" : def.desc, "");
@@ -758,9 +765,7 @@ namespace Supermarket
             {
                 if (kind != ActKind.Hold) return;
                 if (!g.eco.Pay(RepairCost(f), "repairs")) return;
-                s.broken = false;
-                s.cond = 100;
-                g.furniture.UpdateGlow(f);
+                g.power.Repaired(f);
                 GameAudio.Play("success", center);
                 Toasts.Show($"{f.def.name} repaired!", ToastKind.Good);
                 GainXP(10, center);
@@ -875,6 +880,14 @@ namespace Supermarket
                     return;
                 case "computer":
                     if (c == null && kind == ActKind.Tap) g.app.Open();
+                    return;
+                case "breaker":
+                    if (c == null && kind == ActKind.Hold && g.power.Outage)
+                    {
+                        g.power.ResetBreaker();
+                        GameAudio.Play("unlock", center);
+                        GainXP(8, center);
+                    }
                     return;
                 case "coffee":
                     if (c == null && kind == ActKind.Tap && g.eco.Pay(1, "coffee"))

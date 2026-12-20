@@ -37,6 +37,14 @@ namespace Supermarket
         public Tutorial tutorial;
         public Missions missions;
         public CleaningSystem cleaning;
+        /// <summary>Electricity, temperatures, breakdowns and outages.</summary>
+        public PowerSystem power;
+        /// <summary>The weather and random events (festivals, leaks, inspections...).</summary>
+        public EventSystem events;
+        /// <summary>Rain, snow and the winter look of the street.</summary>
+        public Weather weather;
+        float seasonT;
+        bool? winterShown;
         /// <summary>Simulation paused (a dialog or a full-screen menu is open).</summary>
         public bool Paused => (input != null && input.modal) || Ads.Busy;
         public bool endingDay;
@@ -128,6 +136,13 @@ namespace Supermarket
             expansion = new Expansion(this);
             tutorial = new Tutorial(this);
             missions = new Missions(this);
+            weather = Weather.Create(transform, (x, z) => !store.IsIndoors(x, z));
+            power = new PowerSystem(this);
+            events = new EventSystem(this);
+            power.Load();
+            events.Load();
+            Marketing.Recompute(state);
+            RefreshMarketingVisuals();
             if (!fresh) Toasts.Show($"Welcome back! Day {state.day} · {state.Weekday}", ToastKind.Info, 3.5f);
         }
 
@@ -164,6 +179,13 @@ namespace Supermarket
 
         public float XpFraction() => eco != null ? eco.XpFraction() : 0;
 
+        /// <summary>The street billboard shows the store's ad while that campaign runs.</summary>
+        public void RefreshMarketingVisuals()
+        {
+            bool on = Marketing.BillboardRunning(state);
+            store.SetBillboard(on ? state.storeName : null, $"{state.openHour}:00-{state.closeHour}:00");
+        }
+
         /// <summary>The "End day" button is offered once the store is closed for the evening.</summary>
         public bool CanEndDay => !state.open && (state.phase == "closing" || state.phase == "night") && !endingDay;
 
@@ -190,6 +212,7 @@ namespace Supermarket
                 expansion.Tick();
                 tutorial.Tick(dt);
                 missions.Tick(dt);
+                events.Tick(dt);
                 orders.Tick(dt);
                 interact.Tick(dt);
                 // level-up dialogs at a calm moment
@@ -210,6 +233,14 @@ namespace Supermarket
             city.blockers.Clear();
             orders.AddBlockers(city.blockers);
             dayNight.Tick(state.minutes, player.transform.position, dt);
+            power.Tick();
+            var camWeb = WS.FromU(player.cam.transform.position);
+            weather.Tick(dt, camWeb, dayNight.rain, dayNight.snow, store.IsIndoors(camWeb.x, camWeb.z));
+            if ((seasonT -= dt) <= 0)
+            {
+                seasonT = 2;
+                CheckSeason();
+            }
             UpdateAudio();
             store.SetOpenSign(state.open);
             store.doorAgents.Clear();
@@ -222,6 +253,51 @@ namespace Supermarket
                 if (checkout != null) checkout.Tick(dt);
                 if (cleaning != null) cleaning.Tick(dt);
             }
+        }
+
+        /// <summary>The Christmas season (20 November - 6 January by the device's calendar): the winter look, and once
+        /// per season a greeting and a free Christmas tree at the delivery spot (web checkSeason).</summary>
+        void CheckSeason()
+        {
+            bool xmas = Season.Current() == "christmas";
+            if (winterShown != xmas)
+            {
+                winterShown = xmas;
+                weather.SetWinter(xmas, dayNight);
+            }
+            if (!xmas && state.weather == "snow")
+            {
+                state.weather = "cloudy";
+                dayNight.snow = 0;
+            }
+            if (!xmas || !state.tutorialDone || Paused || Dialogs.Open || app.IsOpen || endingDay) return;
+            if (checkout != null && checkout.PlayerAtRegister) return;
+            var now = System.DateTime.Now;
+            string key = "christmas-" + (now.Month == 1 ? now.Year - 1 : now.Year);
+            var seen = state.raw["seasonsSeen"];
+            if (seen.kind != JNode.Kind.Array)
+            {
+                seen = JNode.Arr();
+                state.raw.Set("seasonsSeen", seen);
+            }
+            foreach (var v in seen.Items) if (v.S() == key) return;
+            seen.Add(JNode.Of(key));
+            // the free tree comes as a flat-pack box
+            var ds = Data.layout.deliverySpot;
+            var p = new Vector3(ds.x + 0.9f, 1.2f, ds.y + 0.2f);
+            AddBox(new BoxState { uid = Uid.Next(), pid = "apple", count = 0, exp = 0, x = p.x, y = p.y, z = p.z, ry = 0.3f, kind = "furniture", furn = "xmas_tree" }, Vector3.zero);
+            Markers.Add("xmasgift", new Vector3(p.x, 1.9f, p.z), "🎁", 90, true);
+            state.weather = "snow";
+            dayNight.snow = 1;
+            dayNight.rain = 0;
+            var d = new Dialog { title = "SEASON'S GREETINGS", badge = "🎄", subtitle = "The Christmas season has started in town!", accent = UiKit.Red };
+            d.text = "• A free Christmas tree was delivered to your delivery spot. Carry it inside and build it!\n"
+                + "• Christmas specials in the Market: gingerbread, chocolate boxes, candy canes, stollen, a winter berry drink and more.\n"
+                + "• Christmas shoppers: about 15% more customers until 6 January.\n"
+                + "• Snowy days bring more dirt inside. Keep the mop ready!";
+            d.Button("MERRY CHRISTMAS!", UiKit.Green);
+            Dialogs.Show(d);
+            GameAudio.Play("success");
         }
 
         /// <summary>Where the player hears from, and the ambience: the street, the crowd, rain and the nearest cooler.</summary>
@@ -305,7 +381,11 @@ namespace Supermarket
             int atms = 0;
             foreach (var f in state.furniture) if (f.id == "atm") atms++;
             if (atms > 0) eco.Earn(atms * (15 + state.today.customers * 0.05), "atm");
+            // water wasted by leaking pipes
+            double extraWater = events.ExtraWaterCost();
+            if (extraWater > 0) eco.Spend(extraWater, "water");
             var bills = eco.ChargeDailyBills();
+            if (extraWater > 0) bills["water"] = Util.R2((bills.TryGetValue("water", out var wb) ? wb : 0) + extraWater);
             // uncounted register cash goes to the bank anyway (small handling fee)
             double cash = 0;
             foreach (var f in state.furniture) if (f.cash > 0) { cash += f.cash; f.cash = 0; }
@@ -381,7 +461,10 @@ namespace Supermarket
         {
             eco.StartNewDay();
             expansion.CheckConstruction(true);
+            Marketing.Recompute(state);
+            RefreshMarketingVisuals();
             missions.Ensure();
+            events.DayStart();
             shelves.SetDay(state.day);
             if (staff != null) staff.DayStart();
             player.SetPose(6.5f, 3.4f, 0.2f, -0.05f);
@@ -471,6 +554,10 @@ namespace Supermarket
             interact.RestoreCarry();
             if (people != null) people.ResetAll();
             if (checkout != null) checkout.Sync();
+            if (power != null) power.Load();
+            if (events != null) events.Load();
+            Marketing.Recompute(s);
+            RefreshMarketingVisuals();
             dayNight.Tick(state.minutes, player.transform.position, 0);
             autosaveT = 75;
         }

@@ -157,11 +157,12 @@ namespace Supermarket
             if (S.HasUpgrade("pharmacy")) mul += 0.08f;
             if (S.HasUpgrade("flagship")) mul += 0.25f;
             if (S.HasUpgrade("loyalty")) mul += 0.08f;
-            mul += S.raw["marketing"].F(0); // running marketing campaigns
+            mul += Marketing.Boost(S); // running marketing campaigns
             if (S.IsWeekend) mul *= 1.3f;
             if (S.weather == "rain") mul *= 0.8f;
             else if (S.weather == "snow") mul *= 0.9f;
             if (Season.Current() == "christmas") mul *= 1.15f; // Christmas shopping
+            if (g.events != null) mul *= g.events.CustomerMul(); // festivals, heat waves, inspections
             return Data.Cfg("baseCustomersPerHour", 7) / 60f * TierMul[Mathf.Clamp(tier, 0, 5)] * (0.35f + rep * 0.25f) * variety * mul * TimeCurve(S.minutes / 60f);
         }
 

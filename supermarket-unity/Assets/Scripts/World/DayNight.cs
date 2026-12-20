@@ -143,7 +143,12 @@ namespace Supermarket
             key.intensity = Mathf.Lerp(key.intensity, keyTarget, 1 - Mathf.Exp(-dt * 6));
 
             float od = Mathf.Lerp(0.2f, 1f, day) * (1 - rain * 0.2f);
-            foreach (var o in outdoor) o.m.SetColor("_Color", (o.baseLinear * od).gamma);
+            foreach (var o in outdoor)
+            {
+                var c = o.baseLinear * od;
+                c.a = o.baseLinear.a; // keep the opacity of transparent overlays (snow)
+                o.m.SetColor("_Color", c.gamma);
+            }
             float night = 1 - day;
             float glowK = Smooth(0.35f, 0.8f, night);
             foreach (var g in glows) Mats.SetEmission(g.m, g.emissive * (g.max * glowK));

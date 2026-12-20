@@ -254,7 +254,7 @@ namespace Supermarket
                             if (a.speed > 0.2f) AddDirt(a.pos.x, a.pos.z, 0.0016f * k * rate * rain * (a.pos.z > -3 ? 1.8f : 1));
                             // now and then something is spilled or dropped
                             bool inside = c.state == CState.Shop || c.state == CState.Reach || c.state == CState.Queue || c.state == CState.ToCheckout;
-                            if (inside && Random.value < k * 0.0025f) AddSpill(a.pos.x, a.pos.z, Util.Pick(SpillKinds));
+                            if (inside && Random.value < k * 0.0025f * (g.events != null ? g.events.SpillMul() : 1)) AddSpill(a.pos.x, a.pos.z, Util.Pick(SpillKinds));
                             if (c.state == CState.Shop && Random.value < k * 0.002f) AddLitter(a.pos.x + Random.Range(-0.3f, 0.3f), a.pos.z + Random.Range(-0.3f, 0.3f));
                         }
                     if (g.staff != null)
