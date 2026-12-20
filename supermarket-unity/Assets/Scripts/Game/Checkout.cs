@@ -507,6 +507,7 @@ namespace Supermarket
                         cu.needsHelp = false;
                         c.helpNeeded = true;
                         cu.Think("🙋");
+                        GameAudio.Play("warn", Center(c), 0.6f);
                         Toasts.Show("A customer needs help at the self-checkout", ToastKind.Info, 3, "🙋");
                         return;
                     }
@@ -530,6 +531,7 @@ namespace Supermarket
             c.helpNeeded = false;
             c.timer = 0;
             var center = Center(c);
+            GameAudio.Play("approved", center);
             g.interact.GainXP(3, center);
             if (c.serving != null) c.serving.Think("🙂");
         }
@@ -603,6 +605,7 @@ namespace Supermarket
             string name = Data.productMap.TryGetValue(it.pid, out var p) ? p.name : it.pid;
             c.lines.Add(new ReceiptLine { name = name, price = it.price });
             c.scannedTotal = Util.R2(c.scannedTotal + it.price);
+            GameAudio.Play("beep", Center(c), 0.8f);
         }
 
         void AnimateBelt(float dt)
@@ -685,6 +688,7 @@ namespace Supermarket
                 if (active == c) PrintReceipt(c, cu, revenue);
             }
             else g.interact.GainXP(cu.basket.Count * 0.6f + 1);
+            GameAudio.Play("chaching", center, 0.8f);
             cu.spent = revenue;
             cu.basket.Clear();
             // the shopping goes into bags: a basket is swapped for a bag, a cart keeps the bagged shopping
@@ -770,6 +774,7 @@ namespace Supermarket
             if (accept)
             {
                 g.eco.Spend(price, "returns");
+                GameAudio.Play("drawer", center, 0.6f);
                 cu.mood = Mathf.Max(cu.mood, 55) + 15;
                 cu.Think("😊", 2.5f);
                 S.AddStat("returns", 1);
@@ -790,6 +795,7 @@ namespace Supermarket
             }
             else
             {
+                GameAudio.Play("error", center, 0.5f);
                 if (faulty)
                 {
                     cu.mood -= 35;
@@ -887,6 +893,7 @@ namespace Supermarket
                     ApplyCoupon(c);
                     if (!c.serving.payByCard) c.cashGiven = CashGivenFor(c.scannedTotal);
                     ResetPayment();
+                    GameAudio.Play("drawer", Center(c), 0.5f);
                 }
             }
             if (c.phase == CoPhase.Pay && c.serving != null && c.serving.payByCard && input.actionPressed && !used) ChargeCard();
@@ -895,7 +902,11 @@ namespace Supermarket
                 // the customer taps the card, the bank approves
                 chargeT += dt;
                 if (c.serving != chargeFor || c.phase != CoPhase.Pay) ResetPayment();
-                else if (posState == 1 && chargeT >= 0.85f) posState = 2;
+                else if (posState == 1 && chargeT >= 0.85f)
+                {
+                    posState = 2;
+                    GameAudio.Play("approved");
+                }
                 else if (posState == 2 && chargeT >= 1.3f)
                 {
                     ResetPayment();
@@ -947,6 +958,7 @@ namespace Supermarket
             posState = 1;
             chargeT = 0;
             chargeFor = c.serving;
+            GameAudio.Play("key");
             // the customer reaches out with the card
             c.serving.agent.human.Play("take", 0.25f, null, 0.3f, 1.7f);
             c.poseT = 1.6f;
@@ -966,7 +978,9 @@ namespace Supermarket
 
         public void AddGiven(double denom)
         {
-            if (given.Count < 40) given.Add(Cents(denom));
+            if (given.Count >= 40) return;
+            given.Add(Cents(denom));
+            GameAudio.Play(denom >= 1 ? "cash" : "coins", null, 0.5f);
         }
 
         public void RemoveGiven(int i)
@@ -979,6 +993,7 @@ namespace Supermarket
         {
             int r = DueCents(active) - GivenCents;
             if (r <= 0) return;
+            GameAudio.Play("coins", null, 0.6f);
             foreach (var d in Denoms)
             {
                 int dc = Cents(d);
@@ -998,8 +1013,16 @@ namespace Supermarket
             if (sum < due) return;
             double over = (sum - due) / 100.0;
             given.Clear();
-            if (over > 0.001) Toasts.Show($"You gave {Util.Money(over)} too much change!", ToastKind.Bad, 3, "💸");
-            else Toasts.Show("Correct change!", ToastKind.Good, 1.4f, "👍");
+            if (over > 0.001)
+            {
+                GameAudio.Play("error");
+                Toasts.Show($"You gave {Util.Money(over)} too much change!", ToastKind.Bad, 3, "💸");
+            }
+            else
+            {
+                GameAudio.Play("success");
+                Toasts.Show("Correct change!", ToastKind.Good, 1.4f, "👍");
+            }
             Complete(c, over <= 0.001, over <= 0.001, false, over > 0.001 ? over : 0);
         }
 
@@ -1042,6 +1065,7 @@ namespace Supermarket
                 return;
             }
             S.AddStat("counted", 1);
+            GameAudio.Play("coins");
             Toasts.Show($"Counted {Util.Money(total)} from the registers and locked it in the safe.", ToastKind.Good, 3.5f, "🔐");
             g.eco.AddXP(Mathf.Min(40, 5 + (float)total / 50));
         }

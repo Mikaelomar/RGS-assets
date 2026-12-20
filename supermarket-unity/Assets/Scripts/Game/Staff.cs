@@ -326,6 +326,7 @@ namespace Supermarket
             else { c.shiftStart = 8; c.shiftEnd = 16; }
             Add(list, c);
             Toasts.Show($"{c.name} joined as {c.RoleName}!", ToastKind.Good, 3, c.Icon);
+            GameAudio.Play("success");
             return true;
         }
 
@@ -1053,6 +1054,7 @@ namespace Supermarket
                         {
                             bx.s.count -= placed;
                             g.boxes.RefreshContents(bx);
+                            if (UnityEngine.Random.value < 0.3f) GameAudio.Play("pop", sl.slot.centerWeb, 0.3f);
                         }
                         else
                         {
@@ -1236,6 +1238,7 @@ namespace Supermarket
                     else if (a.arrived || t.t > 40)
                     {
                         SetProp(e, PropKind.None);
+                        GameAudio.Play("drop", a.pos, 0.5f);
                         e.task = null;
                     }
                     break;
@@ -1448,6 +1451,7 @@ namespace Supermarket
                         Toasts.Show($"{e.name} repaired the {f.def.name}", ToastKind.Good, 3, "🔧");
                     }
                     else f.s.cond = 100;
+                    if (UnityEngine.Random.value < 0.5f) GameAudio.Play("repair", Interaction.FurnBounds(f).center, 0.5f);
                 }
                 Pose(a, null);
                 e.task = null;

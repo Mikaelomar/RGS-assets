@@ -104,7 +104,9 @@ namespace Supermarket
         {
             UiKit.Fill(r, on ? UiKit.Blue : TabOff, 17);
             UiKit.Text(r, text, css, TextAnchor.MiddleCenter, on ? Color.white : UiKit.Muted);
-            return !on && UiKit.Tapped(r);
+            if (on || !UiKit.Tapped(r)) return false;
+            GameAudio.Play("click");
+            return true;
         }
 
         static void FitText(Rect r, string text, float css, Color c, TextAnchor anchor = TextAnchor.MiddleLeft, Font f = null)
@@ -220,6 +222,7 @@ namespace Supermarket
             UiKit.Text(close, "X", 20, TextAnchor.MiddleCenter, Color.white);
             if (UiKit.Tapped(close))
             {
+                GameAudio.Play("click");
                 UiKit.ConsumeTaps();
                 Close();
                 return;
@@ -238,6 +241,7 @@ namespace Supermarket
                 {
                     tab = Tabs[i];
                     scrollMain = 0;
+                    GameAudio.Play("tab");
                     UiKit.ConsumeTaps();
                 }
             }
@@ -498,11 +502,11 @@ namespace Supermarket
             UiKit.Text(new Rect(nameR.x, r.y + 26 * s, w * 0.34f, 20 * s), $"Cost {Util.Money(p.cost)} · Market {Util.Money(p.price)}", 12, TextAnchor.MiddleLeft, UiKit.Muted, false, false, UiKit.body);
             float price = S.prices.TryGetValue(p.id, out var v) ? v : p.price;
             float bx = r.x + w * 0.36f, bs = 30 * s, by = r.y + (r.height - bs) / 2;
-            if (UiKit.Button(new Rect(bx, by, bs, bs), "-", UiKit.Red, 18)) g.shelves.SetPrice(p.id, price - 0.1f);
+            if (UiKit.Button(new Rect(bx, by, bs, bs), "-", UiKit.Red, 18, sound: "key")) g.shelves.SetPrice(p.id, price - 0.1f);
             var pr = new Rect(bx + bs, by, w * 0.3f - 2 * bs, bs);
             UiKit.Text(pr, Util.Money(g.shelves.PriceOf(p.id)), 16, TextAnchor.MiddleCenter, UiKit.Ink);
             if (UiKit.Tapped(pr)) { OpenPrice(p.id); UiKit.ConsumeTaps(); }
-            if (UiKit.Button(new Rect(pr.xMax, by, bs, bs), "+", UiKit.Green, 18)) g.shelves.SetPrice(p.id, price + 0.1f);
+            if (UiKit.Button(new Rect(pr.xMax, by, bs, bs), "+", UiKit.Green, 18, sound: "key")) g.shelves.SetPrice(p.id, price + 0.1f);
             price = S.prices.TryGetValue(p.id, out v) ? v : p.price;
             float margin = price > 0 ? (price - p.cost) / price : 0;
             Color mc = price > p.price * 1.15f ? UiKit.Hex("#d32f2f") : margin < 0.1f ? UiKit.Hex("#e65100") : UiKit.Hex("#1f9e42");
@@ -880,7 +884,8 @@ namespace Supermarket
             if (!c.NeedsLicense || S.licenses.Contains(c.id) || S.level < c.licenseLevel) return;
             if (!g.eco.Pay(c.licenseCost, "licenses")) return;
             S.licenses.Add(c.id);
-            Toasts.Show($"{c.licenseName} acquired! You can now sell {c.name}.", ToastKind.Good);
+            GameAudio.Play("unlock");
+            Toasts.Show($"{c.licenseName} acquired! You can now sell {c.name}.", ToastKind.Good, 3, "📜");
         }
 
         void BuyUpgrade(string id, string name, int level, int cost)
@@ -888,7 +893,8 @@ namespace Supermarket
             if (S.upgrades.Contains(id) || S.level < level) return;
             if (!g.eco.Pay(cost, "upgrades")) return;
             S.upgrades.Add(id);
-            Toasts.Show($"{name} unlocked!", ToastKind.Good);
+            GameAudio.Play("unlock");
+            Toasts.Show($"{name} installed!", ToastKind.Good);
         }
 
         // ------------------------------------------------------------------ the price card
@@ -931,7 +937,7 @@ namespace Supermarket
             string[] labels = { "-1", "-0.10", "-0.01", "+0.01", "+0.10", "+1" };
             float gap = 6 * s, bw = (box.width - 2 * pad - gap * 5) / 6, by = big.yMax + 4 * s;
             for (int i = 0; i < 6; i++)
-                if (UiKit.Button(new Rect(box.x + pad + i * (bw + gap), by, bw, 36 * s), labels[i], steps[i] < 0 ? UiKit.Red : UiKit.Green, 15))
+                if (UiKit.Button(new Rect(box.x + pad + i * (bw + gap), by, bw, 36 * s), labels[i], steps[i] < 0 ? UiKit.Red : UiKit.Green, 15, sound: "key"))
                     g.shelves.SetPrice(p.id, cur + steps[i]);
             float b3 = (box.width - 2 * pad - gap * 2) / 3, y2 = by + 36 * s + 8 * s;
             if (UiKit.Button(new Rect(box.x + pad, y2, b3, 38 * s), "Market price", UiKit.Grey, 15)) g.shelves.SetPrice(p.id, p.price);

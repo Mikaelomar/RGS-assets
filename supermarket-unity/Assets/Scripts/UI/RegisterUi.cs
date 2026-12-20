@@ -111,7 +111,7 @@ namespace Supermarket
             Color sc = co.posState == 2 ? UiKit.Hex("#1b7a35") : LcdInk;
             UiKit.Text(new Rect(lcd.x, lcd.y + 62 * s, lcd.width, 24 * s), status, 15, TextAnchor.MiddleCenter, sc);
             var btn = new Rect(r.x + 14 * s, r.yMax - 66 * s, r.width - 28 * s, 50 * s);
-            if (UiKit.Button(btn, co.posState == 0 ? "CHARGE" : co.posState == 1 ? "WAITING…" : "PAID", UiKit.Green, 20, co.posState == 0))
+            if (UiKit.Button(btn, co.posState == 0 ? "CHARGE" : co.posState == 1 ? "WAITING…" : "PAID", UiKit.Green, 20, co.posState == 0, sound: null))
             {
                 UiKit.ConsumeTaps();
                 co.ChargeCard();
@@ -183,7 +183,7 @@ namespace Supermarket
                 var br = new Rect(x + col * (bw + 6 * s), y + row * (bh + 6 * s), bw, bh);
                 double d = CheckoutSystem.Denoms[i];
                 Color bg = d >= 1 ? Bill : d <= 0.011 ? Copper : Coin;
-                if (UiKit.Button(br, DenomLabels[i], bg, portrait ? 17 : 18))
+                if (UiKit.Button(br, DenomLabels[i], bg, portrait ? 17 : 18, sound: null))
                 {
                     UiKit.ConsumeTaps();
                     co.AddGiven(d);
@@ -195,12 +195,12 @@ namespace Supermarket
             float half = (w - 24 * s - 8 * s) / 2;
             var auto = new Rect(x, y + 2 * s, half, 46 * s);
             var give = new Rect(x + half + 8 * s, y + 2 * s, half, 46 * s);
-            if (UiKit.Button(auto, "COUNT FOR ME", UiKit.Hex("#546e7a"), 16, given < due))
+            if (UiKit.Button(auto, "COUNT FOR ME", UiKit.Hex("#546e7a"), 16, given < due, sound: null))
             {
                 UiKit.ConsumeTaps();
                 co.AutoCount();
             }
-            if (UiKit.Button(give, "GIVE " + Util.Money(given / 100.0), UiKit.Green, 17, given >= due))
+            if (UiKit.Button(give, "GIVE " + Util.Money(given / 100.0), UiKit.Green, 17, given >= due, sound: null))
             {
                 UiKit.ConsumeTaps();
                 co.ConfirmCash();

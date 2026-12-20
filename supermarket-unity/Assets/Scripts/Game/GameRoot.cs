@@ -67,6 +67,8 @@ namespace Supermarket
             if (!Data.loaded) { enabled = false; return; }
             DisableSceneDefaults();
             settings = SaveSystem.LoadSettings();
+            GameAudio.Init(transform, settings.sfx, settings.music);
+            GameAudio.Music(true);
 
             var saved = SaveSystem.Read("auto");
             bool fresh = saved == null;
@@ -201,6 +203,7 @@ namespace Supermarket
             city.blockers.Clear();
             orders.AddBlockers(city.blockers);
             dayNight.Tick(state.minutes, player.transform.position, dt);
+            UpdateAudio();
             store.doorAgents.Clear();
             store.doorAgents.Add(player.WebXZ);
             if (!Paused)
@@ -211,6 +214,26 @@ namespace Supermarket
                 if (checkout != null) checkout.Tick(dt);
                 if (cleaning != null) cleaning.Tick(dt);
             }
+        }
+
+        /// <summary>Where the player hears from, and the ambience: the street, the crowd, rain and the nearest cooler.</summary>
+        void UpdateAudio()
+        {
+            var p = player.WebPos;
+            GameAudio.SetListener(p.x, p.z, player.yaw);
+            bool outside = !store.IsIndoors(p.x, p.z);
+            GameAudio.SetLoop("street", outside ? 0.5f : 0.12f);
+            GameAudio.SetLoop("crowd", Mathf.Min(0.5f, (customers != null ? customers.InStore : 0) * 0.03f));
+            GameAudio.SetLoop("rain", dayNight.rain * (outside ? 0.6f : 0.2f));
+            float hum = 0;
+            if (furniture.powerOn)
+                foreach (var f in furniture.items.Values)
+                {
+                    if (f.hidden || !f.def.coolTarget.HasValue || f.s.broken) continue;
+                    float d = Vector3.Distance(Interaction.FurnBounds(f).center, new Vector3(p.x, 0, p.z));
+                    hum = Mathf.Max(hum, Mathf.Clamp01(1 - d / 6));
+                }
+            GameAudio.SetLoop("hum", hum * 0.25f);
         }
 
         /// <summary>The player stepped away from the register: a natural break (an ad may be shown).</summary>

@@ -1,0 +1,681 @@
+// Sound effects, ambience and background music, all synthesized: no audio files (a port of core/Audio.ts).
+// The effects are rendered once into AudioClips from the web game's recipes (tones with exponential
+// envelopes and pitch glides, filtered noise bursts) and played on a pool of 2D sources with the web
+// version's distance fade and stereo pan. The ambience loops (crowd, cooler hum, street, rain, truck engine,
+// floor scrubber) and the procedural store music are generated live on the audio thread.
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Supermarket
+{
+    public class GameAudio : MonoBehaviour
+    {
+        static GameAudio I;
+        const int CLIP_RATE = 44100;
+        const int POOL = 16;
+
+        public static float SfxVolume { get; private set; } = 0.8f;
+        public static float MusicVolume { get; private set; } = 0.35f;
+
+        readonly Dictionary<string, AudioClip[]> clips = new Dictionary<string, AudioClip[]>();
+        readonly AudioSource[] pool = new AudioSource[POOL];
+        readonly float[] startedAt = new float[POOL];
+        LiveAudio live;
+        static float lx, lz, lyaw;
+        static readonly System.Random rng = new System.Random();
+
+        /// <summary>Creates the audio system (once).</summary>
+        public static void Init(Transform parent, float sfx, float music)
+        {
+            if (I != null) return;
+            var go = new GameObject("Audio");
+            go.transform.SetParent(parent, false);
+            I = go.AddComponent<GameAudio>();
+            I.Build();
+            SetVolumes(sfx, music);
+        }
+
+        void Build()
+        {
+            for (int i = 0; i < POOL; i++)
+            {
+                var s = gameObject.AddComponent<AudioSource>();
+                s.playOnAwake = false;
+                s.spatialBlend = 0;
+                s.loop = false;
+                s.dopplerLevel = 0;
+                pool[i] = s;
+            }
+            uint seed = 0x9e3779b9u;
+            foreach (var name in Names)
+            {
+                int variants = name == "coins" || name == "repair" ? 3 : name == "step" ? 4 : 1;
+                var list = new AudioClip[variants];
+                for (int v = 0; v < variants; v++) list[v] = Render(name, ref seed);
+                clips[name] = list;
+            }
+            // the live part: a silent looping source whose filter callback writes the ambience and the music
+            var lg = new GameObject("Live");
+            lg.transform.SetParent(transform, false);
+            var src = lg.AddComponent<AudioSource>();
+            src.playOnAwake = false;
+            src.spatialBlend = 0;
+            src.loop = true;
+            src.clip = AudioClip.Create("silence", 4096, 1, CLIP_RATE, false);
+            src.clip.SetData(new float[4096], 0);
+            live = lg.AddComponent<LiveAudio>();
+            live.SetRate(AudioSettings.outputSampleRate);
+            AudioSettings.OnAudioConfigurationChanged += OnConfigChanged;
+            src.Play();
+        }
+
+        void OnDestroy()
+        {
+            AudioSettings.OnAudioConfigurationChanged -= OnConfigChanged;
+            if (I == this) I = null;
+        }
+
+        void OnConfigChanged(bool deviceWasChanged)
+        {
+            if (live != null) live.SetRate(AudioSettings.outputSampleRate);
+            var src = live != null ? live.GetComponent<AudioSource>() : null;
+            if (src != null && !src.isPlaying) src.Play();
+        }
+
+        // ------------------------------------------------------------------ API
+        public static void SetVolumes(float sfx, float music)
+        {
+            SfxVolume = Mathf.Clamp01(sfx);
+            MusicVolume = Mathf.Clamp01(music);
+            if (I != null && I.live != null)
+            {
+                I.live.sfx = SfxVolume;
+                I.live.music = MusicVolume;
+            }
+        }
+
+        /// <summary>Where the player hears from (web x, z and the camera yaw).</summary>
+        public static void SetListener(float x, float z, float yaw)
+        {
+            lx = x;
+            lz = z;
+            lyaw = yaw;
+        }
+
+        /// <summary>The procedural store music on or off.</summary>
+        public static void Music(bool on)
+        {
+            if (I != null && I.live != null) I.live.musicOn = on;
+        }
+
+        /// <summary>An ambience loop ("crowd", "hum", "street", "rain", "engine", "scrubber"); the level 0..1 is approached smoothly.</summary>
+        public static void SetLoop(string name, float target)
+        {
+            if (I == null || I.live == null) return;
+            int i = Array.IndexOf(LiveAudio.Loops, name);
+            if (i >= 0) I.live.target[i] = Mathf.Clamp01(target);
+        }
+
+        /// <summary>Plays a sound effect, at a web-space position (distance fade and pan) or everywhere.</summary>
+        public static void Play(string name, Vector3? atWeb = null, float vol = 1, float range = 22)
+        {
+            if (I == null || SfxVolume <= 0 || !I.clips.TryGetValue(name, out var list)) return;
+            float gain = 1, pan = 0;
+            if (atWeb.HasValue)
+            {
+                float dx = atWeb.Value.x - lx, dz = atWeb.Value.z - lz;
+                float d = Mathf.Sqrt(dx * dx + dz * dz);
+                gain = Mathf.Pow(Mathf.Max(0, 1 - d / range), 1.6f);
+                // the camera looks along -z turned by yaw; its right vector is (cos, -sin)
+                float rx = Mathf.Cos(lyaw), rz = -Mathf.Sin(lyaw);
+                pan = d > 0.01f ? Mathf.Clamp((dx * rx + dz * rz) / Mathf.Max(d, 1), -1, 1) * 0.8f : 0;
+            }
+            float v = gain * vol;
+            if (v < 0.005f) return;
+            var s = I.FreeSource();
+            s.clip = list.Length == 1 ? list[0] : list[rng.Next(list.Length)];
+            s.volume = Mathf.Clamp01(v * SfxVolume);
+            s.panStereo = pan;
+            s.Play();
+        }
+
+        AudioSource FreeSource()
+        {
+            int best = 0;
+            for (int i = 0; i < POOL; i++)
+            {
+                if (!pool[i].isPlaying) { best = i; break; }
+                if (startedAt[i] < startedAt[best]) best = i;
+            }
+            startedAt[best] = Time.unscaledTime;
+            return pool[best];
+        }
+
+        // ------------------------------------------------------------------ the effects (same recipes as the web game)
+        static readonly string[] Names =
+        {
+            "beep", "click", "tab", "key", "pop", "pickup", "thud", "drop", "chaching", "drawer", "coins", "cash", "approved", "error",
+            "chime", "door", "notify", "warn", "success", "levelup", "trash", "mop", "spray", "horn", "reverse", "step", "repair",
+            "buzz", "alarm", "unlock", "coffee", "flush", "scrubber",
+        };
+
+        static AudioClip Render(string name, ref uint seed)
+        {
+            var buf = new float[(int)(CLIP_RATE * 2.2f)];
+            var r = new Recipe(buf, CLIP_RATE, seed);
+            const Wave Sine = Wave.Sine, Square = Wave.Square, Saw = Wave.Saw, Tri = Wave.Triangle;
+            const Filter LP = Filter.Low, HP = Filter.High, BP = Filter.Band;
+            switch (name)
+            {
+                case "beep": r.Tone(Square, 1950, 0, 0.09f, 0.12f); break;
+                case "click": r.Tone(Tri, 900, 0, 0.05f, 0.15f, 0.002f, 600); break;
+                case "tab": r.Tone(Sine, 660, 0, 0.07f, 0.15f, 0.002f); break;
+                case "key": r.Tone(Square, 1200, 0, 0.04f, 0.06f); break;
+                case "pop":
+                    r.Tone(Sine, 520, 0, 0.08f, 0.25f, 0.003f, 300);
+                    r.Noise(0, 0.04f, 0.05f, HP, 3000);
+                    break;
+                case "pickup":
+                    r.Noise(0, 0.12f, 0.2f, BP, 700, 0.8f, 1500);
+                    r.Tone(Sine, 180, 0, 0.1f, 0.2f, 0.005f, 260);
+                    break;
+                case "thud":
+                    r.Tone(Sine, 120, 0, 0.18f, 0.5f, 0.003f, 50);
+                    r.Noise(0, 0.1f, 0.25f, LP, 500);
+                    break;
+                case "drop":
+                    r.Tone(Sine, 90, 0, 0.25f, 0.6f, 0.002f, 40);
+                    r.Noise(0, 0.16f, 0.35f, LP, 800);
+                    break;
+                case "chaching":
+                {
+                    r.Noise(0, 0.08f, 0.25f, HP, 2500);
+                    float[] f = { 1568, 2093, 2637, 3136 };
+                    for (int i = 0; i < f.Length; i++) r.Tone(Sine, f[i], 0.06f + i * 0.012f, 0.9f, 0.12f);
+                    r.Tone(Tri, 4186, 0.08f, 0.6f, 0.05f);
+                    break;
+                }
+                case "drawer":
+                    r.Noise(0, 0.25f, 0.3f, BP, 1200, 2, 400);
+                    r.Tone(Sine, 2600, 0.2f, 0.4f, 0.08f);
+                    break;
+                case "coins":
+                    for (int i = 0; i < 5; i++) r.Tone(Sine, 3000 + r.Rand01() * 2500, i * 0.045f, 0.18f, 0.07f);
+                    break;
+                case "cash": r.Noise(0, 0.15f, 0.2f, HP, 4000, 1, 2000); break;
+                case "approved":
+                    r.Tone(Sine, 1320, 0, 0.12f, 0.15f);
+                    r.Tone(Sine, 1760, 0.14f, 0.2f, 0.15f);
+                    break;
+                case "error":
+                    r.Tone(Saw, 160, 0, 0.28f, 0.18f);
+                    r.Tone(Saw, 150, 0.02f, 0.28f, 0.12f);
+                    break;
+                case "chime":
+                    r.Tone(Sine, 1046, 0, 0.7f, 0.2f, 0.004f);
+                    r.Tone(Sine, 784, 0.32f, 0.9f, 0.2f, 0.004f);
+                    break;
+                case "door": r.Noise(0, 0.6f, 0.08f, BP, 400, 0.7f, 1200); break;
+                case "notify":
+                    r.Tone(Sine, 880, 0, 0.15f, 0.15f);
+                    r.Tone(Sine, 1318, 0.1f, 0.25f, 0.15f);
+                    break;
+                case "warn":
+                    r.Tone(Tri, 740, 0, 0.18f, 0.2f);
+                    r.Tone(Tri, 554, 0.2f, 0.3f, 0.2f);
+                    break;
+                case "success":
+                {
+                    float[] f = { 523, 659, 784, 1046 };
+                    for (int i = 0; i < f.Length; i++) r.Tone(Sine, f[i], i * 0.07f, 0.35f, 0.16f);
+                    break;
+                }
+                case "levelup":
+                {
+                    float[] f = { 523, 659, 784, 1046, 1318, 1568 };
+                    for (int i = 0; i < f.Length; i++)
+                    {
+                        r.Tone(Tri, f[i], i * 0.09f, 0.5f, 0.16f);
+                        r.Tone(Sine, f[i] * 2, i * 0.09f, 0.3f, 0.05f);
+                    }
+                    r.Tone(Sine, 2093, 0.6f, 1.2f, 0.12f);
+                    break;
+                }
+                case "trash":
+                    r.Noise(0, 0.35f, 0.3f, BP, 2500, 0.6f, 900);
+                    r.Tone(Sine, 140, 0.1f, 0.2f, 0.3f, 0.003f, 60);
+                    break;
+                case "mop": r.Noise(0, 0.45f, 0.18f, BP, 900, 0.5f, 1800); break;
+                case "spray": r.Noise(0, 0.3f, 0.15f, HP, 5000); break;
+                case "horn":
+                    r.Tone(Saw, 311, 0, 0.5f, 0.15f, 0.02f);
+                    r.Tone(Saw, 392, 0, 0.5f, 0.12f, 0.02f);
+                    break;
+                case "reverse":
+                    for (int i = 0; i < 4; i++) r.Tone(Square, 1050, i * 0.5f, 0.25f, 0.08f);
+                    break;
+                case "step": r.Noise(0, 0.06f, 0.08f + r.Rand01() * 0.03f, LP, 700 + r.Rand01() * 400); break;
+                case "repair":
+                    for (int i = 0; i < 3; i++)
+                    {
+                        r.Noise(i * 0.16f, 0.08f, 0.25f, BP, 3000, 3);
+                        r.Tone(Square, 300 + r.Rand01() * 200, i * 0.16f, 0.06f, 0.06f);
+                    }
+                    break;
+                case "buzz": r.Tone(Saw, 110, 0, 0.6f, 0.12f); break;
+                case "alarm":
+                    for (int i = 0; i < 6; i++) r.Tone(Square, i % 2 == 1 ? 880 : 660, i * 0.18f, 0.17f, 0.12f);
+                    break;
+                case "unlock":
+                {
+                    r.Noise(0, 0.08f, 0.3f, HP, 2000);
+                    float[] f = { 392, 523, 659, 784 };
+                    for (int i = 0; i < f.Length; i++) r.Tone(Tri, f[i], 0.05f + i * 0.06f, 0.4f, 0.15f);
+                    break;
+                }
+                case "coffee":
+                    r.Noise(0, 1.4f, 0.12f, BP, 600, 0.4f, 300);
+                    r.Tone(Sine, 1200, 1.4f, 0.3f, 0.1f);
+                    break;
+                case "flush": r.Noise(0, 1.6f, 0.25f, LP, 1800, 0.6f, 300); break;
+                case "scrubber": r.Noise(0, 0.5f, 0.12f, LP, 300, 0.7f); break;
+            }
+            seed = r.seed;
+            // trim the silent tail
+            int n = Mathf.Min(buf.Length, r.end + 64);
+            while (n > 1 && Mathf.Abs(buf[n - 1]) < 1e-4f) n--;
+            var data = new float[Mathf.Max(1, n)];
+            Array.Copy(buf, data, data.Length);
+            var clip = AudioClip.Create("sfx_" + name, data.Length, 1, CLIP_RATE, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
+
+        /// <summary>Offline mixing of voices into a buffer (times in seconds from the start).</summary>
+        sealed class Recipe
+        {
+            readonly float[] buf;
+            readonly int sr;
+            public uint seed;
+            public int end;
+            readonly Voice v = new Voice();
+
+            public Recipe(float[] buf, int sr, uint seed) { this.buf = buf; this.sr = sr; this.seed = seed == 0 ? 1u : seed; }
+
+            public float Rand01() => (NoiseRng.Next(ref seed) + 1) * 0.5f;
+
+            public void Tone(Wave w, float freq, float t0, float dur, float vol, float attack = 0.005f, float freqEnd = -1)
+            {
+                v.Tone(sr, w, freq, dur, vol, attack, freqEnd);
+                Mix(t0);
+            }
+
+            public void Noise(float t0, float dur, float vol, Filter type, float freq, float q = 1, float freqEnd = -1)
+            {
+                v.Noise(sr, type, freq, q, dur, vol, freqEnd);
+                Mix(t0);
+            }
+
+            void Mix(float t0)
+            {
+                int i = Mathf.RoundToInt(t0 * sr);
+                while (v.on && i < buf.Length)
+                {
+                    buf[i] += v.Next(ref seed);
+                    i++;
+                }
+                end = Mathf.Max(end, i);
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------------- synthesis building blocks
+    enum Wave { Sine, Square, Saw, Triangle }
+    enum Filter { Low, High, Band }
+
+    static class NoiseRng
+    {
+        /// <summary>xorshift32: white noise in -1..1.</summary>
+        public static float Next(ref uint s)
+        {
+            s ^= s << 13;
+            s ^= s >> 17;
+            s ^= s << 5;
+            return (s >> 8) * (2f / 16777216f) - 1f;
+        }
+    }
+
+    /// <summary>A second-order filter with the Web Audio coefficients (low/high-pass Q in dB, band-pass Q linear).</summary>
+    sealed class Biquad
+    {
+        float b0, b1, b2, a1, a2, x1, x2, y1, y2;
+
+        public void Set(Filter type, float freq, float q, float sr)
+        {
+            float w0 = 2 * Mathf.PI * Mathf.Clamp(freq, 10, sr * 0.49f) / sr;
+            float cw = Mathf.Cos(w0), sw = Mathf.Sin(w0);
+            float nb0, nb1, nb2, na0, na1, na2;
+            if (type == Filter.Band)
+            {
+                float alpha = sw / (2 * Mathf.Max(0.0001f, q));
+                nb0 = alpha; nb1 = 0; nb2 = -alpha;
+                na0 = 1 + alpha; na1 = -2 * cw; na2 = 1 - alpha;
+            }
+            else
+            {
+                float alpha = sw / (2 * Mathf.Pow(10, q / 20));
+                if (type == Filter.Low) { nb0 = (1 - cw) / 2; nb1 = 1 - cw; nb2 = (1 - cw) / 2; }
+                else { nb0 = (1 + cw) / 2; nb1 = -(1 + cw); nb2 = (1 + cw) / 2; }
+                na0 = 1 + alpha; na1 = -2 * cw; na2 = 1 - alpha;
+            }
+            b0 = nb0 / na0; b1 = nb1 / na0; b2 = nb2 / na0; a1 = na1 / na0; a2 = na2 / na0;
+        }
+
+        public void Reset() { x1 = x2 = y1 = y2 = 0; }
+
+        public float Process(float x)
+        {
+            float y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+            x2 = x1; x1 = x; y2 = y1; y1 = y;
+            return y;
+        }
+    }
+
+    /// <summary>One sound: an oscillator, an FM electric piano note or a noise burst, with the Web Audio style
+    /// envelope (exponential rise from 0.0001 to the volume, then down to 0.0001 at the end) and optional glide.</summary>
+    sealed class Voice
+    {
+        public bool on;
+        int kind; // 0 tone, 1 e-piano, 2 noise
+        Wave wave;
+        Filter ftype;
+        float q, sr, f, fk, mg, mgk, env, k1, k2;
+        double ph, ph2;
+        int n, nAtk, nDur, nEnd;
+        readonly Biquad bq = new Biquad();
+
+        void Envelope(float vol, float attack, float dur)
+        {
+            vol = Mathf.Max(0.00011f, vol);
+            nAtk = Mathf.Max(1, Mathf.RoundToInt(attack * sr));
+            nDur = Mathf.Max(nAtk + 1, Mathf.RoundToInt(dur * sr));
+            nEnd = nDur + Mathf.RoundToInt(0.05f * sr);
+            env = 0.0001f;
+            k1 = Mathf.Pow(vol / 0.0001f, 1f / nAtk);
+            k2 = Mathf.Pow(0.0001f / vol, 1f / (nDur - nAtk));
+            n = 0;
+            ph = ph2 = 0;
+            on = true;
+        }
+
+        public void Tone(float rate, Wave w, float freq, float dur, float vol, float attack = 0.005f, float freqEnd = -1)
+        {
+            sr = rate;
+            kind = 0;
+            wave = w;
+            f = freq;
+            Envelope(vol, attack, dur);
+            fk = freqEnd > 0 ? Mathf.Pow(Mathf.Max(20, freqEnd) / freq, 1f / nDur) : 1;
+        }
+
+        public void EPiano(float rate, float freq, float dur, float vol)
+        {
+            sr = rate;
+            kind = 1;
+            f = freq;
+            Envelope(vol, 0.01f, dur);
+            mg = freq * 0.6f;
+            mgk = Mathf.Pow(0.05f / 0.6f, 1f / nDur);
+        }
+
+        public void Noise(float rate, Filter type, float freq, float qv, float dur, float vol, float freqEnd = -1)
+        {
+            sr = rate;
+            kind = 2;
+            ftype = type;
+            q = qv;
+            f = freq;
+            Envelope(vol, 0.01f, dur);
+            fk = freqEnd > 0 ? Mathf.Pow(freqEnd / freq, 1f / nDur) : 1;
+            bq.Reset();
+            bq.Set(type, f, q, sr);
+        }
+
+        static float Blep(float t, float dt)
+        {
+            if (t < dt) { t /= dt; return t + t - t * t - 1; }
+            if (t > 1 - dt) { t = (t - 1) / dt; return t * t + t + t + 1; }
+            return 0;
+        }
+
+        static float Osc(Wave w, double phase, float dt)
+        {
+            float p = (float)phase;
+            switch (w)
+            {
+                case Wave.Square:
+                {
+                    float v = p < 0.5f ? 1 : -1;
+                    float p2 = p + 0.5f;
+                    if (p2 >= 1) p2 -= 1;
+                    return v + Blep(p, dt) - Blep(p2, dt);
+                }
+                case Wave.Saw: return 2 * p - 1 - Blep(p, dt);
+                case Wave.Triangle: return p < 0.5f ? 4 * p - 1 : 3 - 4 * p;
+                default: return (float)Math.Sin(2 * Math.PI * phase);
+            }
+        }
+
+        public float Next(ref uint seed)
+        {
+            float s;
+            if (kind == 2)
+            {
+                if (fk != 1 && (n & 15) == 0 && n < nDur) bq.Set(ftype, f * Mathf.Pow(fk, n), q, sr);
+                s = bq.Process(NoiseRng.Next(ref seed));
+            }
+            else if (kind == 1)
+            {
+                float m = (float)Math.Sin(2 * Math.PI * ph2) * mg;
+                ph2 += 2 * f / sr;
+                if (ph2 >= 1) ph2 -= Math.Floor(ph2);
+                if (n < nDur) mg *= mgk;
+                ph += (f + m) / sr;
+                if (ph >= 1 || ph < 0) ph -= Math.Floor(ph);
+                s = (float)Math.Sin(2 * Math.PI * ph);
+            }
+            else
+            {
+                float dt = f / sr;
+                s = Osc(wave, ph, dt);
+                ph += dt;
+                if (ph >= 1) ph -= Math.Floor(ph);
+                if (n < nDur) f *= fk;
+            }
+            s *= env;
+            if (n < nAtk) env *= k1;
+            else if (n < nDur) env *= k2;
+            else env = 0.0001f;
+            n++;
+            if (n >= nEnd) on = false;
+            return s;
+        }
+    }
+
+    /// <summary>The ambience loops and the procedural music, generated on the audio thread.</summary>
+    public class LiveAudio : MonoBehaviour
+    {
+        public static readonly string[] Loops = { "crowd", "hum", "street", "rain", "engine", "scrubber" };
+        public volatile float sfx = 0.8f, music = 0.35f;
+        public volatile bool musicOn;
+        public readonly float[] target = new float[6];
+        readonly float[] cur = new float[6];
+        volatile int rate = 48000;
+        uint seed = 0x2545F491u;
+
+        sealed class NoiseLayer { public readonly Biquad f = new Biquad(); public Filter type; public float freq, q, vol, lfoRate, lfoDepth; public double lfoPh; }
+        sealed class ToneLayer { public Wave wave; public float freq, vol; public double ph; }
+        sealed class Loop { public NoiseLayer[] noise; public ToneLayer[] tones; }
+        Loop[] loops;
+
+        // music
+        readonly Voice[] voices = new Voice[40];
+        double clock, nextNote;
+        int step;
+        float musicGain;
+        bool sequencing;
+        readonly System.Random mrng = new System.Random(7);
+        static readonly int[][] ProgA = { new[] { 60, 64, 67 }, new[] { 57, 60, 64 }, new[] { 53, 57, 60 }, new[] { 55, 59, 62 } };
+        static readonly int[][] ProgB = { new[] { 60, 64, 67 }, new[] { 52, 55, 59 }, new[] { 53, 57, 60 }, new[] { 55, 59, 62 } };
+        static readonly int[] Pent = { 72, 74, 76, 79, 81, 84 };
+        readonly int[] choices = new int[6];
+
+        static NoiseLayer N(Filter t, float f, float q, float vol, float lfoRate = 0, float lfoDepth = 0) =>
+            new NoiseLayer { type = t, freq = f, q = q, vol = vol, lfoRate = lfoRate, lfoDepth = lfoDepth };
+        static ToneLayer T(Wave w, float f, float vol) => new ToneLayer { wave = w, freq = f, vol = vol };
+
+        void Awake()
+        {
+            for (int i = 0; i < voices.Length; i++) voices[i] = new Voice();
+            loops = new[]
+            {
+                new Loop { noise = new[] { N(Filter.Band, 450, 0.9f, 0.35f, 0.7f, 0.12f), N(Filter.Band, 1100, 1.2f, 0.12f, 1.3f, 0.06f) }, tones = new ToneLayer[0] },
+                new Loop { noise = new[] { N(Filter.Low, 200, 0.5f, 0.05f) }, tones = new[] { T(Wave.Sine, 58, 0.25f), T(Wave.Sine, 117, 0.08f) } },
+                new Loop { noise = new[] { N(Filter.Low, 380, 0.4f, 0.35f, 0.08f, 0.15f) }, tones = new ToneLayer[0] },
+                new Loop { noise = new[] { N(Filter.High, 1600, 0.3f, 0.3f), N(Filter.Band, 5000, 0.5f, 0.12f, 6, 0.05f) }, tones = new ToneLayer[0] },
+                new Loop { noise = new[] { N(Filter.Low, 250, 0.8f, 0.3f) }, tones = new[] { T(Wave.Saw, 42, 0.12f), T(Wave.Saw, 63, 0.06f) } },
+                new Loop { noise = new[] { N(Filter.Low, 600, 0.6f, 0.25f) }, tones = new[] { T(Wave.Saw, 75, 0.07f) } },
+            };
+            SetRate(rate);
+        }
+
+        /// <summary>The output sample rate (read on the main thread).</summary>
+        public void SetRate(int r)
+        {
+            rate = r > 0 ? r : 48000;
+            if (loops == null) return;
+            foreach (var l in loops)
+                foreach (var nl in l.noise) nl.f.Set(nl.type, nl.freq, nl.q, rate);
+        }
+
+        static float Osc(Wave w, double p)
+        {
+            switch (w)
+            {
+                case Wave.Saw: return (float)(2 * p - 1);
+                default: return (float)Math.Sin(2 * Math.PI * p);
+            }
+        }
+
+        void OnAudioFilterRead(float[] data, int channels)
+        {
+            if (loops == null) return;
+            float sr = rate;
+            float smooth = 1 - Mathf.Exp(-1f / (0.4f * sr));
+            float ambGain = sfx * 0.6f, musGain = music * 0.45f;
+            bool wantMusic = musicOn && music > 0.001f;
+            int frames = data.Length / channels;
+            for (int fi = 0; fi < frames; fi++)
+            {
+                float amb = 0;
+                for (int li = 0; li < loops.Length; li++)
+                {
+                    float c = cur[li] + (target[li] - cur[li]) * smooth;
+                    cur[li] = c;
+                    if (c < 1e-5f) continue;
+                    var l = loops[li];
+                    float v = 0;
+                    foreach (var nl in l.noise)
+                    {
+                        float g = nl.vol;
+                        if (nl.lfoRate > 0)
+                        {
+                            g += nl.lfoDepth * (float)Math.Sin(2 * Math.PI * nl.lfoPh);
+                            nl.lfoPh += nl.lfoRate / sr;
+                            if (nl.lfoPh >= 1) nl.lfoPh -= 1;
+                        }
+                        v += nl.f.Process(NoiseRng.Next(ref seed)) * g;
+                    }
+                    foreach (var tl in l.tones)
+                    {
+                        v += Osc(tl.wave, tl.ph) * tl.vol;
+                        tl.ph += tl.freq / sr;
+                        if (tl.ph >= 1) tl.ph -= 1;
+                    }
+                    amb += v * c;
+                }
+                float mus = 0;
+                musicGain += ((wantMusic ? 1f : 0f) - musicGain) * smooth;
+                if (wantMusic && !sequencing)
+                {
+                    sequencing = true;
+                    nextNote = clock + 0.1;
+                    step = 0;
+                }
+                if (sequencing)
+                {
+                    if (!wantMusic && musicGain < 1e-4f)
+                    {
+                        sequencing = false;
+                        foreach (var vo in voices) vo.on = false;
+                    }
+                    else
+                    {
+                        if (wantMusic && clock >= nextNote)
+                        {
+                            Schedule(sr);
+                            nextNote += 60.0 / 96 / 2;
+                            step++;
+                        }
+                        foreach (var vo in voices) if (vo.on) mus += vo.Next(ref seed);
+                        mus *= musicGain;
+                    }
+                }
+                clock += 1.0 / sr;
+                float s = amb * ambGain + mus * musGain;
+                for (int ch = 0; ch < channels; ch++) data[fi * channels + ch] += s;
+            }
+        }
+
+        Voice FreeVoice()
+        {
+            foreach (var v in voices) if (!v.on) return v;
+            return null;
+        }
+
+        static float Mf(int n) => 440f * Mathf.Pow(2, (n - 69) / 12f);
+        float R() => (float)mrng.NextDouble();
+
+        /// <summary>One eighth note of the store music: I-vi-IV-V / I-iii-IV-V in C, soft e-piano chords, bass,
+        /// a pentatonic melody and light percussion (the web game's sequencer).</summary>
+        void Schedule(float sr)
+        {
+            float stepDur = 60f / 96 / 2;
+            int s = step % 8;
+            int chordIdx = step / 8 % 4;
+            var prog = step / 32 % 2 == 0 ? ProgA : ProgB;
+            var chord = prog[chordIdx];
+            if (s == 0)
+            {
+                foreach (int nn in chord) FreeVoice()?.EPiano(sr, Mf(nn), stepDur * 7.5f, 0.05f);
+                FreeVoice()?.Tone(sr, Wave.Sine, Mf(chord[0] - 24), stepDur * 3.5f, 0.16f, 0.02f);
+            }
+            if (s == 4) FreeVoice()?.Tone(sr, Wave.Sine, Mf(chord[0] - 24 + (R() < 0.5f ? 7 : 12)), stepDur * 3.5f, 0.12f, 0.02f);
+            if (s % 2 == 1 || R() < 0.25f)
+            {
+                int nc = 0;
+                foreach (int p in Pent)
+                {
+                    bool inChord = false;
+                    foreach (int c in chord) if ((p - c) % 12 == 0) inChord = true;
+                    if (inChord || R() < 0.3f) choices[nc++] = p;
+                }
+                if (R() < 0.65f && nc > 0) FreeVoice()?.EPiano(sr, Mf(choices[mrng.Next(nc)]), stepDur * 1.8f, 0.035f);
+            }
+            if (s % 2 == 0) FreeVoice()?.Noise(sr, Filter.High, 8000, 1, 0.04f, 0.035f);
+            if (s == 0 || s == 4) FreeVoice()?.Tone(sr, Wave.Sine, 95, 0.18f, 0.15f, 0.002f, 45);
+            if (s == 2 || s == 6) FreeVoice()?.Noise(sr, Filter.Band, 1800, 0.8f, 0.09f, 0.05f);
+        }
+    }
+}

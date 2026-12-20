@@ -55,6 +55,7 @@ namespace Supermarket
             if (S.level < e.level)
             {
                 Toasts.Show($"Expansion requires level {e.level}", ToastKind.Bad, 3, "🔒");
+                GameAudio.Play("error");
                 return;
             }
             int buildMin = 120 + index * 15;
@@ -68,6 +69,7 @@ namespace Supermarket
                     if (doneMin >= 24 * 60) { doneMin -= 24 * 60; doneDay++; }
                     S.raw.Set("construction", JNode.Obj().Set("index", JNode.Of(index)).Set("doneDay", JNode.Of(doneDay)).Set("doneMin", JNode.Of(doneMin)));
                     RebuildStore();
+                    GameAudio.Play("unlock");
                     Toasts.Show($"Builders are on it! The expansion is ready {ReadyText()} (or when the day ends).", ToastKind.Good, 5, "🏗️");
                     started?.Invoke();
                     Ads.Break("expansion");
@@ -103,6 +105,7 @@ namespace Supermarket
                 if (!S.plots.Contains(k)) S.plots.Add(k);
             }
             RebuildStore();
+            GameAudio.Play("levelup");
             int tierAfter = L.TierFor(S.plots.Count);
             if (tierAfter > tierBefore) Toasts.Show($"Construction finished! Your store is now a {L.TierName(S.plots.Count)}!", ToastKind.Good, 6, "🏪");
             else Toasts.Show("Construction finished! More room for shelves.", ToastKind.Good, 5, "🏗️");
@@ -133,6 +136,7 @@ namespace Supermarket
             if (why != null)
             {
                 Toasts.Show(why, ToastKind.Bad, 3, "🔒");
+                if (S.level < r.level) GameAudio.Play("error");
                 return;
             }
             Dialogs.Confirm($"Unlock {r.name}", $"{r.desc}\n\nCost: {Util.Money(r.cost, 0)}", "UNLOCK", () =>
@@ -141,6 +145,7 @@ namespace Supermarket
                 S.rooms.Add(id);
                 if (id == "office" && !S.rooms.Contains("corridor")) S.rooms.Add("corridor");
                 RebuildStore();
+                GameAudio.Play("unlock");
                 Toasts.Show($"{r.name} unlocked!", ToastKind.Good, 3, "🔓");
                 g.eco.AddXP(15);
                 unlocked?.Invoke();

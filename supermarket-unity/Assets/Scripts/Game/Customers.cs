@@ -862,6 +862,7 @@ namespace Supermarket
             {
                 c.mood += 2;
                 if (r.f.def.id == "promo_stand" || Promo(p.id) > 0) c.mood += 1;
+                GameAudio.Play("pop", r.slot.centerWeb, 0.35f);
                 if (r.f.def.coolTarget.HasValue && r.f.s.raw != null && r.f.s.raw["dirt"].F() > 0.5f)
                 {
                     c.mood -= 2;
@@ -989,6 +990,7 @@ namespace Supermarket
             PutBack(c);
             c.agent.Stop();
             c.SetState(CState.Caught);
+            GameAudio.Play("alarm", c.agent.pos, 0.7f);
             c.agent.human.Play("talk", 0.3f);
             c.Think("😳", 2.5f);
             Toasts.Show(byPlayer ? "You stopped a shoplifter! Items recovered." : "Security caught a shoplifter!", ToastKind.Good, 3, "🚨");

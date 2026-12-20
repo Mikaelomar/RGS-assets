@@ -564,6 +564,7 @@ namespace Supermarket
                         if (sp != null)
                         {
                             g.cleaning.RemoveSpill(sp.uid);
+                            GameAudio.Play("success", t.point, 0.6f);
                             Toasts.Show("Spill cleaned up!", ToastKind.Good, 2, "✨");
                             GainXP(4, t.point);
                         }
@@ -677,7 +678,7 @@ namespace Supermarket
             if (st == null) return;
             switch (mode)
             {
-                case "place": PlaceOne(r); return;
+                case "place": PlaceOne(r, kind); return;
                 case "take": TakeOne(r); return;
                 case "remove":
                     if (kind != ActKind.Tap) return;
@@ -685,6 +686,7 @@ namespace Supermarket
                     int n = g.shelves.RemoveExpired(r);
                     if (n <= 0) return;
                     S.AddStat("wasted", n);
+                    GameAudio.Play("trash", r.slot.centerWeb);
                     Toasts.Show($"Removed {n} expired {name}");
                     GainXP(2, r.slot.centerWeb);
                     return;
@@ -694,15 +696,20 @@ namespace Supermarket
             }
         }
 
-        void PlaceOne(SlotRef r)
+        void PlaceOne(SlotRef r, ActKind kind)
         {
             if (carry == null || !carry.IsProductBox || carry.s.count <= 0) return;
             var p = carry.def;
-            if (!g.shelves.CanPlace(r, p.id, out _)) return;
+            if (!g.shelves.CanPlace(r, p.id, out _))
+            {
+                if (kind == ActKind.Tap) GameAudio.Play("error");
+                return;
+            }
             int n = g.shelves.Place(r, p.id, 1, carry.s.exp);
             if (n <= 0) return;
             carry.s.count -= n;
             g.boxes.RefreshContents(carry);
+            GameAudio.Play("pop", r.slot.centerWeb, 0.8f);
             GainXP(0.25f);
             if (carry.s.count <= 0) Toasts.Show("Box empty! Throw it in the trash or recycling.", ToastKind.Info, 2);
         }
@@ -720,6 +727,7 @@ namespace Supermarket
             carry.s.exp = carry.s.count > 0 && carry.s.exp > 0 && exps[0] > 0 ? Mathf.Min(carry.s.exp, exps[0]) : exps[0];
             carry.s.count += 1;
             g.boxes.RefreshContents(carry);
+            GameAudio.Play("pop", r.slot.centerWeb, 0.6f);
         }
 
         void ActFurn(FurnRT f, ActKind kind)
@@ -734,6 +742,7 @@ namespace Supermarket
                 s.broken = false;
                 s.cond = 100;
                 g.furniture.UpdateGlow(f);
+                GameAudio.Play("success", center);
                 Toasts.Show($"{f.def.name} repaired!", ToastKind.Good);
                 GainXP(10, center);
                 return;
@@ -742,6 +751,7 @@ namespace Supermarket
             if (c == null && kind == ActKind.Hold && f.def.coolTarget.HasValue && RawF(s, "dirt") > 0.35f)
             {
                 SetRaw(s, "dirt", 0);
+                GameAudio.Play("success", center, 0.6f);
                 GainXP(2, center);
                 return;
             }
@@ -752,6 +762,7 @@ namespace Supermarket
                     {
                         S.stats["hasMop"] = 1;
                         SetTool(S.player.tool == "mop" ? "none" : "mop");
+                        GameAudio.Play("pickup", center);
                         if (S.player.tool == "mop") Toasts.Show("Mop ready! Hold E on spills or a dirty floor. The MOP button switches tools.", ToastKind.Info, 3.5f, "🧹");
                     }
                     return;
@@ -763,6 +774,7 @@ namespace Supermarket
                     if (c == null && kind == ActKind.Hold && g.cleaning != null)
                     {
                         g.cleaning.SetWc(s.room == "custwc" ? "cust" : "staff", 0);
+                        GameAudio.Play("flush", center);
                         Toasts.Show("The restroom is sparkling clean!", ToastKind.Good, 2, "✨");
                         GainXP(4, center);
                     }
@@ -772,15 +784,22 @@ namespace Supermarket
                     float fill = RawF(s, "fill");
                     if (c != null && kc == "box" && c.s.count <= 0 && kind == ActKind.Tap)
                     {
-                        if (fill >= 10) return;
+                        if (fill >= 10)
+                        {
+                            GameAudio.Play("error");
+                            Toasts.Show("The bin is full: empty it first", ToastKind.Bad);
+                            return;
+                        }
                         SetRaw(s, "fill", fill + 1);
                         DestroyCarry();
+                        GameAudio.Play("trash", center);
                         GainXP(1, center);
                     }
                     else if (c != null && kc == "litter" && kind == ActKind.Tap)
                     {
                         SetRaw(s, "fill", Mathf.Min(10, fill + 0.25f));
                         DestroyCarry();
+                        GameAudio.Play("trash", center);
                         GainXP(1, center);
                     }
                     else if (c != null && kc == "box" && c.s.count > 0 && kind == ActKind.Hold)
@@ -789,12 +808,14 @@ namespace Supermarket
                         S.AddStat("wasted", c.s.count);
                         SetRaw(s, "fill", Mathf.Min(10, fill + 1));
                         DestroyCarry();
+                        GameAudio.Play("trash", center);
                         Toasts.Show($"Threw away {name}", ToastKind.Bad);
                     }
                     else if (c == null && fill > 0 && kind == ActKind.Tap)
                     {
                         SetRaw(s, "fill", 0);
                         SpawnCarry("trash");
+                        GameAudio.Play("trash", center);
                         Toasts.Show("Take the trash bag to a dumpster (outside)");
                     }
                     return;
@@ -805,6 +826,7 @@ namespace Supermarket
                     {
                         float v = Data.Cfg("recyclingPerBox", 0.1f) * (f.def.interact == "baler" ? 3 : 1);
                         DestroyCarry();
+                        GameAudio.Play("trash", center);
                         g.eco.Earn(v, "recycling", center);
                         GainXP(1.5f, center);
                     }
@@ -813,6 +835,7 @@ namespace Supermarket
                     if (c != null && kind == ActKind.Tap && (kc == "trash" || kc == "litter" || (kc == "box" && c.s.count <= 0)))
                     {
                         DestroyCarry();
+                        GameAudio.Play("drop", center);
                         GainXP(2, center);
                     }
                     return;
@@ -832,6 +855,7 @@ namespace Supermarket
                     if (c == null && kind == ActKind.Tap && g.eco.Pay(1, "coffee"))
                     {
                         S.energy = Mathf.Min(100, S.energy + 30);
+                        GameAudio.Play("coffee", center);
                         Floaties.Add(center, "+30 energy", Gold);
                     }
                     return;
@@ -839,6 +863,7 @@ namespace Supermarket
                     if (c == null && kind == ActKind.Tap && g.eco.Pay(2, "coffee"))
                     {
                         S.energy = Mathf.Min(100, S.energy + 15);
+                        GameAudio.Play("drop", center, 0.5f);
                         Floaties.Add(center, "+15 energy", Gold);
                     }
                     return;
@@ -857,6 +882,15 @@ namespace Supermarket
                     if (cleaned > 0) GainXP(cleaned * 6);
                 }
                 S.energy = Mathf.Max(0, S.energy - dt * 0.1f);
+                if (Random.value < dt * 2.2f) GameAudio.Play("mop", t.point, 0.6f);
+            }
+            // repairing, wiping fridge glass, cleaning the restroom
+            if (t.t == TK.Furn && carry == null && Random.value < dt * 3)
+            {
+                var fs = t.f.s;
+                bool scrub = (t.f.def.interact == "toilet" || t.f.def.interact == "sink") && g.cleaning != null;
+                if (fs.broken || (t.f.def.coolTarget.HasValue && RawF(fs, "dirt") > 0.35f) || scrub)
+                    GameAudio.Play(fs.broken ? "repair" : "spray", FurnBounds(t.f).center, 0.5f);
             }
             if (t.t == TK.Furn && t.f.def.interact == "sofa" && carry == null)
             {
@@ -883,6 +917,7 @@ namespace Supermarket
             carry = b;
             g.boxes.Hold(b, g.player.holder);
             S.player.carry = b.s.uid;
+            if (!silent) GameAudio.Play("pickup");
         }
 
         void FreeRackSpot(BoxRT b)
@@ -908,6 +943,7 @@ namespace Supermarket
             carry = null;
             S.player.carry = 0;
             g.boxes.Release(b, pos, new Vector3(fwd.x * 0.4f, 0, fwd.z * 0.4f), g.player.yaw);
+            GameAudio.Play("drop", pos, 0.6f);
         }
 
         /// <summary>A drop position that is not inside a wall, a shelf or another box: moves back towards the player.</summary>
@@ -939,6 +975,7 @@ namespace Supermarket
             b.s.rackF = f.s.uid;
             b.s.rackSpot = spot;
             g.boxes.PlaceAt(b, f.world.MultiplyPoint3x4(f.def.rackSpots[spot]), f.s.ry, true);
+            GameAudio.Play("thud", f.world.MultiplyPoint3x4(f.def.rackSpots[spot]), 0.6f);
             GainXP(1);
         }
 
@@ -1120,9 +1157,11 @@ namespace Supermarket
             if (why != null)
             {
                 Toasts.Show(why, ToastKind.Bad);
+                GameAudio.Play("error");
                 return;
             }
             g.AddFurniture(g.NewFurnitureState(def.id, pos.x, pos.z, ry));
+            GameAudio.Play("thud");
             DestroyCarry();
             Toasts.Show($"{def.name} assembled!", ToastKind.Good);
             GainXP(5);

@@ -166,12 +166,14 @@ namespace Supermarket
         }
 
         /// <summary>A rounded button; returns true when tapped. Disabled buttons are greyed out and never fire.</summary>
-        public static bool Button(Rect r, string label, Color bg, float css = 18, bool enabled = true, Color? fg = null)
+        public static bool Button(Rect r, string label, Color bg, float css = 18, bool enabled = true, Color? fg = null, string sound = "click")
         {
             Fill(new Rect(r.x, r.y + 3 * s, r.width, r.height), new Color(0, 0, 0, 0.22f), 10);
             Fill(r, enabled ? bg : Color.Lerp(bg, Grey, 0.7f), 10);
             Text(r, label, css, TextAnchor.MiddleCenter, fg ?? Color.white, false, false);
-            return enabled && Tapped(r);
+            if (!enabled || !Tapped(r)) return false;
+            if (sound != null) GameAudio.Play(sound);
+            return true;
         }
 
         // ------------------------------------------------------------------ scrolling groups

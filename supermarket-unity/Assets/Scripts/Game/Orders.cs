@@ -57,6 +57,7 @@ namespace Supermarket
             if (!g.eco.CanAfford(goods + fee))
             {
                 Toasts.Show("Not enough money for this order", ToastKind.Bad);
+                GameAudio.Play("error");
                 return false;
             }
             double furnCost = Util.R2(goods - stockCost);
@@ -71,6 +72,7 @@ namespace Supermarket
             o.lines.AddRange(lines);
             S.orders.Add(o);
             timers[o.uid] = express ? REAL_SEC_EXPRESS : REAL_SEC_STANDARD;
+            GameAudio.Play("chaching");
             Toasts.Show($"Order placed! The truck arrives in ~{(express ? "a few seconds" : "half a minute")}.", ToastKind.Good);
             return true;
         }
@@ -114,6 +116,15 @@ namespace Supermarket
                 }
             }
             for (int i = trucks.Count - 1; i >= 0; i--) UpdateTruck(trucks[i], dt);
+            // the engine rumble of the nearest delivery truck
+            float eng = 0;
+            var pp = g.player.WebXZ;
+            foreach (var tr in trucks)
+            {
+                float dx = tr.x - pp.x, dz = Data.street.laneNear - pp.y;
+                eng = Mathf.Max(eng, Mathf.Clamp01(1 - Mathf.Sqrt(dx * dx + dz * dz) / 30));
+            }
+            GameAudio.SetLoop("engine", eng * 0.6f);
         }
 
         /// <summary>Truck positions (web x, z) that street traffic must not drive through.</summary>
@@ -205,6 +216,7 @@ namespace Supermarket
                 for (int i = 0; i < l.qty; i++) tr.queue.Enqueue(new OrderLine { pid = l.pid, fid = l.fid, qty = 1 });
             tr.root.position = WS.U(tr.x, Data.street.roadY, Data.street.laneNear);
             trucks.Add(tr);
+            GameAudio.Play("horn", new Vector3(Data.layout.deliverySpot.x, 0, 8), 0.6f);
         }
 
         void UpdateTruck(Truck tr, float dt)
@@ -223,6 +235,7 @@ namespace Supermarket
                     tr.x = stopX;
                     tr.phase = "unload";
                     tr.t = 0;
+                    GameAudio.Play("reverse", new Vector3(tr.x, 0, 8), 0.4f);
                 }
             }
             else if (tr.phase == "unload")
@@ -287,6 +300,7 @@ namespace Supermarket
                 var bs = new BoxState { uid = uid, pid = "apple", count = 0, exp = 0, x = x, y = 1.4f, z = z, ry = Random.Range(-0.2f, 0.2f), kind = "furniture", furn = item.fid };
                 g.AddBox(bs, new Vector3(0, 0.5f, -1.0f));
             }
+            GameAudio.Play("thud", new Vector3(x, 0, z), 0.7f);
         }
 
         /// <summary>Occasionally the supplier sends the wrong product (you keep it, the ordered one is refunded).</summary>

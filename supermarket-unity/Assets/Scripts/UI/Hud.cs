@@ -132,7 +132,7 @@ namespace Supermarket
             UiKit.Panel(openRect, st.open ? UiKit.Green : UiKit.Red);
             UiKit.Text(openRect, StatusText(), 18, TextAnchor.MiddleCenter, Color.white, true);
             UiKit.Block(openRect);
-            if (!modalUi && UiKit.Tapped(openRect)) g.ToggleOpen();
+            if (!modalUi && UiKit.Tapped(openRect)) { GameAudio.Play("click"); g.ToggleOpen(); }
 
             // end of the day
             if (g.CanEndDay)
@@ -176,7 +176,7 @@ namespace Supermarket
             UiKit.Panel(gearRect, UiKit.PillBg);
             for (int i = -1; i <= 1; i++) UiKit.Fill(new Rect(gearRect.center.x - 10 * s, gearRect.center.y + i * 7 * s - 1.5f * s, 20 * s, 3 * s), Color.white, 1.5f);
             UiKit.Block(gearRect);
-            if (UiKit.Tapped(gearRect) && !Dialogs.Open && overlay == null) ToggleMenu();
+            if (UiKit.Tapped(gearRect) && !Dialogs.Open && overlay == null) { GameAudio.Play("click"); ToggleMenu(); }
 
             // manager app (orders, prices)
             appRect = new Rect(right - 56 * s, top + h + 10 * s, 56 * s, 56 * s);
@@ -246,6 +246,7 @@ namespace Supermarket
                         g.eco.Earn(cash, "ads");
                         Toasts.Show($"You got {Util.Money(cash, 0)}!", ToastKind.Good, 2.5f, "💰");
                     }
+                    GameAudio.Play("coins");
                 }), null, "NO THANKS");
         }
 
@@ -318,7 +319,7 @@ namespace Supermarket
                         var r = new Rect(x, safe.yMax - 190 * s - slot * (bh + 10 * s), bw, bh);
                         UiKit.Block(r);
                         actionRects[a.id] = r;
-                        if (UiKit.Button(r, a.label, a.color, 17, a.enabled)) tappedActions.Add(a.id);
+                        if (UiKit.Button(r, a.label, a.color, 17, a.enabled, sound: null)) tappedActions.Add(a.id);
                     }
                 }
                 else
@@ -365,7 +366,7 @@ namespace Supermarket
                 UiKit.Block(runRect);
                 UiKit.Circle(runRect.center, runRect.width / 2, input.runToggle ? UiKit.Hex("#ffb300") : UiKit.PillBg);
                 UiKit.Text(runRect, "RUN", 17, TextAnchor.MiddleCenter, Color.white, true);
-                if (UiKit.Tapped(runRect)) input.runToggle = !input.runToggle;
+                if (UiKit.Tapped(runRect)) { input.runToggle = !input.runToggle; GameAudio.Play("click"); }
             }
         }
 
@@ -568,6 +569,18 @@ namespace Supermarket
                     {
                         st.fov = st.fov >= 90 ? 60 : st.fov + 5;
                         g.player.cam.fieldOfView = st.fov;
+                        SaveSystem.SaveSettings(st);
+                    }, true));
+                    items.Add(($"SOUND EFFECTS: {Mathf.RoundToInt(st.sfx * 100)}%  (tap to change)", UiKit.Blue, () =>
+                    {
+                        st.sfx = st.sfx >= 0.99f ? 0 : Mathf.Min(1, Mathf.Round((st.sfx + 0.2f) * 5) / 5);
+                        GameAudio.SetVolumes(st.sfx, st.music);
+                        SaveSystem.SaveSettings(st);
+                    }, true));
+                    items.Add(($"MUSIC: {Mathf.RoundToInt(st.music * 100)}%  (tap to change)", UiKit.Blue, () =>
+                    {
+                        st.music = st.music >= 0.99f ? 0 : Mathf.Min(1, Mathf.Round((st.music + 0.2f) * 5) / 5);
+                        GameAudio.SetVolumes(st.sfx, st.music);
                         SaveSystem.SaveSettings(st);
                     }, true));
                     items.Add(("BACK", UiKit.Grey, () => menu = Menu.Main, true));

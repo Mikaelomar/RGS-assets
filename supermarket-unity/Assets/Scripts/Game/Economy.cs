@@ -44,6 +44,7 @@ namespace Supermarket
             if (!CanAfford(v))
             {
                 Toasts.Show($"Not enough money (need {Util.Money(v)})", ToastKind.Bad);
+                GameAudio.Play("error");
                 return false;
             }
             return Spend(v, cat);
@@ -84,6 +85,7 @@ namespace Supermarket
                 int reward = LevelReward(S.level);
                 S.money = Util.R2(S.money + reward);
                 S.today.income["levelup"] = Util.R2((S.today.income.TryGetValue("levelup", out var o) ? o : 0) + reward);
+                GameAudio.Play("levelup");
                 LevelUp?.Invoke(S.level);
             }
         }
@@ -116,6 +118,7 @@ namespace Supermarket
             }
             S.open = true;
             S.phase = "open";
+            GameAudio.Play("chime");
             OpenChanged?.Invoke(true);
             return true;
         }
@@ -126,6 +129,7 @@ namespace Supermarket
             S.open = false;
             S.phase = S.minutes >= S.closeHour * 60 ? "night" : "closing";
             Toasts.Show(auto ? "Closing time! The store is now closed." : "Store closed.");
+            GameAudio.Play("chime");
             OpenChanged?.Invoke(false);
         }
 
