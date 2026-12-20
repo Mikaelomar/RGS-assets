@@ -62,6 +62,8 @@ namespace Supermarket
 
         public bool MenuOpen => menu != Menu.None;
 
+        bool AtRegister => g.checkout != null && g.checkout.PlayerAtRegister;
+
         /// <summary>The on-screen action button went down this frame (touch).</summary>
         public bool ActionPressed(string id) => actionRects.TryGetValue(id, out var r) && input.UiPressedIn(r);
 
@@ -74,7 +76,9 @@ namespace Supermarket
             hintTimer -= Time.deltaTime;
             tappedActions.Clear();
             // Esc frees the mouse (GameInput) and opens or closes the menu; Tab opens the manager app
-            if (Input.GetKeyDown(KeyCode.Escape) && overlay == null) ToggleMenu();
+            // (at the register Esc leaves the register instead, see CheckoutSystem)
+            if (AtRegister) { }
+            else if (Input.GetKeyDown(KeyCode.Escape) && overlay == null) ToggleMenu();
             else if (Input.GetKeyDown(KeyCode.Tab) && overlay == null && menu == Menu.None && !Dialogs.Open && g.app != null) g.app.Open();
             if (menu == Menu.NewGame) TypeName();
         }
@@ -176,7 +180,7 @@ namespace Supermarket
 
             // manager app (orders, prices)
             appRect = new Rect(right - 56 * s, top + h + 10 * s, 56 * s, 56 * s);
-            if (!modalUi)
+            if (!modalUi && !AtRegister)
             {
                 UiKit.Circle(appRect.center, appRect.width / 2, UiKit.PillBg);
                 UiKit.Text(appRect, "APP", 16, TextAnchor.MiddleCenter, Color.white, true);
@@ -207,10 +211,11 @@ namespace Supermarket
 
         void DrawWorldUi(Rect safe)
         {
-            // floating "+$" texts
             var cam = g.player != null ? g.player.cam : null;
             if (cam != null)
             {
+                DrawBubbles(cam);
+                // floating "+$" texts
                 foreach (var f in Floaties.items)
                 {
                     float k = f.age / Floaties.LIFE;
@@ -221,6 +226,11 @@ namespace Supermarket
                     UiKit.Text(r, f.text, 20, TextAnchor.MiddleCenter, f.color, true);
                 }
                 UiKit.alpha = 1;
+            }
+            if (AtRegister)
+            {
+                RegisterUi.Draw(g, safe);
+                return;
             }
 
             // crosshair
@@ -325,14 +335,56 @@ namespace Supermarket
             {
                 float a = Mathf.Clamp01(t.age / 0.15f) * Mathf.Clamp01((t.life - t.age) / 0.4f);
                 UiKit.alpha = a;
+                // the icon: given, or the first emoji of the text
+                var parts = Emoji.Parse(t.text);
+                int icon = Emoji.TileOf(t.icon);
+                if (icon < 0) foreach (var p in parts) if (p.icon >= 0) { icon = p.icon; break; }
+                string text = Emoji.Strip(parts).Trim();
+                float ic = icon >= 0 ? 24 * s : 0, gap = icon >= 0 ? 10 * s : 0;
                 float maxW = Mathf.Min(560 * s, safe.width - 40 * s);
-                float tw = Mathf.Min(maxW - 32 * s, UiKit.TextWidth(t.text, 16));
-                float th = UiKit.TextHeight(t.text, 16, tw + 2) + 14 * s;
-                var r = new Rect(Screen.width / 2f - (tw + 32 * s) / 2, y, tw + 32 * s, Mathf.Max(38 * s, th));
+                float tw = Mathf.Min(maxW - 32 * s - ic - gap, UiKit.TextWidth(text, 16));
+                float th = UiKit.TextHeight(text, 16, tw + 2) + 14 * s;
+                float w = tw + ic + gap + 32 * s;
+                var r = new Rect(Screen.width / 2f - w / 2, y, w, Mathf.Max(38 * s, th));
                 Color bg = t.kind == ToastKind.Good ? UiKit.Hex("#1f9e42") : t.kind == ToastKind.Bad ? UiKit.Hex("#c62828") : UiKit.PillBg;
                 UiKit.Panel(r, bg, 12);
-                UiKit.Text(new Rect(r.x + 16 * s, r.y, r.width - 32 * s, r.height), t.text, 16, TextAnchor.MiddleCenter, Color.white, false, true);
+                if (icon >= 0) Emoji.Icon(new Rect(r.x + 14 * s, r.center.y - ic / 2, ic, ic), icon);
+                UiKit.Text(new Rect(r.x + 16 * s + ic + gap, r.y, tw + 2, r.height), text, 16, TextAnchor.MiddleCenter, Color.white, false, true);
                 y += r.height + 8 * s;
+            }
+            UiKit.alpha = 1;
+        }
+
+        /// <summary>Thought and speech bubbles above people's heads (customers' emoji).</summary>
+        void DrawBubbles(Camera cam)
+        {
+            var camPos = cam.transform.position;
+            foreach (var b in Bubbles.items)
+            {
+                var a = b.agent;
+                if (a == null || a.hidden || a.human == null) continue;
+                var head = People.HeadOf(a) + Vector3.up * 0.35f;
+                float dist = Vector3.Distance(camPos, head);
+                if (dist > 16) continue;
+                var sp = cam.WorldToScreenPoint(head);
+                if (sp.z <= 0.2f) continue;
+                float k = Mathf.Clamp(5.5f / Mathf.Max(0.5f, dist), 0.55f, 1.15f);
+                float fadeIn = Mathf.Clamp01(b.age / 0.18f), fadeOut = Mathf.Clamp01((b.life - b.age) / 0.35f);
+                UiKit.alpha = fadeIn * fadeOut * Mathf.Clamp01((16 - dist) / 3f);
+                var parts = Emoji.Parse(b.text);
+                float css = 14 * k, icss = 24 * k;
+                float w = Emoji.Width(parts, css, icss) + 18 * s * k, h = 36 * s * k;
+                float pop = 0.7f + 0.3f * Mathf.Clamp01(b.age / 0.15f);
+                w *= pop;
+                h *= pop;
+                float x = sp.x - w / 2, y = Screen.height - sp.y - h;
+                // the tail: two small dots under the bubble
+                UiKit.Circle(new Vector2(sp.x - 2 * s * k, y + h + 5 * s * k), 4.5f * s * k, Color.white);
+                UiKit.Circle(new Vector2(sp.x - 6 * s * k, y + h + 12 * s * k), 2.5f * s * k, Color.white);
+                var r = new Rect(x, y, w, h);
+                UiKit.Fill(new Rect(r.x, r.y + 2 * s * k, r.width, r.height), new Color(0, 0, 0, 0.18f), 18 * k);
+                UiKit.Fill(r, Color.white, 18 * k);
+                if (pop > 0.95f) Emoji.Draw(r, parts, css, icss, UiKit.Ink, null, TextAnchor.MiddleCenter);
             }
             UiKit.alpha = 1;
         }

@@ -85,15 +85,38 @@ namespace Supermarket
         public static void Text(Rect r, string text, float css, TextAnchor anchor, Color c, bool shadow = false, bool wrap = false, Font f = null)
         {
             if (string.IsNullOrEmpty(text)) return;
+            if (Emoji.MaybeEmoji(text))
+            {
+                // colour emoji come from the icon atlas (one line); wrapped text drops them
+                var parts = Emoji.Parse(text);
+                if (!wrap && !Emoji.Plain(parts))
+                {
+                    Emoji.Draw(r, parts, css, css * 1.2f, c, f, anchor, shadow);
+                    return;
+                }
+                text = Emoji.Strip(parts);
+                if (text.Length == 0) return;
+            }
             if (shadow) GUI.Label(new Rect(r.x, r.y + 1.5f * s, r.width, r.height), text, Style(css, anchor, A(new Color(0, 0, 0, 0.45f)), f, wrap));
             GUI.Label(r, text, Style(css, anchor, A(c), f, wrap));
         }
 
-        public static float TextWidth(string text, float css, Font f = null) =>
-            Style(css, TextAnchor.MiddleLeft, Color.white, f).CalcSize(new GUIContent(text)).x;
+        public static float TextWidth(string text, float css, Font f = null)
+        {
+            if (Emoji.MaybeEmoji(text))
+            {
+                var parts = Emoji.Parse(text);
+                if (!Emoji.Plain(parts)) return Emoji.Width(parts, css, css * 1.2f, f);
+                text = Emoji.Strip(parts);
+            }
+            return Style(css, TextAnchor.MiddleLeft, Color.white, f).CalcSize(new GUIContent(text)).x;
+        }
 
-        public static float TextHeight(string text, float css, float width, Font f = null) =>
-            Style(css, TextAnchor.UpperLeft, Color.white, f, true).CalcHeight(new GUIContent(text), width);
+        public static float TextHeight(string text, float css, float width, Font f = null)
+        {
+            if (Emoji.MaybeEmoji(text)) text = Emoji.Strip(Emoji.Parse(text));
+            return Style(css, TextAnchor.UpperLeft, Color.white, f, true).CalcHeight(new GUIContent(text), width);
+        }
 
         /// <summary>A modal backdrop that also blocks the world input under it.</summary>
         public static void Backdrop(float dim = 0.55f)

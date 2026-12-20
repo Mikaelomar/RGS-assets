@@ -26,8 +26,12 @@ namespace Supermarket
         public GameInput input;
         public PlayerController player;
         public Hud hud;
-        /// <summary>Pedestrians, shoppers and the cashier (realistic Rocketbox characters).</summary>
-        public PeopleDemo people;
+        /// <summary>Everybody who walks around (realistic Rocketbox characters) and the pedestrians.</summary>
+        public People people;
+        /// <summary>The shoppers: arriving, shopping, queueing, paying, complaining, stealing.</summary>
+        public CustomerSystem customers;
+        /// <summary>Checkout counters, self-checkouts, the queues and the player's register.</summary>
+        public CheckoutSystem checkout;
         /// <summary>Simulation paused (a dialog or a full-screen menu is open).</summary>
         public bool Paused => input != null && input.modal;
         public bool endingDay;
@@ -106,7 +110,11 @@ namespace Supermarket
             dayNight.Tick(state.minutes, player.transform.position, 0);
             SetupReflections();
             // after the reflection probe was rendered, so nobody is baked into the reflections
-            people = PeopleDemo.Create(this);
+            people = People.Create(this);
+            customers = new CustomerSystem(this);
+            checkout = new CheckoutSystem(this);
+            checkout.Sync();
+            checkout.RegisterLeft += OnRegisterLeft;
             if (!fresh) Toasts.Show($"Welcome back! Day {state.day} · {state.Weekday}", ToastKind.Info, 3.5f);
         }
 
@@ -153,6 +161,7 @@ namespace Supermarket
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             Toasts.Tick(dt);
             Floaties.Tick(dt);
+            if (!Paused) Bubbles.Tick(dt);
             app.Tick();
             if (!Paused)
             {
@@ -179,13 +188,30 @@ namespace Supermarket
                     Save("auto", true);
                 }
             }
-            player.locked = Paused;
+            player.locked = Paused || (checkout != null && checkout.PlayerAtRegister);
             city.blockers.Clear();
             orders.AddBlockers(city.blockers);
             dayNight.Tick(state.minutes, player.transform.position, dt);
             store.doorAgents.Clear();
             store.doorAgents.Add(player.WebXZ);
-            if (people != null && !Paused) people.Tick(dt);
+            if (!Paused)
+            {
+                if (people != null) people.Tick(dt);
+                if (customers != null) customers.Tick(dt);
+                if (checkout != null) checkout.Tick(dt);
+            }
+        }
+
+        /// <summary>The player stepped away from the register: a natural break (an ad may be shown).</summary>
+        void OnRegisterLeft(int served)
+        {
+            if (served > 0) NaturalBreak("register");
+        }
+
+        /// <summary>A calm moment between activities (end of a register shift, the day summary...).</summary>
+        public void NaturalBreak(string reason)
+        {
+            Ads.Break(reason);
         }
 
         // ------------------------------------------------------------------ dialogs
@@ -217,12 +243,21 @@ namespace Supermarket
                 Toasts.Show("Close the store first (tap OPEN at the top left).");
                 return;
             }
+            int inStore = customers != null ? customers.InStore : 0;
+            if (inStore > 0 && !force)
+            {
+                Dialogs.Confirm("End the day?", $"{inStore} customer{(inStore == 1 ? " is" : "s are")} still in the store. They will leave without buying.",
+                    "END DAY", () => RequestEndDay(true));
+                return;
+            }
             EndDay();
         }
 
         void EndDay()
         {
             endingDay = true;
+            if (checkout != null) checkout.Leave();
+            if (customers != null) customers.EveryoneLeaves();
             if (state.open) eco.CloseStore(true);
             // ATM fees
             int atms = 0;
@@ -358,6 +393,13 @@ namespace Supermarket
             levelQueue.Clear();
             endingDay = false;
             app.Close();
+            if (checkout != null)
+            {
+                checkout.Leave();
+                checkout.ClearAll();
+            }
+            if (customers != null) customers.ClearAll();
+            Bubbles.Clear();
             interact.carry = null;
             foreach (var uid in new List<int>(boxes.items.Keys)) boxes.Remove(uid);
             shelves.Clear();
@@ -376,6 +418,7 @@ namespace Supermarket
             player.SetPose(s.player.x, s.player.z, s.player.yaw, s.player.pitch);
             interact.RestoreCarry();
             if (people != null) people.ResetAll();
+            if (checkout != null) checkout.Sync();
             dayNight.Tick(state.minutes, player.transform.position, 0);
             autosaveT = 75;
         }
@@ -445,6 +488,7 @@ namespace Supermarket
             var rt = furniture.Add(fs);
             if (rt != null) shelves.Attach(rt);
             if (people != null) people.FurnitureChanged();
+            if (checkout != null) checkout.Sync();
             return rt;
         }
 

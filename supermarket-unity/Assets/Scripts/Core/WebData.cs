@@ -66,6 +66,19 @@ namespace Supermarket
     {
         public float PLOT = 8, SALES_H = 4.4f, BLD_H = 5.2f, ROOM_H = 3f, WALL_T = 0.3f, FLOOR_Y = 0.02f;
         public int COLS = 8, ROWS = 4;
+        /// <summary>Store sizes (Corner Shop .. Mega Hypermarket): the plots each one needs, and its name.</summary>
+        public int[] tierPlots = { 2, 4, 8, 14, 20, 32 };
+        public string[] tierNames = { "Corner Shop", "Small Supermarket", "Medium Supermarket", "Large Supermarket", "Hypermarket", "Mega Hypermarket" };
+
+        /// <summary>The store size index (0 = Corner Shop) for a number of owned plots.</summary>
+        public int TierFor(int plotCount)
+        {
+            int t = 0;
+            for (int i = 0; i < tierPlots.Length; i++) if (plotCount >= tierPlots[i]) t = i;
+            return t;
+        }
+
+        public string TierName(int plotCount) => tierNames[Mathf.Clamp(TierFor(plotCount), 0, tierNames.Length - 1)];
         public List<Vector2Int> startPlots = new List<Vector2Int>();
         public int[] entranceCols;
         public List<ExpansionDef> expansions = new List<ExpansionDef>();
@@ -205,6 +218,18 @@ namespace Supermarket
             foreach (var p in L["ROOM_PROPS"].Items) layout.roomProps.Add(new PropDef { room = p["room"].S(), id = p["id"].S(), x = p["x"].F(), z = p["z"].F(), ry = p["ry"].F() });
             foreach (var p in L["ALWAYS_PROPS"].Items) layout.alwaysProps.Add(new PropDef { id = p["id"].S(), x = p["x"].F(), z = p["z"].F(), ry = p["ry"].F() });
             layout.deliverySpot = new Vector2(L["DELIVERY_SPOT"]["x"].F(), L["DELIVERY_SPOT"]["z"].F());
+            var tiers = new List<int>();
+            var tierNames = new List<string>();
+            foreach (var t in L["TIERS"].Items)
+            {
+                tiers.Add(t["minPlots"].I());
+                tierNames.Add(t["name"].S());
+            }
+            if (tiers.Count > 0)
+            {
+                layout.tierPlots = tiers.ToArray();
+                layout.tierNames = tierNames.ToArray();
+            }
             layout.truckStop = new Vector2(L["TRUCK_STOP"]["x"].F(), L["TRUCK_STOP"]["z"].F());
             layout.sidewalkSpawnZ = L["SIDEWALK_SPAWN_Z"].F(3.2f);
 

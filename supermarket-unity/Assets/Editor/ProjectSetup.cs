@@ -102,6 +102,20 @@ namespace Supermarket.EditorTools
     {
         void OnPreprocessTexture()
         {
+            if (assetPath.Contains("/Resources/UI/"))
+            {
+                // UI icons (the emoji atlas): sharp, with transparency, never repeated
+                var ui = (TextureImporter)assetImporter;
+                ui.textureType = TextureImporterType.Default;
+                ui.alphaSource = TextureImporterAlphaSource.FromInput;
+                ui.alphaIsTransparency = true;
+                ui.mipmapEnabled = true;
+                ui.wrapMode = TextureWrapMode.Clamp;
+                ui.filterMode = FilterMode.Trilinear;
+                ui.maxTextureSize = 1024;
+                ui.textureCompression = TextureImporterCompression.CompressedHQ;
+                return;
+            }
             if (!assetPath.Contains("/Resources/WebExport/")) return;
             var ti = (TextureImporter)assetImporter;
             string name = Path.GetFileNameWithoutExtension(assetPath);

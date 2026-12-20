@@ -10,15 +10,16 @@ namespace Supermarket
 
     public static class Toasts
     {
-        public class Item { public string text; public ToastKind kind; public float age, life; }
+        public class Item { public string text, icon; public ToastKind kind; public float age, life; }
         public static readonly List<Item> items = new List<Item>();
 
-        public static void Show(string text, ToastKind kind = ToastKind.Info, float seconds = 3f)
+        /// <summary>A note at the top of the screen; icon is an emoji drawn before the text (e.g. "🚚").</summary>
+        public static void Show(string text, ToastKind kind = ToastKind.Info, float seconds = 3f, string icon = null)
         {
             if (string.IsNullOrEmpty(text)) return;
             foreach (var it in items)
                 if (it.text == text) { it.age = Mathf.Min(it.age, 0.3f); it.life = Mathf.Max(it.life, seconds); return; }
-            items.Add(new Item { text = text, kind = kind, life = seconds });
+            items.Add(new Item { text = text, icon = icon, kind = kind, life = seconds });
             while (items.Count > 4) items.RemoveAt(0);
         }
 
@@ -40,6 +41,7 @@ namespace Supermarket
         public static readonly List<Item> items = new List<Item>();
         public const float LIFE = 1.4f;
         public static readonly Color Money = UiKit.Hex("#2ecc58"), Xp = UiKit.Hex("#42a5f5"), Bad = UiKit.Hex("#ff5252");
+        public static readonly Color Gold = UiKit.Hex("#ffca28");
 
         /// <summary>Text rising from a web-space position.</summary>
         public static void Add(Vector3 web, string text, Color color)
@@ -56,6 +58,42 @@ namespace Supermarket
                 if (items[i].age > LIFE) items.RemoveAt(i);
             }
         }
+    }
+
+    /// <summary>Thought and speech bubbles above people's heads ("🛒", "😠 Too slow!").</summary>
+    public static class Bubbles
+    {
+        public class Item { public Agent agent; public string text; public float age, life; }
+        public static readonly List<Item> items = new List<Item>();
+
+        public static void Show(Agent agent, string text, float seconds = 2.2f)
+        {
+            if (agent == null || string.IsNullOrEmpty(text)) return;
+            foreach (var it in items)
+                if (it.agent == agent)
+                {
+                    if (it.text != text) it.age = 0;
+                    it.text = text;
+                    it.life = it.age + seconds;
+                    return;
+                }
+            items.Add(new Item { agent = agent, text = text, life = seconds });
+            while (items.Count > 40) items.RemoveAt(0);
+        }
+
+        public static void Remove(Agent agent) => items.RemoveAll(it => it.agent == agent);
+
+        public static void Tick(float dt)
+        {
+            for (int i = items.Count - 1; i >= 0; i--)
+            {
+                var it = items[i];
+                it.age += dt;
+                if (it.age > it.life || it.agent == null || it.agent.human == null) items.RemoveAt(i);
+            }
+        }
+
+        public static void Clear() => items.Clear();
     }
 
     public class DialogButton

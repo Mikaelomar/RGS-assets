@@ -11,7 +11,7 @@ namespace Supermarket
     {
         public const float REACH = 2.7f;
 
-        enum TK { Box, Slot, Rack, Furn, Floor }
+        enum TK { Box, Slot, Rack, Furn, Floor, Person }
         enum ActKind { Tap, Hold, Repeat }
 
         class Target
@@ -20,6 +20,7 @@ namespace Supermarket
             public BoxRT box;
             public SlotRef slot;
             public FurnRT f;
+            public Customer cu;
             public int spot;
             public Vector3 point; // web space
         }
@@ -68,6 +69,15 @@ namespace Supermarket
             hud.promptWarn = false;
             hud.holdProgress = -1;
             if (carry != null && carry.go == null) carry = null; // removed elsewhere
+            if (g.checkout != null && g.checkout.PlayerAtRegister)
+            {
+                // the register screen takes over (RegisterUi)
+                target = null;
+                info = null;
+                lockedMode = null;
+                holdT = 0;
+                return;
+            }
 
             target = Pick();
             info = target != null ? Prompt(target) : null;
@@ -253,6 +263,19 @@ namespace Supermarket
                     best = new Target { t = TK.Furn, f = f };
                 }
             }
+            // customers (to greet them, to hear a complaint, to stop a shoplifter)
+            if (g.customers != null)
+            {
+                foreach (var cu in g.customers.list)
+                {
+                    var a = cu.agent;
+                    if (a == null || a.hidden || cu.removed || a.human == null) continue;
+                    float hgt = 1.75f * a.human.transform.localScale.y;
+                    var pb = new Bounds(new Vector3(a.pos.x, a.pos.y + hgt / 2, a.pos.z), new Vector3(0.5f, hgt, 0.5f));
+                    if (!Near(pb, 4)) continue;
+                    if (Hit(pb, REACH + 0.8f)) best = new Target { t = TK.Person, cu = cu, point = a.pos };
+                }
+            }
             // the floor
             if (d.y < -0.05f)
             {
@@ -280,6 +303,7 @@ namespace Supermarket
                 case TK.Slot: return "s" + t.slot.Key;
                 case TK.Rack: return "r" + t.f.s.uid + ":" + t.spot;
                 case TK.Furn: return "f" + t.f.s.uid;
+                case TK.Person: return "p" + t.cu.GetHashCode() + ":" + t.cu.state;
                 default: return "floor";
             }
         }
@@ -302,6 +326,7 @@ namespace Supermarket
                     if (carry.Kind != "box") return P("Only product boxes go on racks", null, "", warn: true);
                     return P("Store the box on the rack", null, "Store");
                 case TK.Furn: return FurnPrompt(t.f);
+                case TK.Person: return carry != null ? null : PersonPrompt(t.cu);
                 case TK.Floor:
                     if (carry != null && carry.Kind == "furniture" && Data.furnMap.TryGetValue(carry.s.furn ?? "", out var def))
                     {
@@ -425,7 +450,18 @@ namespace Supermarket
                 case "sofa":
                     return c != null ? null : P("Rest on the sofa", "Hold to recover energy", "Rest", hold: true, holdTime: 999);
                 case "checkout":
-                    return c != null ? null : P("Checkout", "Customers pay here", "");
+                {
+                    if (c != null) return null;
+                    int n = g.checkout != null ? g.checkout.QueueLength(f) : 0;
+                    return P("Work the register", n > 0 ? $"{n} customer{(n == 1 ? "" : "s")} waiting" : "Scan items and take payments", "Checkout", "register");
+                }
+                case "selfcheckout":
+                    if (c != null) return null;
+                    if (g.checkout != null && g.checkout.SelfNeedsHelp(f))
+                        return P("Help at the self-checkout", "A customer needs a staff member", "Help", "selfhelp", warn: true);
+                    return P(def.name, "Customers scan and pay by themselves", "");
+                case "safe":
+                    return c != null ? null : P("Office safe", "Count the register cash after closing", "Count", "count");
                 case "basket":
                 case "carts":
                     return c != null ? null : P(def.name, "Customers use these while shopping", "");
@@ -459,6 +495,75 @@ namespace Supermarket
                 case TK.Floor:
                     if (carry != null && carry.Kind == "furniture" && kind == ActKind.Tap) Assemble(t.point);
                     return;
+                case TK.Person:
+                    if (carry == null && kind == ActKind.Tap) ActPerson(t.cu, mode);
+                    return;
+            }
+        }
+
+        // ------------------------------------------------------------------ customers
+        static string MoodEmoji(float mood) => mood >= 80 ? "😃" : mood >= 60 ? "🙂" : mood >= 40 ? "😐" : mood >= 20 ? "😒" : "😠";
+
+        static string StatusOf(Customer cu)
+        {
+            switch (cu.state)
+            {
+                case CState.Approach:
+                case CState.Enter: return "Coming in";
+                case CState.Basket: return "Taking a basket";
+                case CState.Shop:
+                case CState.Reach:
+                    return cu.list.Count > 0 ? $"Shopping · {cu.basket.Count}/{cu.list.Count} items" : "Looking around";
+                case CState.ToCheckout:
+                case CState.Queue: return $"Waiting to pay · {cu.basket.Count} items";
+                case CState.Counter: return "Paying";
+                case CState.WC: return "Looking for the restroom";
+                case CState.Leave:
+                case CState.Exit: return "Leaving";
+                default: return "";
+            }
+        }
+
+        PromptInfo PersonPrompt(Customer cu)
+        {
+            switch (cu.state)
+            {
+                case CState.Steal:
+                    return P("Stop the shoplifter!", "They are walking out without paying", "Stop", "stop", warn: true);
+                case CState.Complain:
+                    return P($"{cu.name} wants to complain", "Talk to them before they leave", "Talk", "talk", warn: true);
+                case CState.Caught:
+                    return P($"{cu.name} 😳", "Caught shoplifting", "");
+            }
+            string sub = StatusOf(cu);
+            return P($"{cu.name} {MoodEmoji(cu.mood)}", sub, cu.greeted ? "" : "Greet", "greet");
+        }
+
+        void ActPerson(Customer cu, string mode)
+        {
+            var cs = g.customers;
+            switch (mode)
+            {
+                case "stop":
+                    if (cu.state == CState.Steal) cs.CatchThief(cu, true);
+                    return;
+                case "greet":
+                    cs.Greet(cu);
+                    return;
+                case "talk":
+                {
+                    if (cu.state != CState.Complain) return;
+                    var d = new Dialog { title = cu.name.ToUpperInvariant(), subtitle = "Customer complaint", accent = UiKit.Red };
+                    d.text = "“" + CustomerSystem.ComplaintText(cu) + "”";
+                    d.Button("🎟 Give $5 voucher", UiKit.Green, () =>
+                        cs.ResolveComplaint(cu, 30, 0.04f, 5, "The customer is happy with the voucher.", 4));
+                    d.Button("🙏 Apologize", UiKit.Blue, () =>
+                        cs.ResolveComplaint(cu, 12, 0.01f, 0, "The customer accepted your apology.", 3));
+                    d.Button("🙅 Not my problem", UiKit.Red, () =>
+                        cs.ResolveComplaint(cu, -10, -0.03f, 0, "The customer left angry.", 0));
+                    Dialogs.Show(d);
+                    return;
+                }
             }
         }
 
@@ -580,6 +685,15 @@ namespace Supermarket
                         DestroyCarry();
                         GainXP(2, center);
                     }
+                    return;
+                case "checkout":
+                    if (c == null && kind == ActKind.Tap && g.checkout != null) g.checkout.Enter(f);
+                    return;
+                case "selfcheckout":
+                    if (c == null && kind == ActKind.Tap && g.checkout != null && g.checkout.SelfNeedsHelp(f)) g.checkout.HelpSelf(f);
+                    return;
+                case "safe":
+                    if (c == null && kind == ActKind.Tap && g.checkout != null) g.checkout.CountCash();
                     return;
                 case "computer":
                     if (c == null && kind == ActKind.Tap) g.app.Open();

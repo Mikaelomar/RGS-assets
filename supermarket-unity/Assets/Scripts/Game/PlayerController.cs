@@ -168,5 +168,33 @@ namespace Supermarket
 
         /// <summary>Ray from the eye through the screen center (Unity space).</summary>
         public Ray Ray() => new Ray(cam.transform.position, cam.transform.forward);
+
+        // ------------------------------------------------------------------ a fixed view (behind a register)
+        bool viewOn;
+        Vector3 viewPos;
+        Quaternion viewRot;
+        float viewBlend; // 0 = the player's own eyes, 1 = the fixed view
+
+        /// <summary>Moves the camera to a fixed pose (Unity space) with a short blend; the body stays where it is.</summary>
+        public void SetView(Vector3 pos, Quaternion rot)
+        {
+            viewOn = true;
+            viewPos = pos;
+            viewRot = rot;
+        }
+
+        /// <summary>Back to the player's own eyes.</summary>
+        public void ClearView() => viewOn = false;
+
+        void LateUpdate()
+        {
+            if (!viewOn && viewBlend <= 0) return;
+            viewBlend = Mathf.MoveTowards(viewBlend, viewOn ? 1 : 0, Time.deltaTime / 0.35f);
+            float k = viewBlend * viewBlend * (3 - 2 * viewBlend);
+            ApplyCamera(0); // the own eye pose
+            if (k <= 0) return;
+            var t = cam.transform;
+            t.SetPositionAndRotation(Vector3.Lerp(t.position, viewPos, k), Quaternion.Slerp(t.rotation, viewRot, k));
+        }
     }
 }

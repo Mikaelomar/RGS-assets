@@ -48,6 +48,7 @@ namespace Supermarket.Characters
 
         RbClip armsClip;
         float armsTime, armsWeight, armsTarget;
+        bool armsFrozen;
         ArmSide armSide = ArmSide.Both;
 
         Vector3? lookTarget;
@@ -210,13 +211,16 @@ namespace Supermarket.Characters
             cur.time = Mathf.Repeat(phase, 1f) * clip.Length;
         }
 
-        /// <summary>Arms overlay (e.g. "bag" to carry a basket) on one or both arms; null fades it out.</summary>
-        public void SetArms(string state, ArmSide side = ArmSide.Both)
+        /// <summary>Arms overlay (e.g. "bag" to carry a basket) on one or both arms; null fades it out.
+        /// holdAt >= 0 freezes the overlay at that time of the clip (a fixed grip, e.g. on a cart handle).</summary>
+        public void SetArms(string state, ArmSide side = ArmSide.Both, float holdAt = -1)
         {
             if (string.IsNullOrEmpty(state)) { armsTarget = 0; return; }
             var clip = Find(state);
             if (clip == null) { armsTarget = 0; return; }
             if (clip != armsClip) { armsClip = clip; armsTime = Random.value * clip.Length; }
+            armsFrozen = holdAt >= 0;
+            if (armsFrozen) armsTime = Mathf.Min(holdAt, clip.Length);
             armSide = side;
             armsTarget = 1;
         }
@@ -274,7 +278,7 @@ namespace Supermarket.Characters
                 Play(next, 0.3f);
             }
             armsWeight = Mathf.MoveTowards(armsWeight, armsTarget, dt * 3.5f);
-            if (armsClip != null) armsTime += dt;
+            if (armsClip != null && !armsFrozen) armsTime += dt;
             lookWeight = Mathf.MoveTowards(lookWeight, lookTarget.HasValue ? 1 : 0, dt * 2.5f);
         }
 

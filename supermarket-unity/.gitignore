@@ -33,3 +33,6 @@ crashlytics-build.properties
 *.jks
 *.p12
 *.mobileprovision
+
+# third-party license texts are kept (the repository root ignores *.txt)
+!*.txt

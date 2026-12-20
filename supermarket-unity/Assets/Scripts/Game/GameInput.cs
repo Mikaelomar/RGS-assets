@@ -29,6 +29,8 @@ namespace Supermarket
         readonly List<Rect> nextUiRects = new List<Rect>();
         /// <summary>A full-screen UI (dialog, phone app, menu) is open: no walking or looking.</summary>
         public bool modal;
+        /// <summary>The screen works like a touch panel (at the register): free cursor, no walking or looking.</summary>
+        public bool capture;
         bool modalNext;
         /// <summary>Taps released this frame (GUI coordinates), for the HUD buttons.</summary>
         public readonly List<Vector2> taps = new List<Vector2>();
@@ -87,7 +89,10 @@ namespace Supermarket
             return d;
         }
 
-        bool UiStart(Vector2 g) => modal || OverUi(g);
+        bool UiStart(Vector2 g) => modal || capture || OverUi(g);
+
+        /// <summary>True when the GUI point (y down) is on a panel the HUD drew last frame.</summary>
+        public bool IsOverUi(Vector2 gui) => OverUi(gui);
 
         void UiDown(int id, Vector2 g)
         {
@@ -161,7 +166,7 @@ namespace Supermarket
                 Vector2 gui = Gui(mp);
                 mouseGui = gui;
                 wheel = Input.mouseScrollDelta.y;
-                if (modal && Cursor.lockState == CursorLockMode.Locked)
+                if ((modal || capture) && Cursor.lockState == CursorLockMode.Locked)
                 {
                     Cursor.lockState = CursorLockMode.None;
                     Cursor.visible = true;
@@ -278,9 +283,9 @@ namespace Supermarket
                         break;
                 }
             }
-            if (modal)
+            if (modal || capture)
             {
-                // a dialog opened while walking: let go of the stick and the look finger
+                // a dialog opened while walking (or the player stepped behind a register): let go of the stick and the look finger
                 joyId = -1; joyActive = false; lookId = -1;
                 move = Vector2.zero;
                 look = Vector2.zero;

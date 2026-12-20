@@ -130,6 +130,14 @@ namespace Supermarket
             return s;
         }
 
+        /// <summary>One product's mesh (low = the light version, for products carried in baskets and carts).</summary>
+        public Mesh ItemMesh(string pid, bool low = false)
+        {
+            if (pid == null) return null;
+            var m = low && loPack != null ? loPack.Get(pid) : null;
+            return m != null ? m : hiPack != null ? hiPack.Get(pid) : null;
+        }
+
         /// <summary>A new (empty) view under `parent`, at a frame given in the parent's web-space coordinates.</summary>
         public StockView CreateView(Transform parent, Matrix4x4 localWeb, bool noLod = false)
         {
