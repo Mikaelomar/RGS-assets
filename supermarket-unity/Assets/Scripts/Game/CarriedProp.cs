@@ -233,9 +233,12 @@ namespace Supermarket
             return bb.ToMesh("shopping_bag");
         }
 
-        /// <summary>A floor mop: the head at the origin, the handle along +y.</summary>
-        static Mesh MopMesh()
+        static Mesh mopMesh;
+
+        /// <summary>A floor mop: the head at the origin, the handle along +y (shared mesh).</summary>
+        public static Mesh MopMesh()
         {
+            if (mopMesh != null) return mopMesh;
             var stick = Data.HexLinear("#c9ced2");
             var grip = Data.HexLinear("#1565c0");
             var head = Data.HexLinear("#e9e4d6");
@@ -244,7 +247,8 @@ namespace Supermarket
             mb.BoxB(0.07f, 0.03f, 0.05f, grip, 0, 0.035f, 0);
             mb.Cyl(0.012f, 1.2f, stick, new Vector3(0, 0.065f + 0.6f, 0), Vector3.up, 8);
             mb.Cyl(0.016f, 0.16f, grip, new Vector3(0, 1.18f, 0), Vector3.up, 8);
-            return mb.ToMesh("mop");
+            mopMesh = mb.ToMesh("mop");
+            return mopMesh;
         }
 
         /// <summary>A wire shopping cart: the handle at the origin, the basket in front of it (web −z), a tray

@@ -21,6 +21,7 @@ namespace Supermarket
             public SlotRef slot;
             public FurnRT f;
             public Customer cu;
+            public Employee emp;
             public int spot;
             public Vector3 point; // web space
         }
@@ -48,12 +49,17 @@ namespace Supermarket
         readonly HudAction actBtn = new HudAction { id = "act", key = "E" };
         readonly HudAction altBtn = new HudAction { id = "alt", key = "F" };
         readonly HudAction dropBtn = new HudAction { id = "drop", key = "Q", label = "DROP" };
+        readonly HudAction toolBtn = new HudAction { id = "tool", key = "T", label = "MOP" };
+        Transform mopView;
+        bool mopping;
+        float mopT;
         static readonly Color Gold = UiKit.Hex("#ffca28");
 
         public Interaction(GameRoot root)
         {
             g = root;
             dropBtn.color = UiKit.Hex("#546e7a");
+            toolBtn.color = UiKit.Hex("#00897b");
             altBtn.color = UiKit.Blue;
         }
 
@@ -69,6 +75,7 @@ namespace Supermarket
             hud.promptWarn = false;
             hud.holdProgress = -1;
             if (carry != null && carry.go == null) carry = null; // removed elsewhere
+            UpdateMopView(dt);
             if (g.checkout != null && g.checkout.PlayerAtRegister)
             {
                 // the register screen takes over (RegisterUi)
@@ -102,8 +109,20 @@ namespace Supermarket
                 hud.actions.Add(altBtn);
             }
             if (carry != null) hud.actions.Add(dropBtn);
+            bool hasMop = S.player.tool == "mop" || S.Stat("hasMop") > 0;
+            if (hasMop && carry == null)
+            {
+                toolBtn.label = S.player.tool == "mop" ? "HANDS" : "MOP";
+                hud.actions.Add(toolBtn);
+            }
 
             var input = g.input;
+            if (hasMop && ((Input.GetKeyDown(KeyCode.T) && !input.modal) || hud.ActionPressed("tool")))
+            {
+                if (carry != null) Toasts.Show("Put the box down first", ToastKind.Bad);
+                else SetTool(S.player.tool == "mop" ? "none" : "mop");
+            }
+            mopping = false;
             if (carry != null && (input.dropPressed || hud.ActionPressed("drop")))
             {
                 DropCarry();
@@ -276,6 +295,19 @@ namespace Supermarket
                     if (Hit(pb, REACH + 0.8f)) best = new Target { t = TK.Person, cu = cu, point = a.pos };
                 }
             }
+            // employees (to see who they are and how they are doing)
+            if (g.staff != null)
+            {
+                foreach (var e in g.staff.list)
+                {
+                    var a = e.agent;
+                    if (a == null || a.hidden || a.human == null) continue;
+                    float hgt = 1.75f * a.human.transform.localScale.y;
+                    var pb = new Bounds(new Vector3(a.pos.x, a.pos.y + hgt / 2, a.pos.z), new Vector3(0.5f, hgt, 0.5f));
+                    if (!Near(pb, 4)) continue;
+                    if (Hit(pb, REACH + 0.8f)) best = new Target { t = TK.Person, emp = e, point = a.pos };
+                }
+            }
             // the floor
             if (d.y < -0.05f)
             {
@@ -295,7 +327,7 @@ namespace Supermarket
             return best;
         }
 
-        static string KeyOf(Target t)
+        string KeyOf(Target t)
         {
             switch (t.t)
             {
@@ -303,8 +335,12 @@ namespace Supermarket
                 case TK.Slot: return "s" + t.slot.Key;
                 case TK.Rack: return "r" + t.f.s.uid + ":" + t.spot;
                 case TK.Furn: return "f" + t.f.s.uid;
-                case TK.Person: return "p" + t.cu.GetHashCode() + ":" + t.cu.state;
-                default: return "floor";
+                case TK.Person: return t.emp != null ? "e" + t.emp.uid + ":" + t.emp.status : "p" + t.cu.GetHashCode() + ":" + t.cu.state;
+                default:
+                {
+                    var sp = g.cleaning != null ? g.cleaning.SpillAt(t.point.x, t.point.z) : null;
+                    return sp != null ? "spill" + sp.uid : "floor";
+                }
             }
         }
 
@@ -326,7 +362,7 @@ namespace Supermarket
                     if (carry.Kind != "box") return P("Only product boxes go on racks", null, "", warn: true);
                     return P("Store the box on the rack", null, "Store");
                 case TK.Furn: return FurnPrompt(t.f);
-                case TK.Person: return carry != null ? null : PersonPrompt(t.cu);
+                case TK.Person: return carry != null ? null : t.emp != null ? StaffPrompt(t.emp) : PersonPrompt(t.cu);
                 case TK.Floor:
                     if (carry != null && carry.Kind == "furniture" && Data.furnMap.TryGetValue(carry.s.furn ?? "", out var def))
                     {
@@ -335,7 +371,7 @@ namespace Supermarket
                             ? P($"Assemble {def.name} here", "It will face you · look at the floor to choose the spot", "Build")
                             : P($"Assemble {def.name}", why, "", warn: true);
                     }
-                    return null;
+                    return carry == null ? FloorPrompt(t.point) : null;
             }
             return null;
         }
@@ -417,8 +453,27 @@ namespace Supermarket
             string kind = c != null ? c.Kind : null;
             if (s.broken && c == null)
                 return P($"Repair {def.name}", $"Broken! Parts {Util.Money(RepairCost(f))} · hold to repair", "Repair", hold: true, holdTime: 3.2f);
+            if (c == null && def.coolTarget.HasValue && RawF(s, "dirt") > 0.35f)
+                return P($"Clean the {def.name} glass", "Smudged glass looks bad · hold", "Wipe", "wipe", hold: true, holdTime: 1.4f);
             switch (def.interact)
             {
+                case "mop":
+                    if (c != null) return null;
+                    return S.player.tool == "mop" ? P("Put the mop back", null, "Return", "mop") : P("Take the mop", "Clean spills and dirty floors", "Take", "mop");
+                case "scrubber":
+                    if (c != null) return null;
+                    return S.HasUpgrade("scrubber") ? P("Start the floor scrubber", "Cleans the whole floor for $5", "Start", "scrub")
+                        : P("Floor scrubber", "Buy the Floor Scrubber upgrade in the app (Store tab)", "");
+                case "toilet":
+                case "sink":
+                {
+                    if (c != null || g.cleaning == null) return null;
+                    string which = s.room == "custwc" ? "cust" : "staff";
+                    float wd = g.cleaning.Wc(which);
+                    return wd > 0.25f ? P("Clean the restroom", $"Dirty {Mathf.RoundToInt(wd * 100)}% · hold", "Clean", "wc", hold: true, holdTime: 2.5f) : P("The restroom is clean", null, "");
+                }
+                case "lockers":
+                    return c != null ? null : P("Staff lockers", g.staff != null ? $"{g.staff.OnShiftCount()} employees on shift" : null, "");
                 case "trash":
                 {
                     float fill = RawF(s, "fill");
@@ -494,9 +549,23 @@ namespace Supermarket
                     return;
                 case TK.Floor:
                     if (carry != null && carry.Kind == "furniture" && kind == ActKind.Tap) Assemble(t.point);
+                    else if (carry == null && kind == ActKind.Hold && mode == "mopspill" && S.player.tool == "mop" && g.cleaning != null)
+                    {
+                        var sp = g.cleaning.SpillAt(t.point.x, t.point.z);
+                        if (sp != null)
+                        {
+                            g.cleaning.RemoveSpill(sp.uid);
+                            Toasts.Show("Spill cleaned up!", ToastKind.Good, 2, "✨");
+                            GainXP(4, t.point);
+                        }
+                    }
                     return;
                 case TK.Person:
-                    if (carry == null && kind == ActKind.Tap) ActPerson(t.cu, mode);
+                    if (carry == null && kind == ActKind.Tap)
+                    {
+                        if (t.emp != null) ActStaff(t.emp, mode);
+                        else ActPerson(t.cu, mode);
+                    }
                     return;
             }
         }
@@ -635,8 +704,34 @@ namespace Supermarket
                 return;
             }
             string kc = c != null ? c.Kind : null;
+            if (c == null && kind == ActKind.Hold && f.def.coolTarget.HasValue && RawF(s, "dirt") > 0.35f)
+            {
+                SetRaw(s, "dirt", 0);
+                GainXP(2, center);
+                return;
+            }
             switch (f.def.interact)
             {
+                case "mop":
+                    if (c == null && kind == ActKind.Tap)
+                    {
+                        S.stats["hasMop"] = 1;
+                        SetTool(S.player.tool == "mop" ? "none" : "mop");
+                        if (S.player.tool == "mop") Toasts.Show("Mop ready! Hold E on spills or a dirty floor. The MOP button switches tools.", ToastKind.Info, 3.5f, "🧹");
+                    }
+                    return;
+                case "scrubber":
+                    if (c == null && kind == ActKind.Tap && S.HasUpgrade("scrubber") && g.cleaning != null) g.cleaning.RunScrubber();
+                    return;
+                case "toilet":
+                case "sink":
+                    if (c == null && kind == ActKind.Hold && g.cleaning != null)
+                    {
+                        g.cleaning.SetWc(s.room == "custwc" ? "cust" : "staff", 0);
+                        Toasts.Show("The restroom is sparkling clean!", ToastKind.Good, 2, "✨");
+                        GainXP(4, center);
+                    }
+                    return;
                 case "trash":
                 {
                     float fill = RawF(s, "fill");
@@ -718,6 +813,16 @@ namespace Supermarket
         /// <summary>Continuous effects while the action button is held.</summary>
         void WhileHold(Target t, float dt)
         {
+            if (t.t == TK.Floor && carry == null && S.player.tool == "mop" && g.cleaning != null)
+            {
+                mopping = true;
+                if (g.cleaning.SpillAt(t.point.x, t.point.z) == null)
+                {
+                    float cleaned = g.cleaning.MopAt(t.point.x, t.point.z, dt);
+                    if (cleaned > 0) GainXP(cleaned * 6);
+                }
+                S.energy = Mathf.Max(0, S.energy - dt * 0.1f);
+            }
             if (t.t == TK.Furn && t.f.def.interact == "sofa" && carry == null)
             {
                 S.energy = Mathf.Min(100, S.energy + dt * 4);
@@ -738,6 +843,7 @@ namespace Supermarket
         public void PickUp(BoxRT b, bool silent = false)
         {
             if (carry != null || b == null) return;
+            if (S.player.tool == "mop") SetTool("none");
             FreeRackSpot(b);
             carry = b;
             g.boxes.Hold(b, g.player.holder);
@@ -843,6 +949,77 @@ namespace Supermarket
             carry.s.y = 0;
             carry.s.z = p.z;
             carry.s.ry = g.player.yaw;
+        }
+
+        // ------------------------------------------------------------------ employees
+        PromptInfo StaffPrompt(Employee e)
+        {
+            string stars = new string('★', Mathf.Clamp(e.skill, 1, 5));
+            string sub = $"{e.StatusText} · energy {Mathf.RoundToInt(e.energy)}% · {stars}";
+            string title = $"{e.Icon} {e.name} · {e.RoleName}";
+            if (e.status == "working" && e.energy < 70 && e.carrying == null && e.task == null)
+                return P(title, sub + " · send them on a break?", "Break", "break");
+            return P(title, sub, "");
+        }
+
+        void ActStaff(Employee e, string mode)
+        {
+            if (mode == "break" && g.staff != null) g.staff.SendOnBreak(e);
+        }
+
+        // ------------------------------------------------------------------ the mop
+        PromptInfo FloorPrompt(Vector3 pt)
+        {
+            if (g.cleaning == null) return null;
+            var sp = g.cleaning.SpillAt(pt.x, pt.z);
+            if (sp != null)
+            {
+                if (S.player.tool != "mop")
+                    return P(sp.kind == "leak" ? "Water leak puddle" : "Spill on the floor!", "Get the mop from the mop bucket (🧹)", "", warn: true);
+                return P("Mop the spill", "Hold to clean", "Mop", "mopspill", hold: true, holdTime: 1.6f + sp.size);
+            }
+            if (S.player.tool == "mop")
+            {
+                float dirt = g.cleaning.DirtAt(pt.x, pt.z);
+                if (dirt > 0.08f) return P("Mop the dirty floor", $"Dirt {Mathf.RoundToInt(dirt * 100)}% · hold to clean", "Mop", "mopfloor", hold: true, holdTime: 999);
+            }
+            return null;
+        }
+
+        public void SetTool(string tool)
+        {
+            S.player.tool = tool == "mop" ? "mop" : "none";
+        }
+
+        /// <summary>The mop in the player's hands (drawn by the overlay camera like a carried box), swept while mopping.</summary>
+        void UpdateMopView(float dt)
+        {
+            bool show = S.player.tool == "mop" && carry == null && !(g.checkout != null && g.checkout.PlayerAtRegister);
+            if (!show)
+            {
+                if (mopView != null && mopView.gameObject.activeSelf) mopView.gameObject.SetActive(false);
+                return;
+            }
+            if (mopView == null)
+            {
+                var go = new GameObject("mop_view");
+                go.transform.SetParent(g.player.cam.transform, false);
+                go.AddComponent<MeshFilter>().sharedMesh = CarriedProp.MopMesh();
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = Mats.Lit("carried_prop", Color.white, null, null, 0.35f);
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                go.layer = BoxSystem.HELD_LAYER;
+                mopView = go.transform;
+            }
+            if (!mopView.gameObject.activeSelf) mopView.gameObject.SetActive(true);
+            mopT = mopping ? mopT + dt : 0;
+            float sway = mopping ? Mathf.Sin(mopT * 5.5f) * 0.28f : 0;
+            // the head on the floor ahead, the handle up to the hands at the lower right of the view
+            var head = new Vector3(0.12f + sway, -1.42f, 1.25f);
+            var grip = new Vector3(0.3f, -0.42f, 0.45f);
+            var dir = (grip - head).normalized;
+            mopView.localPosition = head;
+            mopView.localRotation = Quaternion.LookRotation(Vector3.Cross(Vector3.right, dir), dir);
         }
 
         // ------------------------------------------------------------------ flat-pack furniture

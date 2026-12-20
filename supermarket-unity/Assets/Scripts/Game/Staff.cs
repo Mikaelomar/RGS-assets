@@ -131,7 +131,7 @@ namespace Supermarket
             }
         }
 
-        public static string Hour(int h) => (h % 24).ToString("00") + ":00";
+        public static string Hour(int h) => h == 24 ? "24:00" : (h % 24).ToString("00") + ":00";
 
         /// <summary>Writes the fields back into the saved object (keeps fields this version does not know).</summary>
         public JNode ToJson()
@@ -1488,6 +1488,19 @@ namespace Supermarket
             foreach (var l in lines) total += OrderSystem.LinePrice(l);
             if (!g.eco.CanAfford(total + 200)) return;
             if (g.orders.Place(lines, false)) Toasts.Show($"The store manager ordered {lines.Count} product{(lines.Count == 1 ? "" : "s")}", ToastKind.Info, 3, "👔");
+        }
+
+        /// <summary>The player sends a tired employee on a break right away.</summary>
+        public void SendOnBreak(Employee e)
+        {
+            if (e == null || e.agent == null || e.status != "working" || e.carrying != null) return;
+            Release(e);
+            e.status = "break";
+            e.statusT = 0;
+            Bubbles.Show(e.agent, "☕", 2.5f);
+            if (g.store.HasRoom("breakroom")) e.agent.GoTo(-12.2f + Util.Rand(-0.8f, 0.8f), -21.3f + Util.Rand(-0.4f, 0.4f), P.nav);
+            else e.agent.Stop();
+            Toasts.Show($"{e.name} is taking a break", ToastKind.Info, 2, "☕");
         }
 
         // ------------------------------------------------------------------ the day

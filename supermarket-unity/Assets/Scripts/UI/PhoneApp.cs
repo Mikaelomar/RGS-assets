@@ -1,6 +1,7 @@
 // The store computer / manager app (port of ui/ManagerApp.ts, drawn with IMGUI): the market with products
 // and flat-pack furniture, the cart with standard or express delivery, prices and promotions, deliveries on
-// the way, licenses and upgrades, and the price card of a single product (opened from a shelf's price tag).
+// the way, the staff (hiring, shifts, training, promotions), licenses and upgrades, and the price card of a
+// single product (opened from a shelf's price tag).
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -23,8 +24,8 @@ namespace Supermarket
         List<(string id, string name)> filters;
 
         static float s => UiKit.s;
-        static readonly string[] Tabs = { "market", "prices", "orders", "store" };
-        static readonly string[] TabNames = { "MARKET", "PRICES", "ORDERS", "STORE" };
+        static readonly string[] Tabs = { "market", "prices", "orders", "staff", "store" };
+        static readonly string[] TabNames = { "MARKET", "PRICES", "ORDERS", "STAFF", "STORE" };
         static readonly int[] Promos = { 0, 10, 20, 30, 50 };
         static readonly Color Line = new Color(0, 0, 0, 0.07f), TabOff = UiKit.Hex("#dfe5ea");
 
@@ -84,9 +85,17 @@ namespace Supermarket
         bool Draw()
         {
             if (!IsOpen) return false;
+            // a question on top of the app (e.g. "let this employee go?") gets the taps, not the app below it
+            List<Vector2> held = null;
+            if (Dialogs.Open && g.input.taps.Count > 0)
+            {
+                held = new List<Vector2>(g.input.taps);
+                g.input.taps.Clear();
+            }
             UiKit.Backdrop(0.5f);
             if (open) DrawApp();
             if (pricePid != null) DrawPriceCard();
+            if (held != null) g.input.taps.AddRange(held);
             return IsOpen;
         }
 
@@ -239,6 +248,7 @@ namespace Supermarket
                 case "market": DrawMarket(content); break;
                 case "prices": DrawPrices(content); break;
                 case "orders": DrawOrders(content); break;
+                case "staff": DrawStaff(content); break;
                 case "store": DrawStore(content); break;
             }
         }
@@ -547,6 +557,157 @@ namespace Supermarket
             }
             UiKit.EndScroll();
             UiKit.ScrollBar(list, scrollMain, contentH);
+        }
+
+        // ------------------------------------------------------------------ staff
+        void DrawStaff(Rect c)
+        {
+            var st = g.staff;
+            if (st == null) return;
+            if (!st.CanHire)
+            {
+                DrawStaffLocked(c);
+                return;
+            }
+            if (st.candidates.Count == 0) st.RefreshCandidates(); // like the web game: a new pool when all were hired
+            float gap = 8 * s, headH = 32 * s;
+            int cols = Mathf.Max(1, Mathf.FloorToInt((c.width + gap) / (320 * s)));
+            float cw = (c.width - gap * (cols - 1)) / cols;
+            float eh = 150 * s, ch = 96 * s;
+            var team = st.list;
+            var apps = st.candidates;
+            int erows = Mathf.Max(1, (team.Count + cols - 1) / cols), crows = Mathf.Max(1, (apps.Count + cols - 1) / cols);
+            float aTop = headH + erows * (eh + gap) + 10 * s;
+            float contentH = aTop + headH + crows * (ch + gap);
+            UiKit.BeginScroll(c, ref scrollMain, contentH);
+            UiKit.Text(new Rect(0, 0, c.width, headH), $"YOUR TEAM ({team.Count})", 18, TextAnchor.MiddleLeft, UiKit.Ink);
+            if (team.Count > 0)
+                UiKit.Text(new Rect(0, 0, c.width - 8 * s, headH), $"Wages {Util.Money(st.WagesPerHour())}/h · {st.OnShiftCount()} at work", 14, TextAnchor.MiddleRight, UiKit.Muted, false, false, UiKit.body);
+            if (team.Count == 0)
+                UiKit.Text(new Rect(0, headH, c.width, eh), "Nobody works here yet. Hire your first employee from the applicants below!", 15, TextAnchor.MiddleCenter, UiKit.Muted, false, true, UiKit.body);
+            Employee fire = null;
+            for (int i = 0; i < team.Count; i++)
+            {
+                var r = new Rect(i % cols * (cw + gap), headH + i / cols * (eh + gap), cw, eh);
+                if (r.yMax < scrollMain || r.y > scrollMain + c.height) continue;
+                if (DrawEmployee(r, team[i])) fire = team[i];
+            }
+            UiKit.Text(new Rect(0, aTop, c.width, headH), "APPLICANTS", 18, TextAnchor.MiddleLeft, UiKit.Ink);
+            UiKit.Text(new Rect(0, aTop, c.width - 8 * s, headH), "New applicants every morning", 14, TextAnchor.MiddleRight, UiKit.Muted, false, false, UiKit.body);
+            if (apps.Count == 0)
+                UiKit.Text(new Rect(0, aTop + headH, c.width, ch), "No applicants left today. Come back tomorrow!", 15, TextAnchor.MiddleCenter, UiKit.Muted, false, true, UiKit.body);
+            Employee hire = null;
+            for (int i = 0; i < apps.Count; i++)
+            {
+                var r = new Rect(i % cols * (cw + gap), aTop + headH + i / cols * (ch + gap), cw, ch);
+                if (r.yMax < scrollMain || r.y > scrollMain + c.height) continue;
+                if (DrawCandidate(r, apps[i])) hire = apps[i];
+            }
+            UiKit.EndScroll();
+            UiKit.ScrollBar(c, scrollMain, contentH);
+            if (hire != null) st.Hire(hire);
+            if (fire != null)
+            {
+                var e = fire;
+                Dialogs.Confirm($"Let {e.name} go?", $"You pay one day of wages as severance ({Util.Money(e.wage * 8)}).", "LET GO", () => st.Fire(e));
+            }
+        }
+
+        void DrawStaffLocked(Rect c)
+        {
+            float y = c.y + 6 * s;
+            UiKit.Text(new Rect(c.x, y, c.width, 30 * s), "Hire employees from level " + StaffSystem.HireLevel, 18, TextAnchor.MiddleLeft, UiKit.Ink);
+            y += 32 * s;
+            UiKit.Text(new Rect(c.x, y, c.width, 40 * s), "Run the store yourself for now. More jobs open up as your store grows:", 14, TextAnchor.UpperLeft, UiKit.Muted, false, true, UiKit.body);
+            y += 44 * s;
+            foreach (var r in StaffSystem.Roles)
+            {
+                if (y + 30 * s > c.yMax) break;
+                var row = new Rect(c.x, y, c.width, 30 * s);
+                UiKit.Fill(row, Color.white, 8);
+                UiKit.Text(new Rect(row.x + 10 * s, row.y, row.width - 120 * s, row.height), $"{r.icon} {r.name}", 15, TextAnchor.MiddleLeft, UiKit.Ink);
+                UiKit.Text(new Rect(row.xMax - 110 * s, row.y, 100 * s, row.height), "Level " + r.level, 14, TextAnchor.MiddleRight, UiKit.Blue);
+                y += 34 * s;
+            }
+        }
+
+        static Color RoleColor(RoleDef r) => r != null && !string.IsNullOrEmpty(r.uniform) ? UiKit.Hex(r.uniform) : UiKit.Blue;
+
+        static void Bar(Rect r, float v, Color c)
+        {
+            UiKit.Fill(r, new Color(0, 0, 0, 0.08f), 3);
+            UiKit.Fill(new Rect(r.x, r.y, r.width * Mathf.Clamp01(v), r.height), c, 3);
+        }
+
+        /// <summary>One employee card; returns true when "let go" was tapped.</summary>
+        bool DrawEmployee(Rect r, Employee e)
+        {
+            var st = g.staff;
+            var def = e.Def;
+            UiKit.Panel(r, Color.white, 12, false);
+            var badge = new Rect(r.x + 8 * s, r.y + 8 * s, 46 * s, 46 * s);
+            UiKit.Fill(badge, RoleColor(def), 23);
+            UiKit.Text(badge, e.Icon, 22, TextAnchor.MiddleCenter, Color.white);
+            float tx = badge.xMax + 10 * s, tw = r.xMax - tx - 8 * s;
+            FitText(new Rect(tx, r.y + 6 * s, tw - 70 * s, 22 * s), e.name, 16, UiKit.Ink);
+            UiKit.Text(new Rect(r.xMax - 88 * s, r.y + 6 * s, 80 * s, 22 * s), Util.Money(e.wage) + "/h", 14, TextAnchor.MiddleRight, UiKit.Green, false, false, UiKit.body);
+            FitText(new Rect(tx, r.y + 27 * s, tw, 18 * s), $"{e.RoleName} · {new string('★', e.skill)}{new string('☆', 5 - e.skill)}", 13, UiKit.Muted, TextAnchor.MiddleLeft, UiKit.body);
+            FitText(new Rect(tx, r.y + 44 * s, tw, 18 * s), e.StatusText, 13, e.sick ? UiKit.Red : e.OnDuty ? UiKit.Green : UiKit.Muted, TextAnchor.MiddleLeft, UiKit.body);
+            // energy and morale
+            float by = r.y + 66 * s, bw = (r.width - 32 * s) / 2;
+            UiKit.Text(new Rect(r.x + 10 * s, by, bw, 14 * s), $"Energy {Mathf.RoundToInt(e.energy)}%", 11, TextAnchor.MiddleLeft, UiKit.Muted, false, false, UiKit.body);
+            Bar(new Rect(r.x + 10 * s, by + 15 * s, bw, 6 * s), e.energy / 100f, e.energy < 25 ? UiKit.Red : e.energy < 50 ? UiKit.Orange : UiKit.Green);
+            UiKit.Text(new Rect(r.x + 22 * s + bw, by, bw, 14 * s), $"Morale {Mathf.RoundToInt(e.morale)}%", 11, TextAnchor.MiddleLeft, UiKit.Muted, false, false, UiKit.body);
+            Bar(new Rect(r.x + 22 * s + bw, by + 15 * s, bw, 6 * s), e.morale / 100f, e.morale < 30 ? UiKit.Red : e.morale < 55 ? UiKit.Orange : UiKit.Blue);
+            // shift: start and end from 06:00 to 24:00, at least 2 hours (the web app's two hour pickers)
+            float sy = r.y + 92 * s, sh = 22 * s, bw2 = 26 * s, lw = 50 * s;
+            UiKit.Text(new Rect(r.x + 10 * s, sy, 44 * s, sh), "Shift", 13, TextAnchor.MiddleLeft, UiKit.Muted, false, false, UiKit.body);
+            float sx = r.x + 54 * s;
+            if (UiKit.Button(new Rect(sx, sy, bw2, sh), "◀", UiKit.Grey, 13, e.shiftStart > 6)) st.SetShift(e, e.shiftStart - 1, e.shiftEnd);
+            UiKit.Text(new Rect(sx + bw2, sy, lw, sh), Employee.Hour(e.shiftStart), 14, TextAnchor.MiddleCenter, UiKit.Ink);
+            if (UiKit.Button(new Rect(sx + bw2 + lw, sy, bw2, sh), "▶", UiKit.Grey, 13, e.shiftStart < e.shiftEnd - 2)) st.SetShift(e, e.shiftStart + 1, e.shiftEnd);
+            sx += 2 * bw2 + lw;
+            UiKit.Text(new Rect(sx, sy, 14 * s, sh), "-", 14, TextAnchor.MiddleCenter, UiKit.Muted);
+            sx += 14 * s;
+            if (UiKit.Button(new Rect(sx, sy, bw2, sh), "◀", UiKit.Grey, 13, e.shiftEnd > e.shiftStart + 2)) st.SetShift(e, e.shiftStart, e.shiftEnd - 1);
+            UiKit.Text(new Rect(sx + bw2, sy, lw, sh), Employee.Hour(e.shiftEnd), 14, TextAnchor.MiddleCenter, UiKit.Ink);
+            if (UiKit.Button(new Rect(sx + bw2 + lw, sy, bw2, sh), "▶", UiKit.Grey, 13, e.shiftEnd < 24)) st.SetShift(e, e.shiftStart, e.shiftEnd + 1);
+            // train, promote, let go
+            float ay = r.yMax - 32 * s, ah = 26 * s, gap = 6 * s;
+            float aw = (r.width - 16 * s - 2 * gap) / 3;
+            var tr = new Rect(r.x + 8 * s, ay, aw, ah);
+            bool canTrain = e.skill < 5 && e.trainedDay != S.day;
+            string tl = e.skill >= 5 ? "MAX SKILL" : e.trainedDay == S.day ? "TRAINED" : "TRAIN " + Util.Money(StaffSystem.TrainCost(e), 0);
+            if (UiKit.Button(tr, tl, UiKit.Blue, 12, canTrain)) st.Train(e);
+            var to = st.PromotionFor(e);
+            var pr = new Rect(tr.xMax + gap, ay, aw, ah);
+            string pl = to != null ? "PROMOTE" : def != null && def.promoteTo != null && StaffSystem.RoleOf(def.promoteTo) != null ? "LV " + StaffSystem.RoleOf(def.promoteTo).level : "-";
+            if (UiKit.Button(pr, pl, UiKit.Orange, 12, to != null))
+            {
+                var e2 = e;
+                Dialogs.Confirm($"Promote {e.name}?", $"{e.name} becomes {to.name}. The wage goes up to about {Util.Money(System.Math.Max(e.wage * 1.2, to.wage * (1 + 0.15 * (e.skill - 1))))}/h.", "PROMOTE", () => st.Promote(e2));
+            }
+            var fr = new Rect(pr.xMax + gap, ay, aw, ah);
+            return UiKit.Button(fr, "LET GO", UiKit.Red, 12);
+        }
+
+        /// <summary>One applicant card; returns true when "hire" was tapped.</summary>
+        bool DrawCandidate(Rect r, Employee c)
+        {
+            var def = c.Def;
+            UiKit.Panel(r, Color.white, 12, false);
+            var badge = new Rect(r.x + 8 * s, r.y + 8 * s, 42 * s, 42 * s);
+            UiKit.Fill(badge, RoleColor(def), 21);
+            UiKit.Text(badge, c.Icon, 20, TextAnchor.MiddleCenter, Color.white);
+            float tx = badge.xMax + 10 * s, tw = r.xMax - tx - 8 * s;
+            FitText(new Rect(tx, r.y + 6 * s, tw - 80 * s, 22 * s), c.name, 16, UiKit.Ink);
+            UiKit.Text(new Rect(r.xMax - 88 * s, r.y + 6 * s, 80 * s, 22 * s), Util.Money(c.wage) + "/h", 14, TextAnchor.MiddleRight, UiKit.Green, false, false, UiKit.body);
+            FitText(new Rect(tx, r.y + 27 * s, tw, 18 * s), $"{c.RoleName} · {new string('★', c.skill)}{new string('☆', 5 - c.skill)}", 13, UiKit.Muted, TextAnchor.MiddleLeft, UiKit.body);
+            FitText(new Rect(tx, r.y + 45 * s, tw, 16 * s), def != null ? def.desc : "", 12, UiKit.Muted, TextAnchor.MiddleLeft, UiKit.body);
+            double fee = StaffSystem.HireFee(c);
+            var br = new Rect(r.xMax - 128 * s, r.yMax - 34 * s, 120 * s, 28 * s);
+            UiKit.Text(new Rect(r.x + 10 * s, r.yMax - 34 * s, 160 * s, 28 * s), "Hiring fee " + Util.Money(fee, 0), 13, TextAnchor.MiddleLeft, UiKit.Muted, false, false, UiKit.body);
+            return UiKit.Button(br, "HIRE", UiKit.Green, 15, S.money >= fee);
         }
 
         // ------------------------------------------------------------------ licenses and upgrades
