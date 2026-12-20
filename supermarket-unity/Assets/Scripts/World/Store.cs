@@ -1,6 +1,8 @@
 // The store building, generated from the game state like the web version's Building.ts:
 // sales floor per plot, back-of-house rooms, ceilings and roofs, walls with door openings and painted bands,
-// the glass storefront with the entrance, columns, doors (sliding, hinged, roll-up) and the store sign.
+// the glass storefront with the entrance, columns, doors (sliding, hinged, roll-up) and the store sign, the
+// fence around the lot the store can still grow into, and the signs: door labels, locked rooms (tap to unlock)
+// and the next expansion (tap to expand).
 // All geometry is described in WEB coordinates and converted by MeshBuild / WS.
 using System.Collections.Generic;
 using UnityEngine;
@@ -32,6 +34,11 @@ namespace Supermarket
 
         /// <summary>Agents (web x/z) that open automatic doors; the game fills this every frame.</summary>
         public readonly List<Vector2> doorAgents = new List<Vector2>();
+
+        /// <summary>A sign the player can tap (box in web space): the next expansion on a wall of the sales floor
+        /// ("expansion", index) or the door of a locked room ("room", room id).</summary>
+        public class WallSign { public Bounds box; public string kind; public int index; public string room; }
+        public readonly List<WallSign> signs = new List<WallSign>();
 
         public bool IsPlot(int c, int r) => plots.Contains(c + "," + r);
         public bool HasRoom(string id) => rooms.Contains(id);
@@ -101,9 +108,12 @@ namespace Supermarket
             foreach (var p in state.plots) plots.Add(p);
             foreach (var r in state.rooms) rooms.Add(r);
             if (rooms.Contains("office")) rooms.Add("corridor");
-            if (geo != null) Destroy(geo.gameObject);
-            if (colliders != null) Destroy(colliders.gameObject);
+            // deactivate first: Destroy happens at the end of the frame, and the walkable grid (rebuilt from the
+            // active colliders) or the player must not bump into the old walls until then
+            if (geo != null) { geo.gameObject.SetActive(false); Destroy(geo.gameObject); }
+            if (colliders != null) { colliders.gameObject.SetActive(false); Destroy(colliders.gameObject); }
             doors.Clear();
+            signs.Clear();
             geo = new GameObject("Geometry").transform;
             geo.SetParent(transform, false);
             colliders = new GameObject("Colliders").transform;
@@ -180,6 +190,10 @@ namespace Supermarket
                         AddCollider(x - 0.25f, z - 0.25f, x + 0.25f, z + 0.25f, 0, L.SALES_H);
                     }
 
+            // the fence around the empty lot
+            var fence = new MeshBuild();
+            BuildFences(fence);
+
             // meshes
             foreach (var kv in floors) kv.Value.Spawn(geo, "floor_" + kv.Key, Mats.ForFloor(kv.Key), false, true);
             ceiling.Spawn(geo, "ceiling", Mats.Ceiling, false, true);
@@ -190,9 +204,11 @@ namespace Supermarket
             frame.Spawn(geo, "frames", Mats.Frame);
             glass.Spawn(geo, "glass", Mats.WindowGlass, false, false);
             glow.Spawn(geo, "lights", Mats.Glow, false, false);
+            fence.Spawn(geo, "fence", Mats.Fence);
 
             foreach (var d in L.doors) MakeDoor(d);
             BuildSign(state);
+            ExpansionSigns(state);
         }
 
         bool DoorExists(DoorDef d)
@@ -491,8 +507,8 @@ namespace Supermarket
                     leaf.localPosition = WS.U(hinge);
                     rt.panels.Add(new DoorPanel { t = leaf, mode = "hinge", dir = side, baseWeb = hinge, travel = 1.45f, alongX = alongX });
                 }
-                if (!string.IsNullOrEmpty(d.label)) DoorLabel(rt.root, d, alongX);
             }
+            if (d.kind != "auto") DoorSign(rt, d, room, alongX);
 
             // blocker while closed (or always when locked)
             if (d.kind != "opening" || rt.locked)
@@ -506,28 +522,191 @@ namespace Supermarket
             doors.Add(rt);
         }
 
-        void DoorLabel(Transform parent, DoorDef d, bool alongX)
+        /// <summary>The name above a door (on the side people come from), or for a locked room a bigger red sign
+        /// with the level and the price on the side the player can reach; tapping that one unlocks the room.</summary>
+        void DoorSign(DoorRT rt, DoorDef d, RoomDef room, bool alongX)
         {
-            var font = Mats.GetFont("Nunito-ExtraBold");
-            foreach (int s in new[] { 1, -1 })
+            if (string.IsNullOrEmpty(d.label) && room == null) return;
+            string label = !string.IsNullOrEmpty(d.label) ? d.label : room.name.ToUpperInvariant();
+            float off = L.WALL_T / 2 + 0.06f;
+            string pa = alongX ? AreaAt(d.x, d.z + 0.6f) : AreaAt(d.x + 0.6f, d.z);
+            int side;
+            if (rt.locked)
             {
-                var go = new GameObject("label");
-                go.transform.SetParent(parent, false);
-                var tm = go.AddComponent<TextMesh>();
-                tm.text = d.label;
-                tm.font = font;
-                tm.fontSize = 48;
-                tm.characterSize = 0.012f;
-                tm.anchor = TextAnchor.MiddleCenter;
-                tm.color = new Color(0.15f, 0.18f, 0.2f).linear; // vertex colors are not converted in Linear color space
-                go.GetComponent<MeshRenderer>().sharedMaterial = Mats.Text(font);
-                // label above the door, readable from both sides
-                float off = L.WALL_T / 2 + 0.02f;
-                Vector3 p = alongX ? new Vector3(d.x, d.h + 0.32f, d.z + s * off) : new Vector3(d.x + s * off, d.h + 0.32f, d.z);
-                go.transform.localPosition = WS.U(p);
-                // TextMesh text reads from its -Z side: point its +Z away from the viewer on this side
-                Vector3 towardViewer = WS.U(alongX ? new Vector3(0, 0, s) : new Vector3(s, 0, 0));
-                go.transform.localRotation = Quaternion.LookRotation(-towardViewer, Vector3.up);
+                bool reachable = pa == "sales" || (pa != "outside" && rooms.Contains(pa)) || (pa == "outside" && d.kind == "rollup");
+                side = reachable ? 1 : -1;
+            }
+            else
+            {
+                side = pa == d.room ? -1 : 1;
+                if (d.label == "EXIT") side = -side;
+            }
+            var pos = alongX ? new Vector3(d.x, 0, d.z + side * off) : new Vector3(d.x + side * off, 0, d.z);
+            var facing = alongX ? new Vector3(0, 0, side) : new Vector3(side, 0, 0);
+            if (rt.locked)
+            {
+                string sub = room == null ? null
+                    : d.id == "d_cwc" && !IsPlot(0, 2) ? "Needs store expansion"
+                    : $"LOCKED · Level {room.level} · {Util.Money(room.cost, 0)}";
+                const float sw = 1.6f, sh = 0.6f;
+                pos.y = 1.45f;
+                SignPlate(rt.root, pos, facing, sw, sh, "#7a1f1f", "#ffe082", label, "#ffe082", sub);
+                if (room != null)
+                {
+                    var size = alongX ? new Vector3(sw, sh + 0.8f, 0.5f) : new Vector3(0.5f, sh + 0.8f, sw);
+                    signs.Add(new WallSign { box = new Bounds(pos, size), kind = "room", room = room.id });
+                }
+            }
+            else
+            {
+                pos.y = Mathf.Min(d.h + 0.3f, 3.2f);
+                SignPlate(rt.root, pos, facing, 1.1f, 0.23f, "#263238", null, label, "#ffffff");
+            }
+        }
+
+        /// <summary>A flat sign at `posWeb` whose printed face looks along `facingWeb`: a coloured plate (with an
+        /// optional border) and one or two centred lines of text that shrink to fit.</summary>
+        Transform SignPlate(Transform parent, Vector3 posWeb, Vector3 facingWeb, float w, float h, string bg, string border, string title, string fg, string sub = null)
+        {
+            var t = new GameObject("sign").transform;
+            t.SetParent(parent, false);
+            t.localPosition = WS.U(posWeb);
+            // TextMesh text is read from its -Z side: point +Z away from the viewer
+            Vector3 toViewer = WS.U(facingWeb.normalized);
+            t.localRotation = Quaternion.LookRotation(-toViewer, Vector3.up);
+            var mb = new MeshBuild();
+            const float depth = 0.03f;
+            float bw = border != null ? Mathf.Min(0.05f, h * 0.07f) : 0f;
+            if (border != null) mb.Box(w, h, depth, Data.HexLinear(border), 0, 0, 0);
+            mb.Box(w - 2 * bw, h - 2 * bw, depth + 0.01f, Data.HexLinear(bg), 0, 0, 0);
+            mb.Spawn(t, "plate", Mats.Paint, false, true);
+            float front = (depth + 0.01f) / 2 + 0.004f, inner = w - 2 * bw - Mathf.Min(0.12f, h * 0.3f);
+            var font = Mats.GetFont("LilitaOne");
+            var body = Mats.GetFont("Nunito-ExtraBold") ?? font;
+            if (string.IsNullOrEmpty(sub)) SignText(t, title, font, fg, h * 0.55f, inner, new Vector3(0, 0, -front));
+            else
+            {
+                SignText(t, title, font, fg, h * 0.36f, inner, new Vector3(0, h * 0.13f, -front));
+                SignText(t, sub, body, fg, h * 0.16f, inner, new Vector3(0, -h * 0.25f, -front));
+            }
+            return t;
+        }
+
+        /// <summary>One line of 3D text, `em` high (shrunk to `maxW` if it is wider), centred at localPos.</summary>
+        static void SignText(Transform parent, string text, Font font, string colorHex, float em, float maxW, Vector3 localPos)
+        {
+            if (font == null || string.IsNullOrEmpty(text)) return;
+            const int size = 64;
+            // a TextMesh line is fontSize x characterSize / 10 units high
+            float cs = em / (size * 0.1f);
+            font.RequestCharactersInTexture(text, size, FontStyle.Normal);
+            float px = 0;
+            foreach (char ch in text)
+                if (font.GetCharacterInfo(ch, out var ci, size, FontStyle.Normal)) px += ci.advance;
+            float width = px * cs * 0.1f;
+            if (width > maxW && width > 0) cs *= maxW / width;
+            var go = new GameObject("text");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            var tm = go.AddComponent<TextMesh>();
+            tm.font = font;
+            tm.fontSize = size;
+            tm.characterSize = cs;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.color = Data.HexLinear(colorHex); // vertex colours are not converted in Linear colour space
+            tm.text = text;
+            go.GetComponent<MeshRenderer>().sharedMaterial = Mats.Text(font);
+        }
+
+        // ------------------------------------------------------------------ the empty lot
+        /// <summary>A construction fence along the outer edges of the plots the store does not own yet.</summary>
+        void BuildFences(MeshBuild fence)
+        {
+            var segs = new List<Vector4>();
+            float P = L.PLOT;
+            for (int c = 0; c < L.COLS; c++)
+            {
+                if (!IsPlot(c, 0)) segs.Add(new Vector4(c * P, 0, (c + 1) * P, 0));
+                if (!IsPlot(c, L.ROWS - 1)) segs.Add(new Vector4(c * P, -L.ROWS * P, (c + 1) * P, -L.ROWS * P));
+            }
+            for (int r = 0; r < L.ROWS; r++)
+                if (!IsPlot(L.COLS - 1, r)) segs.Add(new Vector4(L.COLS * P, -(r + 1) * P, L.COLS * P, -r * P));
+            Color post = Data.HexLinear("#8d969e"), sheet = Data.HexLinear("#b0bcc4");
+            foreach (var sg in segs)
+            {
+                float ax = sg.x, az = sg.y, bx = sg.z, bz = sg.w;
+                bool alongX = az == bz;
+                float len = alongX ? bx - ax : bz - az;
+                int n = Mathf.Max(1, Mathf.RoundToInt(len / 2.6f));
+                for (int i = 0; i <= n; i++)
+                {
+                    float px = alongX ? ax + len / n * i : ax, pz = alongX ? az : az + len / n * i;
+                    fence.Cyl(0.04f, 2.0f, post, new Vector3(px, 1.0f, pz), Vector3.up, 6);
+                }
+                if (alongX)
+                {
+                    fence.Box(len, 0.04f, 0.04f, post, (ax + bx) / 2, 1.98f, az);
+                    fence.Box(len, 1.8f, 0.01f, sheet, (ax + bx) / 2, 1.0f, az);
+                    AddCollider(ax, az - 0.1f, bx, az + 0.1f, 0, 2);
+                }
+                else
+                {
+                    fence.Box(0.04f, 0.04f, len, post, ax, 1.98f, (az + bz) / 2);
+                    fence.Box(0.01f, 1.8f, len, sheet, ax, 1.0f, (az + bz) / 2);
+                    AddCollider(ax - 0.1f, az, ax + 0.1f, bz, 0, 2);
+                }
+            }
+        }
+
+        /// <summary>The next expansion: a sign on the inside wall next to its first plot (tap to expand, or
+        /// "under construction" while the builders work) and a banner on the street fence.</summary>
+        void ExpansionSigns(GameState state)
+        {
+            if (plots.Count == 0) return;
+            int next = -1;
+            for (int i = 0; i < L.expansions.Count && next < 0; i++)
+                foreach (var p in L.expansions[i].plots)
+                    if (!IsPlot(p.x, p.y)) { next = i; break; }
+            if (next < 0) return;
+            var e = L.expansions[next];
+            int ec = e.plots[0].x, er = e.plots[0].y;
+            // an owned plot next to it: (column, row, the shared wall runs along z, side)
+            var neigh = new[] { (ec - 1, er, true, 1), (ec + 1, er, true, -1), (ec, er - 1, false, -1), (ec, er + 1, false, 1) };
+            foreach (var (nc, nr, alongZ, dir) in neigh)
+            {
+                if (nc < 0 || nr < 0 || nc >= L.COLS || nr >= L.ROWS || !IsPlot(nc, nr)) continue;
+                var rc = PlotRect(ec, er, L.PLOT); // x0, z0, x1, z1
+                float x, z;
+                Vector3 facing;
+                if (alongZ)
+                {
+                    x = dir > 0 ? rc.x - L.WALL_T / 2 - 0.02f : rc.z + L.WALL_T / 2 + 0.02f;
+                    z = (rc.y + rc.w) / 2;
+                    facing = new Vector3(dir > 0 ? -1 : 1, 0, 0);
+                }
+                else
+                {
+                    z = dir < 0 ? rc.w + L.WALL_T / 2 + 0.02f : rc.y - L.WALL_T / 2 - 0.02f;
+                    x = (rc.x + rc.z) / 2;
+                    facing = new Vector3(0, 0, dir < 0 ? 1 : -1);
+                }
+                var pos = new Vector3(x, 2.0f, z);
+                if (Expansion.BuildingIndex(state) == next)
+                    SignPlate(geo, pos, facing, 3.2f, 1.2f, "#f9a825", "#212121", "UNDER CONSTRUCTION", "#212121", "Builders are working on your new floor space");
+                else
+                    SignPlate(geo, pos, facing, 3.2f, 1.2f, "#1c3d5a", "#ffd23f", "EXPANSION AREA", "#ffd23f", $"Level {e.level} · {Util.Money(e.cost, 0)}  -  tap to expand");
+                var size = alongZ ? new Vector3(0.3f, 1.2f, 3.2f) : new Vector3(3.2f, 1.2f, 0.3f);
+                signs.Add(new WallSign { box = new Bounds(pos, size), kind = "expansion", index = next });
+                break;
+            }
+            // a banner on the street fence
+            foreach (var p in e.plots)
+            {
+                if (p.y != 0) continue;
+                var rc = PlotRect(p.x, 0, L.PLOT);
+                SignPlate(geo, new Vector3((rc.x + rc.z) / 2, 1.2f, 0.12f), Vector3.forward, 5f, 1.25f, "#ffffff", "#d23b2c", "FUTURE EXPANSION", "#d23b2c", "Coming soon: a bigger store!");
+                break;
             }
         }
 

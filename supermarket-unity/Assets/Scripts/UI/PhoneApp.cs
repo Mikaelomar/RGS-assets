@@ -713,23 +713,69 @@ namespace Supermarket
         // ------------------------------------------------------------------ licenses and upgrades
         void DrawStore(Rect c)
         {
+            var ex = g.expansion;
+            var L = Data.layout;
             var lic = new List<CategoryDef>();
             foreach (var cat in Data.categories) if (cat.NeedsLicense) lic.Add(cat);
             var ups = new List<JNode>();
             if (Data.upgrades != null) foreach (var u in Data.upgrades.Items) ups.Add(u);
+            var rooms = new List<RoomDef>();
+            foreach (var r in L.rooms) if (r.cost > 0) rooms.Add(r);
             float gap = 8 * s, headH = 32 * s;
             int cols = Mathf.Max(1, Mathf.FloorToInt((c.width + gap) / (270 * s)));
             float cw = (c.width - gap * (cols - 1)) / cols;
-            float lh = 86 * s, uh = 100 * s;
-            int lrows = (lic.Count + cols - 1) / cols, urows = (ups.Count + cols - 1) / cols;
-            float uTop = headH + lrows * (lh + gap) + 10 * s;
+            float infoH = 62 * s, exH = 92 * s, rh = 104 * s, lh = 86 * s, uh = 100 * s;
+            int rrows = (rooms.Count + cols - 1) / cols, lrows = (lic.Count + cols - 1) / cols, urows = (ups.Count + cols - 1) / cols;
+            float exTop = headH + infoH + 10 * s;
+            float rTop = exTop + headH + exH + 10 * s;
+            float lTop = rTop + headH + rrows * (rh + gap) + 10 * s;
+            float uTop = lTop + headH + lrows * (lh + gap) + 10 * s;
             float contentH = uTop + headH + urows * (uh + gap);
             UiKit.BeginScroll(c, ref scrollMain, contentH);
-            UiKit.Text(new Rect(0, 0, c.width, headH), "LICENSES", 18, TextAnchor.MiddleLeft, UiKit.Ink);
+
+            // the store at a glance
+            UiKit.Text(new Rect(0, 0, c.width, headH), "YOUR STORE", 18, TextAnchor.MiddleLeft, UiKit.Ink);
+            var info = new Rect(0, headH, c.width, infoH);
+            if (info.yMax >= scrollMain && info.y <= scrollMain + c.height)
+            {
+                UiKit.Panel(info, Color.white, 12, false);
+                int open = 0, all = 0;
+                foreach (var r in L.rooms) if (r.cost > 0) { all++; if (S.rooms.Contains(r.id)) open++; }
+                var kpis = new[]
+                {
+                    ("TYPE", L.TierName(S.plots.Count)),
+                    ("SIZE", S.plots.Count * Mathf.RoundToInt(L.PLOT * L.PLOT) + " m²"),
+                    ("LEVEL", S.level + " · " + Data.LevelTitle(S.level)),
+                    ("ROOMS", open + " / " + all),
+                };
+                float kw = (info.width - 16 * s) / kpis.Length;
+                for (int i = 0; i < kpis.Length; i++)
+                {
+                    var kr = new Rect(info.x + 8 * s + i * kw, info.y + 8 * s, kw - 6 * s, info.height - 16 * s);
+                    UiKit.Text(new Rect(kr.x, kr.y, kr.width, 16 * s), kpis[i].Item1, 11, TextAnchor.MiddleLeft, UiKit.Muted, false, false, UiKit.body);
+                    FitText(new Rect(kr.x, kr.y + 17 * s, kr.width, 24 * s), kpis[i].Item2, 16, UiKit.Ink);
+                }
+            }
+
+            // the next expansion
+            UiKit.Text(new Rect(0, exTop, c.width, headH), "STORE EXPANSION", 18, TextAnchor.MiddleLeft, UiKit.Ink);
+            var er = new Rect(0, exTop + headH, c.width, exH);
+            if (er.yMax >= scrollMain && er.y <= scrollMain + c.height) DrawExpansionCard(er, ex);
+
+            // rooms
+            UiKit.Text(new Rect(0, rTop, c.width, headH), "ROOMS", 18, TextAnchor.MiddleLeft, UiKit.Ink);
+            for (int i = 0; i < rooms.Count; i++)
+            {
+                var r = new Rect(i % cols * (cw + gap), rTop + headH + i / cols * (rh + gap), cw, rh);
+                if (r.yMax < scrollMain || r.y > scrollMain + c.height) continue;
+                DrawRoomCard(r, rooms[i], ex);
+            }
+
+            UiKit.Text(new Rect(0, lTop, c.width, headH), "LICENSES", 18, TextAnchor.MiddleLeft, UiKit.Ink);
             for (int i = 0; i < lic.Count; i++)
             {
                 var cat = lic[i];
-                var r = new Rect(i % cols * (cw + gap), headH + i / cols * (lh + gap), cw, lh);
+                var r = new Rect(i % cols * (cw + gap), lTop + headH + i / cols * (lh + gap), cw, lh);
                 if (r.yMax < scrollMain || r.y > scrollMain + c.height) continue;
                 bool has = S.licenses.Contains(cat.id), locked = S.level < cat.licenseLevel;
                 UiKit.Panel(r, Color.white, 12, false);
@@ -773,6 +819,60 @@ namespace Supermarket
             }
             UiKit.EndScroll();
             UiKit.ScrollBar(c, scrollMain, contentH);
+        }
+
+        void DrawExpansionCard(Rect r, Expansion ex)
+        {
+            var L = Data.layout;
+            UiKit.Panel(r, Color.white, 12, false);
+            int next = ex != null ? ex.NextIndex() : -1;
+            var badge = new Rect(r.x + 8 * s, r.y + 8 * s, 46 * s, 46 * s);
+            UiKit.Fill(badge, UiKit.Hex("#fff3e0"), 12);
+            UiKit.Text(badge, next < 0 ? "🏆" : "🏗️", 24, TextAnchor.MiddleCenter, UiKit.Ink);
+            float tx = badge.xMax + 10 * s, tw = r.xMax - tx - 8 * s;
+            if (next < 0)
+            {
+                FitText(new Rect(tx, r.y + 10 * s, tw, 22 * s), "Your store is fully expanded!", 16, UiKit.Ink);
+                UiKit.Text(new Rect(tx, r.y + 34 * s, tw, 18 * s), "A true " + L.TierName(S.plots.Count) + ".", 13, TextAnchor.MiddleLeft, UiKit.Muted, false, false, UiKit.body);
+                return;
+            }
+            var e = L.expansions[next];
+            int after = S.plots.Count + e.plots.Count;
+            FitText(new Rect(tx, r.y + 6 * s, tw, 22 * s), $"Expansion {next + 1} of {L.expansions.Count}: +{Expansion.AreaM2(e)} m²", 16, UiKit.Ink);
+            FitText(new Rect(tx, r.y + 28 * s, tw, 18 * s), $"After: {L.TierName(after)} · more customers, more shelves", 13, UiKit.Muted, TextAnchor.MiddleLeft, UiKit.body);
+            var br = new Rect(r.xMax - 168 * s, r.yMax - 36 * s, 160 * s, 28 * s);
+            UiKit.Text(new Rect(tx, r.yMax - 36 * s, 120 * s, 28 * s), Util.Money(e.cost, 0), 17, TextAnchor.MiddleLeft, UiKit.Green);
+            if (ex.IsBuilding)
+            {
+                UiKit.Fill(br, UiKit.Hex("#fff3e0"), 8);
+                FitText(br, "🚧 Building · ready " + ex.ReadyText(), 13, UiKit.Orange, TextAnchor.MiddleCenter);
+                return;
+            }
+            bool locked = S.level < e.level;
+            if (UiKit.Button(br, locked ? "Level " + e.level : "EXPAND", locked ? UiKit.Grey : UiKit.Green, 14, !locked))
+                ex.TryExpansion(next, Close);
+        }
+
+        void DrawRoomCard(Rect r, RoomDef room, Expansion ex)
+        {
+            bool has = S.rooms.Contains(room.id);
+            string why = has || ex == null ? null : ex.RoomBlocker(room);
+            bool levelLocked = S.level < room.level;
+            UiKit.Panel(r, Color.white, 12, false);
+            float tx = r.x + 10 * s, tw = r.width - 20 * s;
+            FitText(new Rect(tx, r.y + 6 * s, tw, 22 * s), room.name, 16, UiKit.Ink);
+            string desc = !has && why != null && !levelLocked ? why : room.desc;
+            UiKit.Text(new Rect(tx, r.y + 28 * s, tw, 36 * s), desc, 12, TextAnchor.UpperLeft, !has && why != null && !levelLocked ? UiKit.Red : UiKit.Muted, false, true, UiKit.body);
+            var br = new Rect(r.xMax - 108 * s, r.yMax - 34 * s, 100 * s, 28 * s);
+            if (has)
+            {
+                UiKit.Fill(br, UiKit.Hex("#e8f5e9"), 8);
+                UiKit.Text(br, "OPEN", 14, TextAnchor.MiddleCenter, UiKit.Green);
+                return;
+            }
+            UiKit.Text(new Rect(tx, r.yMax - 34 * s, 120 * s, 28 * s), Util.Money(room.cost, 0), 17, TextAnchor.MiddleLeft, UiKit.Green);
+            string label = levelLocked ? "Level " + room.level : why != null ? "LOCKED" : "UNLOCK";
+            if (UiKit.Button(br, label, why != null ? UiKit.Grey : UiKit.Green, 14, why == null)) ex.TryUnlockRoom(room.id);
         }
 
         void BuyLicense(CategoryDef c)

@@ -11,7 +11,7 @@ namespace Supermarket
     {
         public const float REACH = 2.7f;
 
-        enum TK { Box, Slot, Rack, Furn, Floor, Person }
+        enum TK { Box, Slot, Rack, Furn, Floor, Person, Sign }
         enum ActKind { Tap, Hold, Repeat }
 
         class Target
@@ -22,6 +22,7 @@ namespace Supermarket
             public FurnRT f;
             public Customer cu;
             public Employee emp;
+            public Store.WallSign sign;
             public int spot;
             public Vector3 point; // web space
         }
@@ -308,6 +309,12 @@ namespace Supermarket
                     if (Hit(pb, REACH + 0.8f)) best = new Target { t = TK.Person, emp = e, point = a.pos };
                 }
             }
+            // signs: the next expansion, locked rooms
+            foreach (var sg in g.store.signs)
+            {
+                if (!Near(sg.box, 3.5f)) continue;
+                if (Hit(sg.box, 3.5f)) best = new Target { t = TK.Sign, sign = sg };
+            }
             // the floor
             if (d.y < -0.05f)
             {
@@ -336,6 +343,7 @@ namespace Supermarket
                 case TK.Rack: return "r" + t.f.s.uid + ":" + t.spot;
                 case TK.Furn: return "f" + t.f.s.uid;
                 case TK.Person: return t.emp != null ? "e" + t.emp.uid + ":" + t.emp.status : "p" + t.cu.GetHashCode() + ":" + t.cu.state;
+                case TK.Sign: return "g" + t.sign.kind + t.sign.index + t.sign.room + (g.expansion != null && g.expansion.IsBuilding ? "b" : "") + S.level;
                 default:
                 {
                     var sp = g.cleaning != null ? g.cleaning.SpillAt(t.point.x, t.point.z) : null;
@@ -363,6 +371,7 @@ namespace Supermarket
                     return P("Store the box on the rack", null, "Store");
                 case TK.Furn: return FurnPrompt(t.f);
                 case TK.Person: return carry != null ? null : t.emp != null ? StaffPrompt(t.emp) : PersonPrompt(t.cu);
+                case TK.Sign: return carry != null ? null : SignPrompt(t.sign);
                 case TK.Floor:
                     if (carry != null && carry.Kind == "furniture" && Data.furnMap.TryGetValue(carry.s.furn ?? "", out var def))
                     {
@@ -567,7 +576,33 @@ namespace Supermarket
                         else ActPerson(t.cu, mode);
                     }
                     return;
+                case TK.Sign:
+                    if (carry == null && kind == ActKind.Tap && g.expansion != null)
+                    {
+                        if (t.sign.kind == "expansion") g.expansion.TryExpansion(t.sign.index);
+                        else if (t.sign.room != null) g.expansion.TryUnlockRoom(t.sign.room);
+                    }
+                    return;
             }
+        }
+
+        // ------------------------------------------------------------------ signs
+        PromptInfo SignPrompt(Store.WallSign sg)
+        {
+            var ex = g.expansion;
+            if (ex == null) return null;
+            if (sg.kind == "expansion")
+            {
+                if (sg.index < 0 || sg.index >= Data.layout.expansions.Count) return null;
+                var e = Data.layout.expansions[sg.index];
+                if (ex.IsBuilding) return P("🚧 Construction in progress", "Ready " + ex.ReadyText(), "Info");
+                bool low = S.level < e.level;
+                return P($"🏗️ Expand the store ({Util.Money(e.cost, 0)})", low ? $"Requires level {e.level}" : $"{e.plots.Count} new areas (+{Expansion.AreaM2(e)} m²)", "Expand", warn: low);
+            }
+            var room = Data.layout.Room(sg.room);
+            if (room == null || S.rooms.Contains(room.id)) return null;
+            string why = ex.RoomBlocker(room);
+            return P($"🔓 Unlock {room.name} ({Util.Money(room.cost, 0)})", why ?? room.desc, "Unlock", warn: why != null);
         }
 
         // ------------------------------------------------------------------ customers

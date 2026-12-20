@@ -33,6 +33,7 @@ namespace Supermarket
         /// <summary>Checkout counters, self-checkouts, the queues and the player's register.</summary>
         public CheckoutSystem checkout;
         public StaffSystem staff;
+        public Expansion expansion;
         public CleaningSystem cleaning;
         /// <summary>Simulation paused (a dialog or a full-screen menu is open).</summary>
         public bool Paused => (input != null && input.modal) || Ads.Busy;
@@ -120,6 +121,7 @@ namespace Supermarket
             checkout.RegisterLeft += OnRegisterLeft;
             cleaning = CleaningSystem.Create(this);
             staff = new StaffSystem(this);
+            expansion = new Expansion(this);
             if (!fresh) Toasts.Show($"Welcome back! Day {state.day} · {state.Weekday}", ToastKind.Info, 3.5f);
         }
 
@@ -178,6 +180,7 @@ namespace Supermarket
                 }
                 player.speedMul = state.energy < 15 ? 0.7f : 1f;
                 eco.Update(dt);
+                expansion.Tick();
                 orders.Tick(dt);
                 interact.Tick(dt);
                 // level-up dialogs at a calm moment
@@ -346,6 +349,7 @@ namespace Supermarket
         void StartNextDay()
         {
             eco.StartNewDay();
+            expansion.CheckConstruction(true);
             shelves.SetDay(state.day);
             if (staff != null) staff.DayStart();
             player.SetPose(6.5f, 3.4f, 0.2f, -0.05f);
