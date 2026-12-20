@@ -197,6 +197,7 @@ namespace Supermarket
                     UiKit.ConsumeTaps();
                     g.app.Open();
                 }
+                DrawRewardOffer(new Rect(appRect.x - 4 * s, appRect.yMax + 10 * s, appRect.width + 8 * s, 40 * s));
             }
 
             actionRects.Clear();
@@ -207,6 +208,45 @@ namespace Supermarket
             if (menu != Menu.None) DrawMenu(safe);
             if (Dialogs.Open) DrawDialog(Dialogs.Current, safe);
             DrawToasts(safe, moneyRect.yMax + 12 * s);
+            if (Ads.CountdownLeft > 0)
+            {
+                UiKit.Backdrop(0.35f);
+                string t = "Ad in " + Mathf.CeilToInt(Ads.CountdownLeft) + "…";
+                float w = UiKit.TextWidth(t, 22) + 48 * s;
+                var r = new Rect(Screen.width / 2f - w / 2, Screen.height / 2f - 28 * s, w, 56 * s);
+                UiKit.Panel(r, UiKit.PillBg, 28);
+                UiKit.Text(r, t, 22, TextAnchor.MiddleCenter, Color.white);
+            }
+        }
+
+        /// <summary>A small offer under the APP button: watch a video for free cash (or energy when tired).</summary>
+        void DrawRewardOffer(Rect r)
+        {
+            if (!Ads.RewardedReady || g.state.level < 2) return;
+            bool tired = g.state.energy < 25;
+            double cash = Ads.RewardCash(g.state.level);
+            string label = tired ? "⚡ +" + Mathf.RoundToInt(Ads.rewardEnergy) : "🎁 +" + Util.Money(cash, 0);
+            float w = Mathf.Max(r.width, UiKit.TextWidth(label, 15) + 20 * s);
+            var br = new Rect(r.xMax - w, r.y, w, r.height);
+            UiKit.Block(br);
+            if (!UiKit.Button(br, label, UiKit.Hex("#8e24aa"), 15)) return;
+            UiKit.ConsumeTaps();
+            string what = tired ? $"+{Mathf.RoundToInt(Ads.rewardEnergy)} energy" : Util.Money(cash, 0);
+            Dialogs.Confirm(tired ? "Feeling tired?" : "Free cash", $"Watch a short video to get {what}?", "WATCH", () =>
+                Ads.ShowRewarded(ok =>
+                {
+                    if (!ok) return;
+                    if (tired)
+                    {
+                        g.state.energy = Mathf.Min(100, g.state.energy + Ads.rewardEnergy);
+                        Toasts.Show($"+{Mathf.RoundToInt(Ads.rewardEnergy)} energy!", ToastKind.Good, 2.5f, "⚡");
+                    }
+                    else
+                    {
+                        g.eco.Earn(cash, "ads");
+                        Toasts.Show($"You got {Util.Money(cash, 0)}!", ToastKind.Good, 2.5f, "💰");
+                    }
+                }), null, "NO THANKS");
         }
 
         void DrawWorldUi(Rect safe)
@@ -486,6 +526,7 @@ namespace Supermarket
                     items.Add(("SAVE GAME", UiKit.Blue, () => { saves = SaveSystem.List(); menu = Menu.Save; }, true));
                     items.Add(("LOAD GAME", UiKit.Blue, () => { saves = SaveSystem.List(); menu = Menu.Load; }, true));
                     items.Add(("SETTINGS", UiKit.Grey, () => menu = Menu.Settings, true));
+                    if (Ads.PrivacyOptionsRequired) items.Add(("PRIVACY SETTINGS", UiKit.Grey, () => { menu = Menu.None; Ads.ShowPrivacyOptions(); }, true));
                     items.Add(("NEW GAME", UiKit.Orange, () => { newName = "SuperMart"; menu = Menu.NewGame; }, true));
                     break;
                 case Menu.Save:

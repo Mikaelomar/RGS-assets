@@ -33,7 +33,7 @@ namespace Supermarket
         /// <summary>Checkout counters, self-checkouts, the queues and the player's register.</summary>
         public CheckoutSystem checkout;
         /// <summary>Simulation paused (a dialog or a full-screen menu is open).</summary>
-        public bool Paused => input != null && input.modal;
+        public bool Paused => (input != null && input.modal) || Ads.Busy;
         public bool endingDay;
         readonly List<int> levelQueue = new List<int>();
         float autosaveT = 75;
@@ -110,6 +110,7 @@ namespace Supermarket
             dayNight.Tick(state.minutes, player.transform.position, 0);
             SetupReflections();
             // after the reflection probe was rendered, so nobody is baked into the reflections
+            Ads.Init();
             people = People.Create(this);
             customers = new CustomerSystem(this);
             checkout = new CheckoutSystem(this);
@@ -159,6 +160,7 @@ namespace Supermarket
         {
             if (state == null) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            Ads.Tick(dt);
             Toasts.Tick(dt);
             Floaties.Tick(dt);
             if (!Paused) Bubbles.Tick(dt);
@@ -332,6 +334,7 @@ namespace Supermarket
                 return;
             }
             StartNextDay();
+            NaturalBreak("day");
         }
 
         void StartNextDay()
