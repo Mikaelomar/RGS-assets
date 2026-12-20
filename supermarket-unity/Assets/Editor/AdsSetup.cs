@@ -29,6 +29,17 @@ namespace Supermarket.EditorTools
             Run(true);
         }
 
+        /// <summary>The Google Mobile Ads plugin is in the project.</summary>
+        public static bool PluginPresent => FindType("GoogleMobileAds.Api.MobileAds") != null;
+
+        /// <summary>App IDs and the define, when the plugin is there (before a build).</summary>
+        public static void EnsureConfigured()
+        {
+            if (!PluginPresent) return;
+            ConfigureAppIds(false);
+            SetDefine(true);
+        }
+
         static Type FindType(string fullName)
         {
             foreach (var a in AppDomain.CurrentDomain.GetAssemblies())

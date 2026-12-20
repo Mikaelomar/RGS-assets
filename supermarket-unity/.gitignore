@@ -37,3 +37,9 @@ crashlytics-build.properties
 # third-party license texts are kept (the repository root ignores *.txt)
 !*.txt
 !Tools/Ads/*.unitypackage
+
+# Android upload key (never commit)
+keystore.properties
+/Keystore/
+*.jks
+*.p12

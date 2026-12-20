@@ -15,12 +15,17 @@ namespace Supermarket.EditorTools
         const string Marker = "ProjectSettings/SupermarketSetup.txt";
         const string ScenePath = "Assets/Scenes/Main.unity";
 
+        // raise when Run() changes, so projects set up with an older version get the new settings
+        const string SetupVersion = "setup v2";
+
+        static bool Done => File.Exists(Marker) && File.ReadAllText(Marker).Contains(SetupVersion);
+
         static ProjectSetup()
         {
-            if (File.Exists(Marker)) return;
+            if (Done) return;
             EditorApplication.delayCall += () =>
             {
-                if (EditorApplication.isPlayingOrWillChangePlaymode || File.Exists(Marker)) return;
+                if (EditorApplication.isPlayingOrWillChangePlaymode || Done) return;
                 Run();
             };
         }
@@ -61,7 +66,8 @@ namespace Supermarket.EditorTools
 
             UseClassicInput();
             CreateScene();
-            File.WriteAllText(Marker, "Supermarket Life project setup done. Delete this file to run the setup again on the next start.\n");
+            AndroidBuild.Apply();
+            File.WriteAllText(Marker, "Supermarket Life project " + SetupVersion + " done. Delete this file to run the setup again on the next start.\n");
             AssetDatabase.SaveAssets();
             Debug.Log("Supermarket Life: project set up (Android/iOS settings, Linear color, scene " + ScenePath + "). Press Play to walk around the store.");
         }
