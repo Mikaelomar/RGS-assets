@@ -1,5 +1,5 @@
 // Colour emoji for the IMGUI texts. Unity's GUI cannot draw colour emoji fonts, so the emoji the game's texts
-// use come from an 8 x 8 icon atlas (Resources/UI/emoji.png, made by Tools/UI/make_emoji_atlas.py from
+// use come from a 16 x 10 icon atlas (Resources/UI/emoji.png, made by Tools/UI/make_emoji_atlas.py from
 // Noto Color Emoji). Text with emoji is split into parts (text runs and icons) and drawn part by part.
 using System.Collections.Generic;
 using System.Text;
@@ -9,19 +9,21 @@ namespace Supermarket
 {
     public static class Emoji
     {
-        const int COLS = 8, ROWS = 8;
+        const int COLS = 16, ROWS = 10;
 
         // the atlas order (row by row); must match KEYS in Tools/UI/make_emoji_atlas.py
         static readonly string[] KEYS =
         {
-            "🔒", "🤢", "💡", "❌", "🥵", "🥶", "⏳", "😠",
-            "😡", "🔍", "🤑", "💲", "😒", "💸", "😊", "❓",
-            "🧾", "😳", "🙂", "🙋", "↩", "🚨", "🎟", "👍",
-            "💳", "🙅", "🛒", "🧺", "🔧", "🔐", "😐", "⭐",
-            "👋", "😤", "🤝", "🙏", "📦", "🗑", "♻", "☕",
-            "🍫", "⚡", "🛋", "🖥", "🏷", "💰", "🎉", "🔥",
-            "⚠", "📉", "🏦", "🎄", "❄", "🧹", "💬", "🚚",
-            "🎁", "😃", "💵", "🪙", "✅", "🔔", "📋", "🏪",
+            "🔒", "🤢", "💡", "❌", "🥵", "🥶", "⏳", "😠", "😡", "🔍", "🤑", "💲", "😒", "💸", "😊", "❓",
+            "🧾", "😳", "🙂", "🙋", "↩", "🚨", "🎟", "👍", "💳", "🙅", "🛒", "🧺", "🔧", "🔐", "😐", "⭐",
+            "👋", "😤", "🤝", "🙏", "📦", "🗑", "♻", "☕", "🍫", "⚡", "🛋", "🖥", "🏷", "💰", "🎉", "🔥",
+            "⚠", "📉", "🏦", "🎄", "❄", "🧹", "💬", "🚚", "🎁", "😃", "💵", "🪙", "✅", "🔔", "📋", "🏪",
+            "✋", "🏗", "🚜", "🔓", "⤵", "🧽", "🌙", "🛻", "📱", "⛔", "📺", "✨", "⚙", "🧊", "🎯", "👥",
+            "🚪", "📜", "💾", "💧", "🌀", "🗄", "🪑", "▶", "🎓", "🕒", "📣", "🚧", "📂", "🔄", "🏃", "🛍",
+            "🍎", "⬇", "😴", "🤒", "🪵", "🔨", "🏧", "🥖", "🔋", "☀", "📰", "👔", "🥩", "🚰", "📈", "🏠",
+            "🕹", "🍪", "👀", "🚶", "🥣", "😞", "🧻", "📥", "ℹ", "⬆", "🌡", "📠", "🧮", "📬", "📻", "🪧",
+            "🤳", "🕵", "💥", "👮", "🥐", "🥬", "🥛", "🐟", "🪴", "🍽", "🥤", "🚽", "🧴", "🖼", "🎵", "🚛",
+            "📹", "🅿", "💊", "⛽", "🛵", "🏆", "🎖", "🍞", "🥚", "🧀", "🍳", "🧃", "🍌", "⏰", "📊", "🏬",
         };
 
         public struct Part

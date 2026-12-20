@@ -8,7 +8,7 @@ namespace Supermarket
 {
     public static class Mats
     {
-        static Shader lit, glass, unlit, sky, additive, text;
+        static Shader lit, glass, unlit, sky, additive, text, decal;
         static readonly Dictionary<string, Material> cache = new Dictionary<string, Material>();
         static readonly Dictionary<string, Texture2D> textures = new Dictionary<string, Texture2D>();
         static readonly Dictionary<Font, Material> textMats = new Dictionary<Font, Material>();
@@ -33,6 +33,7 @@ namespace Supermarket
             sky = Find("Supermarket/Sky", "Skybox/Procedural");
             additive = Find("Supermarket/Additive", "Particles/Standard Unlit");
             text = Find("Supermarket/Text", "GUI/Text Shader");
+            decal = Find("Supermarket/Decal", "Legacy Shaders/Transparent/Diffuse");
         }
 
         /// <summary>Texture from Resources/WebExport/Textures or Resources/WebExport (e.g. "City/city_3_n").</summary>
@@ -97,6 +98,19 @@ namespace Supermarket
             m.SetFloat("_Cull", cullFront ? 1f : 2f);
             m.SetFloat("_NoFog", noFog ? 1f : 0f);
             m.enableInstancing = true;
+            cache[key] = m;
+            return m;
+        }
+
+        /// <summary>Lit transparent material for things lying flat on the floor (dirt, spills).</summary>
+        public static Material Decal(string key, Color color, Texture tex, float smoothness = 0.2f)
+        {
+            Init();
+            if (cache.TryGetValue(key, out var m)) return m;
+            m = new Material(decal) { name = key };
+            m.SetColor("_Color", color);
+            if (tex != null) m.SetTexture("_MainTex", tex);
+            m.SetFloat("_Glossiness", smoothness);
             cache[key] = m;
             return m;
         }

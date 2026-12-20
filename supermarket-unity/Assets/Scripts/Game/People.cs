@@ -81,6 +81,27 @@ namespace Supermarket
             return CharacterLibrary.Pick(role, rng, null, inUse);
         }
 
+        /// <summary>An avatar for an employee of the right gender: the role's own characters first (staff, security,
+        /// bakery), then the other staff characters, then customer characters that nobody is wearing right now.</summary>
+        public AvatarDef PickAvatarFor(string role, string gender)
+        {
+            inUse.Clear();
+            foreach (var d in avatars.Values) if (d != null) inUse.Add(d.id);
+            foreach (var r in new[] { role, "staff", "customer" })
+            {
+                var def = CharacterLibrary.Pick(r, rng, gender, inUse);
+                if (def != null && !inUse.Contains(def.id)) return def;
+            }
+            return CharacterLibrary.Pick("customer", rng, gender, inUse) ?? CharacterLibrary.Pick("customer", rng, null, inUse);
+        }
+
+        /// <summary>True when somebody in the world is wearing this character right now.</summary>
+        public bool AvatarInUse(string id)
+        {
+            foreach (var d in avatars.Values) if (d != null && d.id == id) return true;
+            return false;
+        }
+
         /// <summary>Puts a character into the world at a web-space position, facing a web yaw.</summary>
         public Agent SpawnAgent(AvatarDef def, float x, float z, float yaw, float speed, bool staff)
         {

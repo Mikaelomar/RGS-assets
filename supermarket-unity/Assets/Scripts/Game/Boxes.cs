@@ -362,6 +362,14 @@ namespace Supermarket
         }
 
         /// <summary>Attaches the box to the player's view (drawn by the overlay camera so it never sinks into walls).</summary>
+        /// <summary>An employee carries the box (seen by the world camera, casts shadows).</summary>
+        public void HoldNpc(BoxRT rt, Transform holder)
+        {
+            Hold(rt, holder);
+            SetLayer(rt.go, 0);
+            foreach (var r in rt.renderers) if (r != null) r.shadowCastingMode = ShadowCastingMode.On;
+        }
+
         public void Hold(BoxRT rt, Transform holder)
         {
             rt.held = true;

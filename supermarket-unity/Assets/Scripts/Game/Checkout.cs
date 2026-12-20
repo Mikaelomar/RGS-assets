@@ -194,7 +194,81 @@ namespace Supermarket
         {
             if (c.f.s.broken) return false;
             if (c.self) return true;
-            return active == c; // cashier employees come with the staff system
+            if (active == c) return true;
+            var e = c.cashier >= 0 && g.staff != null ? g.staff.Get(c.cashier) : null;
+            return e != null && e.OnDuty && e.atStation;
+        }
+
+        // ------------------------------------------------------------------ cashier employees
+        /// <summary>The register a cashier coming on shift works at (null = none free).</summary>
+        public FurnRT FreeCounterFor(int uid)
+        {
+            Sync();
+            // the register the player works is taken: a cashier coming on shift picks another one
+            foreach (var c in counters.Values) if (!c.self && c.cashier == uid && active != c && !c.f.s.broken) return c.f;
+            foreach (var c in counters.Values) if (c.cashier == uid && active == c) c.cashier = -1;
+            foreach (var c in counters.Values)
+                if (!c.self && c.cashier < 0 && !c.f.s.broken && active != c && !staffBlocked.Contains(c.f.s.uid))
+                {
+                    c.cashier = uid;
+                    return c.f;
+                }
+            return null;
+        }
+
+        public void ReleaseCashier(int uid)
+        {
+            foreach (var c in counters.Values) if (c.cashier == uid) c.cashier = -1;
+        }
+
+        readonly HashSet<int> staffBlocked = new HashSet<int>();
+
+        /// <summary>A cashier could not get behind this register: tell the player once, use other registers.</summary>
+        public void BlockForStaff(FurnRT f)
+        {
+            if (f == null || !staffBlocked.Add(f.s.uid)) return;
+            foreach (var c in counters.Values) if (c.f == f) c.cashier = -1;
+            Toasts.Show("A cashier can't get behind a register. Move it so there is room behind it.", ToastKind.Bad, 5, "🧾");
+        }
+
+        /// <summary>Where a cashier stands: the first free point behind the register (web space), or null.</summary>
+        public Vector3? CashierSpotFor(FurnRT f)
+        {
+            var nav = g.people != null ? g.people.nav : null;
+            float[,] tries = { { 0.85f, -0.85f }, { 0.85f, -0.75f }, { 0.6f, -0.85f }, { 1.05f, -0.8f }, { 0.85f, -1.0f }, { 0.35f, -0.85f } };
+            for (int i = 0; i < tries.GetLength(0); i++)
+            {
+                var p = f.world.MultiplyPoint3x4(new Vector3(tries[i, 0], 0, tries[i, 1]));
+                p.y = 0;
+                if ((nav == null || nav.Walkable(p.x, p.z, true)) && g.store.IsIndoors(p.x, p.z)) return p;
+            }
+            return null;
+        }
+
+        /// <summary>A cashier employee scans and takes the payment (faster with more skill).</summary>
+        void UpdateStaffed(Counter c, Customer cu, float dt)
+        {
+            var e = g.staff.Get(c.cashier);
+            c.timer += dt * (e != null ? e.SpeedMul : 1);
+            if (c.phase == CoPhase.Scan)
+            {
+                BeltItem next = null;
+                foreach (var i in c.items) if (i.Ready) { next = i; break; }
+                if (next != null && c.timer > 0.85f)
+                {
+                    c.timer = 0;
+                    Scan(c, next);
+                }
+                else if (c.Left == 0 && c.items.Count > 0 && c.timer > 0.4f)
+                {
+                    c.phase = CoPhase.Pay;
+                    ApplyCoupon(c);
+                    c.timer = 0;
+                }
+            }
+            else if (c.phase == CoPhase.Pay && c.timer > 2.2f) Complete(c, true, Chance(0.5f), true);
+            // employees follow store policy: faulty and unopened goods are both refunded (good service)
+            else if (c.phase == CoPhase.Return && c.timer > 2.8f) ProcessReturn(c, true, true);
         }
 
         /// <summary>Customers waiting at registers nobody works.</summary>
@@ -385,7 +459,7 @@ namespace Supermarket
             }
             PoseServing(c, cu, dt);
             if (c.self) UpdateSelf(c, cu, dt);
-            // cashier employees scan and take the payment here (staff system)
+            else if (active != c && c.cashier >= 0 && IsStaffed(c)) UpdateStaffed(c, cu, dt);
         }
 
         void PoseServing(Counter c, Customer cu, float dt)
@@ -411,7 +485,13 @@ namespace Supermarket
             c.timer += dt;
             if (c.helpNeeded)
             {
-                // a cashier on duty comes over after a while (staff system); otherwise the player has to help
+                // a cashier on duty comes over after a while; otherwise the player has to help
+                if (c.timer > 18 && g.staff != null && g.staff.AnyOnDuty("cashier"))
+                {
+                    c.helpNeeded = false;
+                    c.timer = 0;
+                    cu.Think("🙂");
+                }
                 return;
             }
             if (c.phase == CoPhase.Scan)

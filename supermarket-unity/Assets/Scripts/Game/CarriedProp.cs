@@ -1,5 +1,5 @@
-// What a person carries: a shopping basket on the left arm, a shopping cart pushed in front, or a shopping bag,
-// and the products lying in the basket or cart (port of Human.setProp / setPropItems in the web version).
+// What a person carries: a shopping basket on the left arm, a shopping cart pushed in front, a shopping bag or a
+// mop (cleaners), and the products lying in the basket or cart (port of Human.setProp / setPropItems in the web version).
 // Lives on the character's root object, so it hides with the character.
 using System.Collections.Generic;
 using Supermarket.Characters;
@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Supermarket
 {
-    public enum PropKind { None, Basket, Cart, Bag }
+    public enum PropKind { None, Basket, Cart, Bag, Mop }
 
     [DefaultExecutionOrder(200)] // LateUpdate after HumanAnimator: the prop follows this frame's pose
     public class CarriedProp : MonoBehaviour
@@ -21,7 +21,9 @@ namespace Supermarket
         Vector3 cartPos;
         Quaternion cartRot;
         bool cartPlaced, onHandle;
-        float stillT;
+        float stillT, mopT;
+        /// <summary>A mop is swept from side to side while this is on.</summary>
+        public bool mopping;
 
         static readonly Dictionary<string, Mesh> meshes = new Dictionary<string, Mesh>();
         static Material mat;
@@ -49,7 +51,7 @@ namespace Supermarket
             human.SetArms(null);
             if (kind == PropKind.None) return;
             hand = human.Bone("Bip01 L Hand");
-            if (hand == null && kind != PropKind.Cart) return; // capsule fallback: nothing to hold it with
+            if (hand == null && kind != PropKind.Cart && kind != PropKind.Mop) return; // capsule fallback: nothing to hold it with
             var go = new GameObject(kind.ToString().ToLowerInvariant());
             go.transform.SetParent(transform, false);
             go.AddComponent<MeshFilter>().sharedMesh = MeshFor(kind, colorHex);
@@ -59,8 +61,9 @@ namespace Supermarket
             cartPlaced = false;
             onHandle = kind == PropKind.Cart;
             stillT = 0;
-            // a cart is pushed with both hands on the handle; a basket or a bag hangs from the left hand
-            if (kind == PropKind.Cart) human.SetArms("work_table", ArmSide.Both, 0.4f);
+            mopping = false;
+            // a cart is pushed and a mop held with both hands; a basket or a bag hangs from the left hand
+            if (kind == PropKind.Cart || kind == PropKind.Mop) human.SetArms("work_table", ArmSide.Both, 0.4f);
             else human.SetArms("bag", ArmSide.Left);
             Follow(0);
         }
@@ -96,6 +99,22 @@ namespace Supermarket
                     human.SetArms(grip ? "work_table" : null, ArmSide.Both, 0.4f);
                 }
                 propT.SetPositionAndRotation(cartPos, cartRot);
+                return;
+            }
+            if (Kind == PropKind.Mop)
+            {
+                // the handle in both hands in front of the chest, the head on the floor; swept while mopping
+                float sway = 0;
+                if (mopping)
+                {
+                    mopT += dt;
+                    sway = Mathf.Sin(mopT * 5.2f) * 0.24f;
+                }
+                else mopT = 0;
+                var grip = root.position + (Vector3.up * 0.98f + root.forward * 0.3f) * sc;
+                var head = root.position + (root.forward * 0.82f + root.right * sway) * sc + Vector3.up * 0.02f;
+                var dir = (grip - head).normalized;
+                propT.SetPositionAndRotation(head, Quaternion.LookRotation(Vector3.Cross(root.right, dir), dir));
                 return;
             }
             if (hand == null) return;
@@ -173,6 +192,7 @@ namespace Supermarket
             {
                 case PropKind.Cart: m = CartMesh(hex); break;
                 case PropKind.Bag: m = BagMesh(hex); break;
+                case PropKind.Mop: m = MopMesh(); break;
                 default: m = BasketMesh(hex); break;
             }
             meshes[key] = m;
@@ -211,6 +231,20 @@ namespace Supermarket
             bb.BoxB(0.012f, 0.13f, 0.012f, body, 0, -0.14f, 0.07f);
             bb.BoxB(0.014f, 0.014f, 0.16f, body, 0, -0.02f, 0);
             return bb.ToMesh("shopping_bag");
+        }
+
+        /// <summary>A floor mop: the head at the origin, the handle along +y.</summary>
+        static Mesh MopMesh()
+        {
+            var stick = Data.HexLinear("#c9ced2");
+            var grip = Data.HexLinear("#1565c0");
+            var head = Data.HexLinear("#e9e4d6");
+            var mb = new MeshBuild();
+            mb.BoxB(0.42f, 0.035f, 0.11f, head, 0, 0, 0);
+            mb.BoxB(0.07f, 0.03f, 0.05f, grip, 0, 0.035f, 0);
+            mb.Cyl(0.012f, 1.2f, stick, new Vector3(0, 0.065f + 0.6f, 0), Vector3.up, 8);
+            mb.Cyl(0.016f, 0.16f, grip, new Vector3(0, 1.18f, 0), Vector3.up, 8);
+            return mb.ToMesh("mop");
         }
 
         /// <summary>A wire shopping cart: the handle at the origin, the basket in front of it (web −z), a tray

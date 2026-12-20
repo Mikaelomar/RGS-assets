@@ -399,9 +399,9 @@ namespace Supermarket
             return P($"{PName(st.pid)} · {Util.Money(sh.PriceOf(st.pid))}", $"{st.count}/{cap} on shelf · tap to change the price", "Price", "price");
         }
 
-        static float RawF(FurnState s, string key) => s.raw != null ? s.raw[key].F() : 0;
+        public static float RawF(FurnState s, string key) => s.raw != null ? s.raw[key].F() : 0;
 
-        static void SetRaw(FurnState s, string key, double v)
+        public static void SetRaw(FurnState s, string key, double v)
         {
             if (s.raw == null) s.raw = JNode.Obj();
             s.raw.Set(key, JNode.Of(v));

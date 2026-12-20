@@ -497,9 +497,12 @@ namespace Supermarket
                     if (a.hidden && c.stateT > 7)
                     {
                         a.hidden = false;
-                        var wc = RawObj(S.raw, "wcDirt");
-                        float cust = Mathf.Min(1, wc["cust"].F() + 0.05f);
-                        wc.Set("cust", JNode.Of(cust));
+                        float cust = 0;
+                        if (g.cleaning != null)
+                        {
+                            g.cleaning.AddWcDirt("cust", 0.05f);
+                            cust = g.cleaning.Wc("cust");
+                        }
                         c.usedWC = true;
                         if (cust > 0.6f)
                         {
@@ -1093,66 +1096,8 @@ namespace Supermarket
             return Mathf.Min(8, b);
         }
 
-        const int GX0 = -16, GZ0 = -32, GW = 80, GH = 32; // the dirt grid of the cleaning system (1 m cells)
-
-        static int DirtCell(float x, float z)
-        {
-            int cx = Mathf.FloorToInt(x - GX0), cz = Mathf.FloorToInt(z - GZ0);
-            if (cx < 0 || cz < 0 || cx >= GW || cz >= GH) return -1;
-            return cz * GW + cx;
-        }
-
         /// <summary>0 (filthy) .. 1 (spotless): dirty floors, spills, litter, full trash bins and a dirty restroom.</summary>
-        public float Cleanliness()
-        {
-            var raw = S.raw;
-            var dirt = raw["dirt"];
-            float sum = 0;
-            int n = 0;
-            if (dirt.kind == JNode.Kind.Array && dirt.Count == GW * GH)
-            {
-                foreach (var k in S.plots)
-                {
-                    int comma = k.IndexOf(',');
-                    if (comma < 0 || !int.TryParse(k.Substring(0, comma), out int pc) || !int.TryParse(k.Substring(comma + 1), out int pr)) continue;
-                    for (int z = 0; z < 8; z += 2)
-                        for (int x = 0; x < 8; x += 2)
-                        {
-                            int i = DirtCell(pc * 8 + x + 0.5f, -pr * 8 - z - 0.5f);
-                            if (i >= 0) { sum += dirt[i].F(); n++; }
-                        }
-                }
-            }
-            float avg = n > 0 ? sum / n : 0;
-            int litter = 0;
-            foreach (var b in g.boxes.items.Values)
-            {
-                if (b.held || b.go == null) continue;
-                string kind = b.s.kind ?? "box";
-                if (kind == "litter") { litter++; continue; }
-                if (kind != "box" || b.s.count > 0) continue;
-                var w = WS.FromU(b.go.transform.position);
-                if (g.store.AreaAt(w.x, w.z) == "sales") litter++;
-            }
-            int fullBins = 0;
-            foreach (var f in g.furniture.items.Values)
-                if (f.def.interact == "trash" && f.s.raw != null && f.s.raw["fill"].F() >= 10) fullBins++;
-            int spills = raw["spills"].Count;
-            float wc = raw["wcDirt"]["cust"].F();
-            return Mathf.Clamp01(1 - avg * 1.5f - spills * 0.05f - litter * 0.025f - fullBins * 0.06f - wc * 0.12f);
-        }
-
-        /// <summary>An object in the save that later systems own (wcDirt...), created when missing.</summary>
-        static JNode RawObj(JNode raw, string key)
-        {
-            var o = raw[key];
-            if (o.kind != JNode.Kind.Object)
-            {
-                o = JNode.Obj();
-                raw.Set(key, o);
-            }
-            return o;
-        }
+        public float Cleanliness() => g.cleaning != null ? g.cleaning.Cleanliness() : 1;
 
         static string ShortName(ProductDef p)
         {

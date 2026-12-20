@@ -32,6 +32,8 @@ namespace Supermarket
         public CustomerSystem customers;
         /// <summary>Checkout counters, self-checkouts, the queues and the player's register.</summary>
         public CheckoutSystem checkout;
+        public StaffSystem staff;
+        public CleaningSystem cleaning;
         /// <summary>Simulation paused (a dialog or a full-screen menu is open).</summary>
         public bool Paused => (input != null && input.modal) || Ads.Busy;
         public bool endingDay;
@@ -116,6 +118,8 @@ namespace Supermarket
             checkout = new CheckoutSystem(this);
             checkout.Sync();
             checkout.RegisterLeft += OnRegisterLeft;
+            cleaning = CleaningSystem.Create(this);
+            staff = new StaffSystem(this);
             if (!fresh) Toasts.Show($"Welcome back! Day {state.day} · {state.Weekday}", ToastKind.Info, 3.5f);
         }
 
@@ -200,7 +204,9 @@ namespace Supermarket
             {
                 if (people != null) people.Tick(dt);
                 if (customers != null) customers.Tick(dt);
+                if (staff != null) staff.Tick(dt);
                 if (checkout != null) checkout.Tick(dt);
+                if (cleaning != null) cleaning.Tick(dt);
             }
         }
 
@@ -341,6 +347,7 @@ namespace Supermarket
         {
             eco.StartNewDay();
             shelves.SetDay(state.day);
+            if (staff != null) staff.DayStart();
             player.SetPose(6.5f, 3.4f, 0.2f, -0.05f);
             endingDay = false;
             Toasts.Show($"Day {state.day} · {state.Weekday}: open the store when you're ready!", ToastKind.Info, 4);
@@ -376,6 +383,8 @@ namespace Supermarket
             state.player.z = w.z;
             state.player.yaw = player.yaw;
             state.player.pitch = player.pitch;
+            if (staff != null) staff.SyncStates();
+            if (cleaning != null) cleaning.SyncStates();
             state.nextUid = Uid.Peek();
             return state;
         }
@@ -402,6 +411,7 @@ namespace Supermarket
                 checkout.ClearAll();
             }
             if (customers != null) customers.ClearAll();
+            if (staff != null) staff.ClearAgents();
             Bubbles.Clear();
             interact.carry = null;
             foreach (var uid in new List<int>(boxes.items.Keys)) boxes.Remove(uid);
@@ -418,6 +428,8 @@ namespace Supermarket
             }
             foreach (var b in s.boxes) boxes.Add(b);
             orders.Load();
+            if (cleaning != null) cleaning.Load();
+            if (staff != null) staff.Load();
             player.SetPose(s.player.x, s.player.z, s.player.yaw, s.player.pitch);
             interact.RestoreCarry();
             if (people != null) people.ResetAll();

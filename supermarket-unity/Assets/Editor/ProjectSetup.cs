@@ -118,7 +118,7 @@ namespace Supermarket.EditorTools
                 ui.mipmapEnabled = true;
                 ui.wrapMode = TextureWrapMode.Clamp;
                 ui.filterMode = FilterMode.Trilinear;
-                ui.maxTextureSize = 1024;
+                ui.maxTextureSize = 2048; // the emoji atlas is 2048 x 1280 (16 x 10 icons of 128 px)
                 ui.textureCompression = TextureImporterCompression.CompressedHQ;
                 return;
             }
