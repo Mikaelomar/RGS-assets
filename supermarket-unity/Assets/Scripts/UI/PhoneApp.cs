@@ -62,12 +62,20 @@ namespace Supermarket
             g.hud.overlay = Draw;
         }
 
+        /// <summary>The price card was closed: the player has seen (or changed) a price.</summary>
+        void ClosePrice()
+        {
+            if (pricePid == null) return;
+            pricePid = null;
+            g.tutorial?.Event("price");
+        }
+
         public void Close()
         {
             if (!IsOpen) return;
             bool wasApp = open;
             open = false;
-            pricePid = null;
+            if (pricePid != null) ClosePrice();
             if (wasApp) g.OnAppClosed(bought);
         }
 
@@ -77,7 +85,7 @@ namespace Supermarket
             if (!IsOpen || Time.frameCount == openedFrame) return;
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Tab))
             {
-                if (pricePid != null && open) pricePid = null;
+                if (pricePid != null && open) ClosePrice();
                 else Close();
             }
         }
@@ -944,7 +952,7 @@ namespace Supermarket
             if (UiKit.Button(new Rect(box.x + pad + b3 + gap, y2, b3, 38 * s), "Round to .99", UiKit.Grey, 15)) g.shelves.SetPrice(p.id, Mathf.Floor(cur) + 0.99f);
             if (UiKit.Button(new Rect(box.x + pad + 2 * (b3 + gap), y2, b3, 38 * s), "Done", UiKit.Blue, 16))
             {
-                pricePid = null;
+                ClosePrice();
                 UiKit.ConsumeTaps();
             }
         }

@@ -44,6 +44,14 @@ namespace Supermarket
         enum Menu { None, Main, Save, Load, NewGame, Settings }
         Menu menu = Menu.None;
         string newName = "SuperMart";
+        bool newTutorial = true;
+        // the task card (Mike + the tutorial step or a tip): folded away by tapping Mike
+        bool hintCollapsed, hintBadge;
+        string hintKey = "";
+        Rect cardRect;
+        // the daily missions window
+        bool missionsOpen;
+        float missionsScroll;
         TouchScreenKeyboard keyboard;
         List<SaveMeta> saves;
         float menuScroll;
@@ -58,6 +66,7 @@ namespace Supermarket
                 ? "Welcome to your store! Drag on the left side to walk and on the right side to look around. Order products with APP."
                 : "Welcome! WASD walks, Shift runs, E uses, Q drops, Tab opens the manager app. Click to look around (Esc frees the mouse).";
             if (g.state.day > 1 || g.state.totals.days > 0) hintTimer = 0;
+            try { hintCollapsed = PlayerPrefs.GetInt("sm_hint_collapsed", 0) == 1; } catch { hintCollapsed = false; }
         }
 
         public bool MenuOpen => menu != Menu.None;
@@ -78,6 +87,7 @@ namespace Supermarket
             // Esc frees the mouse (GameInput) and opens or closes the menu; Tab opens the manager app
             // (at the register Esc leaves the register instead, see CheckoutSystem)
             if (AtRegister) { }
+            else if (missionsOpen && Input.GetKeyDown(KeyCode.Escape)) missionsOpen = false;
             else if (Input.GetKeyDown(KeyCode.Escape) && overlay == null) ToggleMenu();
             else if (Input.GetKeyDown(KeyCode.Tab) && overlay == null && menu == Menu.None && !Dialogs.Open && g.app != null) g.app.Open();
             if (menu == Menu.NewGame) TypeName();
@@ -200,7 +210,23 @@ namespace Supermarket
                 DrawRewardOffer(new Rect(appRect.x - 4 * s, appRect.yMax + 10 * s, appRect.width + 8 * s, 40 * s));
             }
 
+            // daily missions (after the tutorial), next to the OPEN sign
+            if (!modalUi && !AtRegister) DrawMissionsButton(new Rect(openRect.xMax + 10 * s, top, h, h));
+
+            // the task card: under the OPEN sign while walking; at the register between its screen and the terminal
             actionRects.Clear();
+            cardRect = new Rect();
+            if (!modalUi)
+            {
+                float cardY = openRect.yMax + 8 * s + (g.CanEndDay ? 48 * s : 0);
+                if (AtRegister)
+                {
+                    float left = safe.x + 10 * s + Mathf.Min(260 * s, safe.width * 0.34f) + 12 * s;
+                    float rightEdge = safe.xMax - 262 * s;
+                    cardRect = DrawTaskCard(rightEdge, top + h + 10 * s, rightEdge - left, false);
+                }
+                else cardRect = DrawTaskCard(safe.x + 10 * s, cardY, Mathf.Min(420 * s, safe.width * 0.46f), true);
+            }
             if (!modalUi) DrawWorldUi(safe);
 
             // ---------------------------------------------------------------- full-screen layers
@@ -267,6 +293,7 @@ namespace Supermarket
                     UiKit.Text(r, f.text, 20, TextAnchor.MiddleCenter, f.color, true);
                 }
                 UiKit.alpha = 1;
+                if (!AtRegister) DrawMarkers(cam, safe);
             }
             if (AtRegister)
             {
@@ -342,7 +369,7 @@ namespace Supermarket
             }
 
             // welcome hint (left of the app button)
-            if (hintTimer > 0 && !string.IsNullOrEmpty(hint))
+            if (hintTimer > 0 && !string.IsNullOrEmpty(hint) && cardRect.width <= 0 && (g.tutorial == null || !g.tutorial.Active))
             {
                 UiKit.alpha = Mathf.Clamp01(hintTimer / 0.6f);
                 float w = Mathf.Min(420 * s, safe.width - 96 * s);
@@ -370,6 +397,264 @@ namespace Supermarket
             }
         }
 
+        // ------------------------------------------------------------------ task card and markers
+        /// <summary>Mike's portrait and a bubble with the tutorial step or a tip: Mike at `x` and the bubble to his right
+        /// (alignLeft), or Mike ending at `x` with the bubble to his left; at most `maxW` wide.</summary>
+        Rect DrawTaskCard(float x, float y, float maxW, bool alignLeft)
+        {
+            var t = g.tutorial;
+            if (t == null || string.IsNullOrEmpty(t.icon) || string.IsNullOrEmpty(t.text))
+            {
+                hintKey = "";
+                return new Rect();
+            }
+            string key = t.icon + t.text;
+            if (key != hintKey)
+            {
+                if (hintCollapsed) hintBadge = true;
+                hintKey = key;
+            }
+            string text = Emoji.Strip(Emoji.Parse(t.text)).Trim();
+            bool prog = !string.IsNullOrEmpty(t.progress);
+            float av = 58 * s, gapA = 8 * s;
+            float bh = 0, bw = 0, ic = 28 * s, pad = 12 * s, gap = 10 * s, textW = 0;
+            if (!hintCollapsed)
+            {
+                float bubbleMax = maxW - av - gapA;
+                textW = Mathf.Min(bubbleMax - ic - gap - pad * 2, UiKit.TextWidth(text, 15) + 4 * s);
+                textW = Mathf.Max(textW, 60 * s);
+                float th = UiKit.TextHeight(text, 15, textW);
+                bh = Mathf.Max(ic, th + (prog ? 17 * s : 0)) + 16 * s;
+                bw = textW + ic + gap + pad * 2;
+            }
+            // Mike stays at the top; a short bubble is centred on him, a tall one hangs down from his top
+            var avatar = new Rect(alignLeft ? x : x - av, y, av, av);
+            Rect card = avatar;
+            if (!hintCollapsed)
+            {
+                var bubble = new Rect(alignLeft ? avatar.xMax + gapA : avatar.x - gapA - bw, y + Mathf.Max(0, (av - bh) / 2), bw, bh);
+                UiKit.Panel(bubble, new Color(24 / 255f, 40 / 255f, 54 / 255f, 0.92f), 10);
+                int tile = Emoji.TileOf(t.icon);
+                if (tile >= 0) Emoji.Icon(new Rect(bubble.x + pad, bubble.center.y - ic / 2, ic, ic), tile);
+                float tx = bubble.x + pad + ic + gap;
+                float th = UiKit.TextHeight(text, 15, textW);
+                float ty = bubble.y + 8 * s;
+                UiKit.Text(new Rect(tx, ty, textW + 2, th), text, 15, TextAnchor.UpperLeft, Color.white, false, true);
+                if (prog) UiKit.Text(new Rect(tx, ty + th + 1 * s, textW, 16 * s), t.progress, 12, TextAnchor.UpperLeft, UiKit.Hex("#9fd1ff"), false, false, UiKit.body);
+                UiKit.Block(bubble);
+                card = Rect.MinMaxRect(Mathf.Min(bubble.x, avatar.x), Mathf.Min(bubble.y, avatar.y), Mathf.Max(bubble.xMax, avatar.xMax), Mathf.Max(bubble.yMax, avatar.yMax));
+            }
+            // Mike, with a white ring (tap: fold the card away or bring it back)
+            UiKit.Circle(new Vector2(avatar.center.x, avatar.center.y + 3 * s), av / 2, new Color(0, 0, 0, 0.25f));
+            UiKit.Circle(avatar.center, av / 2, Color.white);
+            var inner = new Rect(avatar.x + 3 * s, avatar.y + 3 * s, av - 6 * s, av - 6 * s);
+            UiKit.Circle(inner.center, inner.width / 2, UiKit.Hex("#4a90d9"));
+            UiKit.Picture(inner, Avatar.Mike, inner.width / 2);
+            if (hintCollapsed && hintBadge)
+            {
+                float bob = Mathf.Abs(Mathf.Sin(Time.unscaledTime * Mathf.PI)) * 4 * s;
+                var b = new Vector2(avatar.xMax - 4 * s, avatar.y + 4 * s - bob);
+                UiKit.Circle(b, 11 * s, Color.white);
+                UiKit.Circle(b, 9 * s, UiKit.Hex("#ef3b3b"));
+                UiKit.Text(new Rect(b.x - 10 * s, b.y - 11 * s, 20 * s, 22 * s), "!", 14, TextAnchor.MiddleCenter, Color.white);
+            }
+            UiKit.Block(avatar);
+            if (UiKit.Tapped(avatar))
+            {
+                GameAudio.Play("click");
+                UiKit.ConsumeTaps();
+                hintCollapsed = !hintCollapsed;
+                hintBadge = false;
+                try { PlayerPrefs.SetInt("sm_hint_collapsed", hintCollapsed ? 1 : 0); } catch { }
+            }
+            return card;
+        }
+
+        /// <summary>Bobbing emoji over places in the world; edge markers become arrows at the screen edge when out of view.</summary>
+        void DrawMarkers(Camera cam, Rect safe)
+        {
+            if (Markers.items.Count == 0) return;
+            float size = 30 * s, m = 40 * s;
+            float bob = (0.5f - 0.5f * Mathf.Cos(Time.unscaledTime * Mathf.PI * 2)) * 10 * s;
+            foreach (var mk in Markers.items)
+            {
+                var p = mk.pos != null ? mk.pos() : null;
+                if (!p.HasValue) continue;
+                var sp = cam.WorldToScreenPoint(WS.U(p.Value));
+                bool behind = sp.z <= 0.1f;
+                float x = sp.x, y = Screen.height - sp.y;
+                bool off = behind || x < m || x > Screen.width - m || y < m || y > Screen.height - m;
+                int tile = Emoji.TileOf(mk.emoji);
+                if (!off)
+                {
+                    if (tile >= 0) Emoji.Icon(new Rect(x - size / 2, y - size - bob, size, size), tile);
+                    continue;
+                }
+                if (!mk.edge) continue;
+                // an arrow at the screen edge, pointing towards the place
+                var c = new Vector2(Screen.width / 2f, Screen.height / 2f);
+                var dir = new Vector2(x, y) - c;
+                if (behind) dir = -dir;
+                if (dir.sqrMagnitude < 1) dir = Vector2.up;
+                float hw = Screen.width / 2f - m, hh = Screen.height / 2f - m;
+                float k = Mathf.Min(hw / Mathf.Max(1e-3f, Mathf.Abs(dir.x)), hh / Mathf.Max(1e-3f, Mathf.Abs(dir.y)));
+                var at = c + dir * k;
+                float r = 22 * s;
+                UiKit.Circle(new Vector2(at.x, at.y + 2 * s), r, new Color(0, 0, 0, 0.3f));
+                UiKit.Circle(at, r, UiKit.Hex("#ffd23f"));
+                // the arrow: a "⬇" icon turned towards the target
+                float ang = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90;
+                var old = GUI.matrix;
+                GUIUtility.RotateAroundPivot(ang, at);
+                int arrow = Emoji.TileOf("⬇");
+                float a = 26 * s;
+                if (arrow >= 0) Emoji.Icon(new Rect(at.x - a / 2, at.y - a / 2, a, a), arrow);
+                GUI.matrix = old;
+            }
+        }
+
+        // ------------------------------------------------------------------ daily missions
+        void DrawMissionsButton(Rect r)
+        {
+            var ms = g.missions;
+            if (ms == null || ms.State == null) return;
+            UiKit.Panel(r, UiKit.Hex("#ffc400"), 14);
+            float ic = 32 * s;
+            int tile = Emoji.TileOf("🎯");
+            if (tile >= 0) Emoji.Icon(new Rect(r.center.x - ic / 2, r.center.y - ic / 2, ic, ic), tile);
+            int n = ms.Claimable();
+            if (n > 0)
+            {
+                var b = new Vector2(r.xMax - 4 * s, r.y + 4 * s);
+                UiKit.Circle(b, 11 * s, Color.white);
+                UiKit.Circle(b, 9 * s, UiKit.Hex("#ef3b3b"));
+                UiKit.Text(new Rect(b.x - 10 * s, b.y - 11 * s, 20 * s, 22 * s), n.ToString(), 13, TextAnchor.MiddleCenter, Color.white);
+            }
+            UiKit.Block(r);
+            if (!UiKit.Tapped(r)) return;
+            GameAudio.Play("click");
+            UiKit.ConsumeTaps();
+            OpenMissions();
+        }
+
+        public void OpenMissions()
+        {
+            var ms = g.missions;
+            if (ms == null) return;
+            ms.Ensure();
+            if (ms.State == null)
+            {
+                Toasts.Show("Finish the tutorial to unlock daily missions", ToastKind.Info, 3, "🎯");
+                return;
+            }
+            missionsOpen = true;
+            missionsScroll = 0;
+            g.input.CancelUiTouch();
+            overlay = DrawMissionsPanel;
+        }
+
+        bool DrawMissionsPanel()
+        {
+            var ms = g.missions;
+            var st = ms != null ? ms.State : null;
+            if (!missionsOpen || st == null)
+            {
+                missionsOpen = false;
+                return false;
+            }
+            // a question on top (none today, but keep the app's rule) gets the taps, not the window below it
+            List<Vector2> held = null;
+            if (Dialogs.Open && g.input.taps.Count > 0)
+            {
+                held = new List<Vector2>(g.input.taps);
+                g.input.taps.Clear();
+            }
+            UiKit.Backdrop(0.5f);
+            var safe = UiKit.safe;
+            float w = Mathf.Min(560 * s, safe.width - 24 * s);
+            float pad = 14 * s, cardH = 86 * s, gap = 8 * s, headH = 46 * s;
+            const string note = "Finish all three missions to start a streak: every day in a row adds +10% to mission rewards (max +50%). Unclaimed rewards are paid automatically the next morning.";
+            float noteH = UiKit.TextHeight(note, 12, w - pad * 2, UiKit.body) + 6 * s;
+            float contentH = 28 * s + st.list.Count * (cardH + gap) + noteH;
+            float bodyH = Mathf.Min(contentH, safe.height - 16 * s - headH - pad * 2);
+            var box = new Rect(safe.center.x - w / 2, safe.center.y - (headH + bodyH + pad * 2) / 2, w, headH + bodyH + pad * 2);
+            UiKit.Panel(box, UiKit.Light, 16);
+            var head = new Rect(box.x, box.y, box.width, headH);
+            var gold = UiKit.Hex("#f9a825");
+            UiKit.Fill(head, gold, 16);
+            UiKit.Fill(new Rect(head.x, head.yMax - 16 * s, head.width, 16 * s), gold);
+            UiKit.Text(head, "DAILY MISSIONS", 22, TextAnchor.MiddleCenter, Color.white, true);
+            var close = new Rect(head.xMax - headH, head.y, headH, headH);
+            UiKit.Fill(new Rect(close.x + 7 * s, close.y + 7 * s, close.width - 14 * s, close.height - 14 * s), UiKit.Red, 8);
+            UiKit.Text(close, "X", 20, TextAnchor.MiddleCenter, Color.white);
+            if (UiKit.Tapped(close))
+            {
+                GameAudio.Play("click");
+                UiKit.ConsumeTaps();
+                missionsOpen = false;
+                return false;
+            }
+            var area = new Rect(box.x + pad, head.yMax + pad, box.width - pad * 2, bodyH);
+            UiKit.BeginScroll(area, ref missionsScroll, contentH);
+            float y = 0, mul = ms.StreakMul();
+            UiKit.Text(new Rect(0, y, area.width, 22 * s), $"Day {st.day} · new missions every morning", 13, TextAnchor.MiddleLeft, UiKit.Muted, false, false, UiKit.body);
+            if (st.streak > 0)
+                Emoji.Draw(new Rect(0, y, area.width, 22 * s), $"🔥 {st.streak}-day streak · +{Mathf.RoundToInt((mul - 1) * 100)}% rewards", 13, 16, UiKit.Hex("#e65100"), UiKit.body, TextAnchor.MiddleRight);
+            y += 28 * s;
+            foreach (var m in st.list)
+            {
+                DrawMissionCard(new Rect(0, y, area.width, cardH), m);
+                y += cardH + gap;
+            }
+            UiKit.Text(new Rect(0, y, area.width, noteH), note, 12, TextAnchor.UpperLeft, UiKit.Muted, false, true, UiKit.body);
+            UiKit.EndScroll();
+            if (held != null) g.input.taps.AddRange(held);
+            return missionsOpen;
+        }
+
+        void DrawMissionCard(Rect r, Mission m)
+        {
+            var ms = g.missions;
+            float p = Mathf.Min(m.target, ms.Progress(m));
+            float frac = m.done ? 1 : Mathf.Clamp01(p / Mathf.Max(0.0001f, m.target));
+            UiKit.Panel(r, m.done ? UiKit.Hex("#effbea") : Color.white, 14);
+            float ic = 30 * s;
+            int tile = Emoji.TileOf(Missions.Icon(m.kind));
+            if (tile >= 0) Emoji.Icon(new Rect(r.x + 12 * s, r.center.y - ic / 2, ic, ic), tile);
+            bool claimable = m.done && !m.claimed;
+            float rightW = claimable ? 96 * s : 72 * s;
+            float x0 = r.x + 12 * s + ic + 12 * s, x1 = r.xMax - 12 * s - rightW - 8 * s, mw = x1 - x0;
+            string title = ms.Title(m);
+            float tcss = 16;
+            while (tcss > 11 && UiKit.TextWidth(title, tcss) > mw) tcss -= 0.5f;
+            UiKit.Text(new Rect(x0, r.y + 8 * s, mw + 2, 24 * s), title, tcss, TextAnchor.MiddleLeft, UiKit.Ink);
+            var bar = new Rect(x0, r.y + 38 * s, mw, 10 * s);
+            UiKit.Fill(bar, UiKit.Hex("#e3e9ee"), 5);
+            if (frac > 0.01f) UiKit.Fill(new Rect(bar.x, bar.y, Mathf.Max(bar.height, bar.width * frac), bar.height), UiKit.Hex("#36b24a"), 5);
+            string shown = m.kind == "revenue" ? $"{Util.Money(p, 0)} / {Util.Money(m.target, 0)}" : $"{Mathf.FloorToInt(p)} / {Mathf.RoundToInt(m.target)}";
+            string extra = m.kind == "happy" ? $" · satisfaction now {Mathf.RoundToInt(ms.Satisfaction())}%" : "";
+            var meta = Emoji.Parse($"{shown}{extra} · reward 💵 {Util.Money(ms.CashFor(m), 0)} + ⭐ {m.xp} XP");
+            float mcss = 12;
+            while (mcss > 9 && Emoji.Width(meta, mcss, mcss + 2, UiKit.body) > mw) mcss -= 0.5f;
+            Emoji.Draw(new Rect(x0, r.y + 54 * s, mw, 22 * s), meta, mcss, mcss + 2, UiKit.Hex("#607080"), UiKit.body);
+            var right = new Rect(r.xMax - 12 * s - rightW, r.y, rightW, r.height);
+            if (m.claimed) Emoji.Draw(right, "✅ Claimed", 14, 16, UiKit.Hex("#2e7d32"), UiKit.body, TextAnchor.MiddleRight);
+            else if (claimable)
+            {
+                bool ad = Ads.RewardedReady;
+                float bh = 32 * s;
+                var claim = new Rect(right.x, ad ? r.center.y - bh - 3 * s : r.center.y - bh / 2, right.width, bh);
+                if (UiKit.Button(claim, "CLAIM", UiKit.Green, 15, sound: null)) ms.Claim(m, false);
+                if (ad)
+                {
+                    var dbl = new Rect(right.x, r.center.y + 3 * s, right.width, bh);
+                    if (UiKit.Button(dbl, "", UiKit.Orange, 15)) ms.Claim(m, true);
+                    Emoji.Draw(dbl, "📺 x2", 15, 18, Color.white, null, TextAnchor.MiddleCenter);
+                }
+            }
+            else UiKit.Text(right, Mathf.RoundToInt(frac * 100) + "%", 18, TextAnchor.MiddleRight, UiKit.Hex("#90a4ae"));
+        }
+
         void DrawToasts(Rect safe, float y)
         {
             foreach (var t in Toasts.items)
@@ -386,7 +671,11 @@ namespace Supermarket
                 float tw = Mathf.Min(maxW - 32 * s - ic - gap, UiKit.TextWidth(text, 16));
                 float th = UiKit.TextHeight(text, 16, tw + 2) + 14 * s;
                 float w = tw + ic + gap + 32 * s;
-                var r = new Rect(Screen.width / 2f - w / 2, y, w, Mathf.Max(38 * s, th));
+                float x = Screen.width / 2f - w / 2;
+                // beside the task card when there is room, so the card stays readable
+                if (cardRect.width > 0 && x < cardRect.xMax + 12 * s && Screen.width - w - 12 * s >= cardRect.xMax + 12 * s)
+                    x = Mathf.Clamp(x, cardRect.xMax + 12 * s, Screen.width - w - 12 * s);
+                var r = new Rect(x, y, w, Mathf.Max(38 * s, th));
                 Color bg = t.kind == ToastKind.Good ? UiKit.Hex("#1f9e42") : t.kind == ToastKind.Bad ? UiKit.Hex("#c62828") : UiKit.PillBg;
                 UiKit.Panel(r, bg, 12);
                 if (icon >= 0) Emoji.Icon(new Rect(r.x + 14 * s, r.center.y - ic / 2, ic, ic), icon);
@@ -527,6 +816,16 @@ namespace Supermarket
                     items.Add(("SAVE GAME", UiKit.Blue, () => { saves = SaveSystem.List(); menu = Menu.Save; }, true));
                     items.Add(("LOAD GAME", UiKit.Blue, () => { saves = SaveSystem.List(); menu = Menu.Load; }, true));
                     items.Add(("SETTINGS", UiKit.Grey, () => menu = Menu.Settings, true));
+                    if (g.tutorial != null && g.tutorial.Active)
+                        items.Add(("SKIP TUTORIAL", UiKit.Orange, () =>
+                        {
+                            menu = Menu.None;
+                            Dialogs.Confirm("Skip the tutorial?", "Mike stops showing the steps of your first day. Daily missions start right away.", "SKIP", () =>
+                            {
+                                g.tutorial.Skip();
+                                Toasts.Show("Tutorial skipped");
+                            });
+                        }, true));
                     if (Ads.PrivacyOptionsRequired) items.Add(("PRIVACY SETTINGS", UiKit.Grey, () => { menu = Menu.None; Ads.ShowPrivacyOptions(); }, true));
                     items.Add(("NEW GAME", UiKit.Orange, () => { newName = "SuperMart"; menu = Menu.NewGame; }, true));
                     break;
@@ -589,11 +888,13 @@ namespace Supermarket
                     title = "NEW GAME";
                     sub = "Store name: " + newName + (Time.unscaledTime % 1 < 0.5f ? "|" : " ");
                     if (input.touchMode) items.Add(("CHANGE NAME", UiKit.Blue, () => keyboard = TouchScreenKeyboard.Open(newName, TouchScreenKeyboardType.Default, false, false, false, false, "Store name", 22), true));
+                    items.Add((newTutorial ? "TUTORIAL: ON (recommended)" : "TUTORIAL: OFF", newTutorial ? UiKit.Green : UiKit.Grey, () => newTutorial = !newTutorial, true));
                     items.Add(("START NEW STORE", UiKit.Orange, () =>
                     {
                         menu = Menu.None;
                         string n = string.IsNullOrWhiteSpace(newName) ? "SuperMart" : newName.Trim();
-                        Dialogs.Confirm("New game", $"Start a new store called {n}? The autosave is replaced (manual save slots are kept).", "START", () => g.NewGame(n));
+                        bool tut = newTutorial;
+                        Dialogs.Confirm("New game", $"Start a new store called {n}? The autosave is replaced (manual save slots are kept).", "START", () => g.NewGame(n, tut));
                     }, true));
                     items.Add(("BACK", UiKit.Grey, () => menu = Menu.Main, true));
                     break;

@@ -73,7 +73,8 @@ namespace Supermarket
             S.orders.Add(o);
             timers[o.uid] = express ? REAL_SEC_EXPRESS : REAL_SEC_STANDARD;
             GameAudio.Play("chaching");
-            Toasts.Show($"Order placed! The truck arrives in ~{(express ? "a few seconds" : "half a minute")}.", ToastKind.Good);
+            Toasts.Show($"Order placed! The truck arrives in ~{(express ? "a few seconds" : "half a minute")}.", ToastKind.Good, 3, "🚚");
+            g.tutorial?.Event("order");
             return true;
         }
 
@@ -252,7 +253,10 @@ namespace Supermarket
                     tr.order.status = "delivered";
                     S.orders.Remove(tr.order);
                     timers.Remove(tr.order.uid);
-                    Toasts.Show("Delivery arrived! Boxes are at the delivery spot.", ToastKind.Good);
+                    Toasts.Show("Delivery arrived! Boxes are at the delivery spot.", ToastKind.Good, 3, "📦");
+                    g.tutorial?.Event("delivered");
+                    var ds = Data.layout.deliverySpot;
+                    Markers.Add("delivery", new Vector3(ds.x, 1.6f, ds.y), "📦", 25);
                 }
             }
             else

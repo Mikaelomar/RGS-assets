@@ -343,7 +343,7 @@ namespace Supermarket
                 case TK.Rack: return "r" + t.f.s.uid + ":" + t.spot;
                 case TK.Furn: return "f" + t.f.s.uid;
                 case TK.Person: return t.emp != null ? "e" + t.emp.uid + ":" + t.emp.status : "p" + t.cu.GetHashCode() + ":" + t.cu.state;
-                case TK.Sign: return "g" + t.sign.kind + t.sign.index + t.sign.room + (g.expansion != null && g.expansion.IsBuilding ? "b" : "") + S.level;
+                case TK.Sign: return "g" + t.sign.kind + t.sign.index + t.sign.room + (g.expansion != null && g.expansion.IsBuilding ? "b" : "") + S.level + (S.open ? "o" : S.phase);
                 default:
                 {
                     var sp = g.cleaning != null ? g.cleaning.SpillAt(t.point.x, t.point.z) : null;
@@ -567,6 +567,8 @@ namespace Supermarket
                             GameAudio.Play("success", t.point, 0.6f);
                             Toasts.Show("Spill cleaned up!", ToastKind.Good, 2, "✨");
                             GainXP(4, t.point);
+                            g.tutorial?.Event("clean");
+                            g.missions?.Bump("clean");
                         }
                     }
                     return;
@@ -578,6 +580,13 @@ namespace Supermarket
                     }
                     return;
                 case TK.Sign:
+                    if (t.sign.kind == "open")
+                    {
+                        if (carry != null || kind != ActKind.Tap) return;
+                        if (S.open) g.eco.CloseStore(false);
+                        else if (g.eco.OpenStore()) g.tutorial?.Event("open");
+                        return;
+                    }
                     if (carry == null && kind == ActKind.Tap && g.expansion != null)
                     {
                         if (t.sign.kind == "expansion") g.expansion.TryExpansion(t.sign.index);
@@ -590,6 +599,10 @@ namespace Supermarket
         // ------------------------------------------------------------------ signs
         PromptInfo SignPrompt(Store.WallSign sg)
         {
+            if (sg.kind == "open")
+                return S.open
+                    ? P("🔒 Close the store", "No new customers will come in", "Close")
+                    : P("🔓 Open the store", S.phase == "night" ? "Too late today" : $"Open until {S.closeHour}:00", "Open");
             var ex = g.expansion;
             if (ex == null) return null;
             if (sg.kind == "expansion")
@@ -711,7 +724,13 @@ namespace Supermarket
             g.boxes.RefreshContents(carry);
             GameAudio.Play("pop", r.slot.centerWeb, 0.8f);
             GainXP(0.25f);
-            if (carry.s.count <= 0) Toasts.Show("Box empty! Throw it in the trash or recycling.", ToastKind.Info, 2);
+            g.tutorial?.Event("stock", p.id);
+            g.missions?.Bump("restock", n);
+            if (carry.s.count <= 0)
+            {
+                Toasts.Show("Box empty! Throw it in the trash or recycling.", ToastKind.Info, 2);
+                g.tutorial?.Event("boxEmpty");
+            }
         }
 
         void TakeOne(SlotRef r)
@@ -794,6 +813,8 @@ namespace Supermarket
                         DestroyCarry();
                         GameAudio.Play("trash", center);
                         GainXP(1, center);
+                        g.tutorial?.Event("trash");
+                        g.missions?.Bump("trash");
                     }
                     else if (c != null && kc == "litter" && kind == ActKind.Tap)
                     {
@@ -829,14 +850,18 @@ namespace Supermarket
                         GameAudio.Play("trash", center);
                         g.eco.Earn(v, "recycling", center);
                         GainXP(1.5f, center);
+                        g.tutorial?.Event("trash");
+                        g.missions?.Bump("trash");
                     }
                     return;
                 case "dumpster":
                     if (c != null && kind == ActKind.Tap && (kc == "trash" || kc == "litter" || (kc == "box" && c.s.count <= 0)))
                     {
+                        if (kc == "box") g.missions?.Bump("trash");
                         DestroyCarry();
                         GameAudio.Play("drop", center);
                         GainXP(2, center);
+                        g.tutorial?.Event("trash");
                     }
                     return;
                 case "checkout":
@@ -917,7 +942,9 @@ namespace Supermarket
             carry = b;
             g.boxes.Hold(b, g.player.holder);
             S.player.carry = b.s.uid;
-            if (!silent) GameAudio.Play("pickup");
+            if (silent) return;
+            GameAudio.Play("pickup");
+            if (b.def != null) g.tutorial?.Event("pickup", b.def.id);
         }
 
         void FreeRackSpot(BoxRT b)
@@ -977,6 +1004,7 @@ namespace Supermarket
             g.boxes.PlaceAt(b, f.world.MultiplyPoint3x4(f.def.rackSpots[spot]), f.s.ry, true);
             GameAudio.Play("thud", f.world.MultiplyPoint3x4(f.def.rackSpots[spot]), 0.6f);
             GainXP(1);
+            g.missions?.Bump("rack");
         }
 
         /// <summary>Removes the carried box from the game (thrown away, recycled, assembled).</summary>
@@ -1162,6 +1190,7 @@ namespace Supermarket
             }
             g.AddFurniture(g.NewFurnitureState(def.id, pos.x, pos.z, ry));
             GameAudio.Play("thud");
+            g.tutorial?.Event("furniture");
             DestroyCarry();
             Toasts.Show($"{def.name} assembled!", ToastKind.Good);
             GainXP(5);

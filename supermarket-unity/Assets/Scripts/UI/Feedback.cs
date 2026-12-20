@@ -60,6 +60,38 @@ namespace Supermarket
         }
     }
 
+    /// <summary>Bobbing emoji over places in the world ("⬇" over the tutorial's next target, "📦" over a delivery);
+    /// an edge marker turns into an arrow at the screen edge while its place is out of view.</summary>
+    public static class Markers
+    {
+        public class Item { public string id, emoji; public Func<Vector3?> pos; public float ttl; public bool edge; }
+        public static readonly List<Item> items = new List<Item>();
+
+        public static void Add(string id, Func<Vector3?> pos, string emoji, float ttl = float.PositiveInfinity, bool edge = false)
+        {
+            Remove(id);
+            items.Add(new Item { id = id, pos = pos, emoji = emoji, ttl = ttl, edge = edge });
+        }
+
+        public static void Add(string id, Vector3 web, string emoji, float ttl = float.PositiveInfinity, bool edge = false) =>
+            Add(id, () => web, emoji, ttl, edge);
+
+        public static bool Has(string id) => items.Exists(m => m.id == id);
+
+        public static void Remove(string id) => items.RemoveAll(m => m.id == id);
+
+        public static void Tick(float dt)
+        {
+            for (int i = items.Count - 1; i >= 0; i--)
+            {
+                items[i].ttl -= dt;
+                if (items[i].ttl <= 0) items.RemoveAt(i);
+            }
+        }
+
+        public static void Clear() => items.Clear();
+    }
+
     /// <summary>Thought and speech bubbles above people's heads ("🛒", "😠 Too slow!").</summary>
     public static class Bubbles
     {

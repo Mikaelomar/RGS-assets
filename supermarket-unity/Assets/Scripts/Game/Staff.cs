@@ -327,6 +327,7 @@ namespace Supermarket
             Add(list, c);
             Toasts.Show($"{c.name} joined as {c.RoleName}!", ToastKind.Good, 3, c.Icon);
             GameAudio.Play("success");
+            g.tutorial?.Event("hire");
             return true;
         }
 

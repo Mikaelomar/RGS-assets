@@ -34,6 +34,8 @@ namespace Supermarket
         public CheckoutSystem checkout;
         public StaffSystem staff;
         public Expansion expansion;
+        public Tutorial tutorial;
+        public Missions missions;
         public CleaningSystem cleaning;
         /// <summary>Simulation paused (a dialog or a full-screen menu is open).</summary>
         public bool Paused => (input != null && input.modal) || Ads.Busy;
@@ -124,6 +126,8 @@ namespace Supermarket
             cleaning = CleaningSystem.Create(this);
             staff = new StaffSystem(this);
             expansion = new Expansion(this);
+            tutorial = new Tutorial(this);
+            missions = new Missions(this);
             if (!fresh) Toasts.Show($"Welcome back! Day {state.day} · {state.Weekday}", ToastKind.Info, 3.5f);
         }
 
@@ -171,6 +175,7 @@ namespace Supermarket
             Ads.Tick(dt);
             Toasts.Tick(dt);
             Floaties.Tick(dt);
+            Markers.Tick(dt);
             if (!Paused) Bubbles.Tick(dt);
             app.Tick();
             if (!Paused)
@@ -183,6 +188,8 @@ namespace Supermarket
                 player.speedMul = state.energy < 15 ? 0.7f : 1f;
                 eco.Update(dt);
                 expansion.Tick();
+                tutorial.Tick(dt);
+                missions.Tick(dt);
                 orders.Tick(dt);
                 interact.Tick(dt);
                 // level-up dialogs at a calm moment
@@ -204,6 +211,7 @@ namespace Supermarket
             orders.AddBlockers(city.blockers);
             dayNight.Tick(state.minutes, player.transform.position, dt);
             UpdateAudio();
+            store.SetOpenSign(state.open);
             store.doorAgents.Clear();
             store.doorAgents.Add(player.WebXZ);
             if (!Paused)
@@ -373,6 +381,7 @@ namespace Supermarket
         {
             eco.StartNewDay();
             expansion.CheckConstruction(true);
+            missions.Ensure();
             shelves.SetDay(state.day);
             if (staff != null) staff.DayStart();
             player.SetPose(6.5f, 3.4f, 0.2f, -0.05f);
@@ -440,6 +449,7 @@ namespace Supermarket
             if (customers != null) customers.ClearAll();
             if (staff != null) staff.ClearAgents();
             Bubbles.Clear();
+            Markers.Clear();
             interact.carry = null;
             foreach (var uid in new List<int>(boxes.items.Keys)) boxes.Remove(uid);
             shelves.Clear();
@@ -478,9 +488,14 @@ namespace Supermarket
             return true;
         }
 
-        public void NewGame(string storeName)
+        public void NewGame(string storeName, bool withTutorial = true)
         {
             var s = GameState.NewGame(storeName);
+            if (!withTutorial)
+            {
+                s.tutorialDone = true;
+                s.tutorial = 99;
+            }
             LoadState(s);
             Save("auto", true);
             Toasts.Show($"Welcome to {s.storeName}! Open the store when you're ready.", ToastKind.Good, 4);

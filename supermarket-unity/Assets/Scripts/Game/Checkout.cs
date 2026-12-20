@@ -686,9 +686,12 @@ namespace Supermarket
                 g.eco.AddXP(cu.basket.Count + 3 + (exact ? 2 : 0), center);
                 servedHere++;
                 if (active == c) PrintReceipt(c, cu, revenue);
+                g.missions?.Bump("serve");
+                if (exact && !cu.payByCard) g.missions?.Bump("exact");
             }
             else g.interact.GainXP(cu.basket.Count * 0.6f + 1);
             GameAudio.Play("chaching", center, 0.8f);
+            g.tutorial?.Event("sale");
             cu.spent = revenue;
             cu.basket.Clear();
             // the shopping goes into bags: a basket is swapped for a bag, a cart keeps the bagged shopping
@@ -843,6 +846,7 @@ namespace Supermarket
             var pos = WS.U(Local(c, 0.95f, 1.72f, -1.0f));
             var look = WS.U(Local(c, -0.25f, 0.8f, 0.35f));
             g.player.SetView(pos, Quaternion.LookRotation(look - pos, Vector3.up));
+            g.tutorial?.Event("checkout");
         }
 
         public void Leave()

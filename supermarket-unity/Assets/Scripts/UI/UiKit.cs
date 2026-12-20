@@ -155,6 +155,13 @@ namespace Supermarket
         /// <summary>Forgets this frame's taps (after a tap changed the screen, so it does not also hit what is drawn next).</summary>
         public static void ConsumeTaps() => input.taps.Clear();
 
+        /// <summary>Draws a whole texture with rounded corners (radius in screen pixels; half the width = a circle).</summary>
+        public static void Picture(Rect r, Texture tex, float radiusPx)
+        {
+            if (tex == null) return;
+            GUI.DrawTexture(r, tex, ScaleMode.StretchToFill, true, 0, A(Color.white), 0, radiusPx);
+        }
+
         /// <summary>Draws a texture region (uv in 0..1, y up) into a rect.</summary>
         public static void Image(Rect r, Texture tex, Rect uv)
         {

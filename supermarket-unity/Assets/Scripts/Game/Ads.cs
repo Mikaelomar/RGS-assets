@@ -96,6 +96,9 @@ namespace Supermarket
                 shownThisHour = 0;
             }
             if (countdownLeft > 0 || now < firstAfter || now - lastShown < minGap || shownThisHour >= perHour) return;
+            // no interruptions while the tutorial shows the first day
+            var root = GameRoot.I;
+            if (root != null && root.state != null && !root.state.tutorialDone) return;
             if (provider == null || !provider.InterstitialReady) return;
             countdownLeft = Mathf.Max(0.01f, countdown);
         }

@@ -39,6 +39,10 @@ namespace Supermarket
         /// ("expansion", index) or the door of a locked room ("room", room id).</summary>
         public class WallSign { public Bounds box; public string kind; public int index; public string room; }
         public readonly List<WallSign> signs = new List<WallSign>();
+        /// <summary>Where the OPEN / CLOSED sign hangs (web space).</summary>
+        public Vector3 openSignWeb;
+        GameObject openSignOn, openSignOff;
+        bool? signShown;
 
         public bool IsPlot(int c, int r) => plots.Contains(c + "," + r);
         public bool HasRoom(string id) => rooms.Contains(id);
@@ -208,6 +212,7 @@ namespace Supermarket
 
             foreach (var d in L.doors) MakeDoor(d);
             BuildSign(state);
+            BuildOpenSign(state);
             ExpansionSigns(state);
         }
 
@@ -737,6 +742,42 @@ namespace Supermarket
                 // text faces the street (web +z = Unity -z): TextMesh reads along its -Z axis already
                 go.transform.localRotation = Quaternion.identity;
             }
+        }
+
+        /// <summary>The OPEN / CLOSED sign hanging inside the glass next to the first entrance (tap it to open or close).</summary>
+        void BuildOpenSign(GameState state)
+        {
+            openSignOn = openSignOff = null;
+            if (L.doors.Count == 0) return;
+            var door = L.doors[0];
+            openSignWeb = new Vector3(door.x + 2.2f, 1.95f, -0.22f);
+            // readable from both sides: two plates back to back
+            GameObject Make(string text, string bg)
+            {
+                var root = new GameObject("open_sign_" + text.ToLowerInvariant());
+                root.transform.SetParent(geo, false);
+                SignPlate(root.transform, openSignWeb, Vector3.forward, 0.9f, 0.45f, bg, "#ffffff", text, "#ffffff");
+                SignPlate(root.transform, openSignWeb, Vector3.back, 0.9f, 0.45f, bg, "#ffffff", text, "#ffffff");
+                return root;
+            }
+            openSignOn = Make("OPEN", "#1b8e3b");
+            openSignOff = Make("CLOSED", "#c62828");
+            signShown = null;
+            var strings = new MeshBuild();
+            strings.Box(0.01f, 0.6f, 0.01f, Data.HexLinear("#222222"), openSignWeb.x - 0.35f, 2.48f, openSignWeb.z);
+            strings.Box(0.01f, 0.6f, 0.01f, Data.HexLinear("#222222"), openSignWeb.x + 0.35f, 2.48f, openSignWeb.z);
+            strings.Spawn(geo, "open_sign_strings", Mats.Paint, false, true);
+            signs.Add(new WallSign { box = new Bounds(openSignWeb, new Vector3(1.0f, 0.7f, 0.6f)), kind = "open" });
+            SetOpenSign(state.open);
+        }
+
+        /// <summary>Shows OPEN or CLOSED on the entrance sign.</summary>
+        public void SetOpenSign(bool open)
+        {
+            if (signShown == open) return;
+            signShown = open;
+            if (openSignOn != null) openSignOn.SetActive(open);
+            if (openSignOff != null) openSignOff.SetActive(!open);
         }
 
         // ------------------------------------------------------------------ update
