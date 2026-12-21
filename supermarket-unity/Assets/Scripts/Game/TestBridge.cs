@@ -9,7 +9,7 @@
 //   near uid n|s|e|w dist [y]  stand dist meters from a side of a furniture piece, looking at it (at height y)
 //   nearbox uid dist           stand dist meters from a box, looking at it
 //   cash v | xp n | energy v | time hh mm | speed s | rush | save | newgame [notut] | mark text
-//   expandall | upgrades | hire role [n] | furnish (fills the expanded store with stocked shelves)
+//   expandall | upgrades | hire role [n] | furnish (fills the expanded store with stocked shelves) | toast text
 #if SUPERMARKET_TEST_BUILD
 using System.Collections.Generic;
 using System.Globalization;
@@ -163,6 +163,10 @@ namespace Supermarket
                 }
                 case "furnish": Log(Furnish(g)); break;
                 case "mark": Log("---- " + string.Join(" ", a, 1, a.Length - 1)); break;
+                case "toast":
+                    Toasts.Show(string.Join(" ", a, 1, a.Length - 1));
+                    Log("toast shown");
+                    break;
                 default: Log("unknown command " + a[0]); break;
             }
         }

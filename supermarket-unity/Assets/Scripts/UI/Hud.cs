@@ -745,6 +745,20 @@ namespace Supermarket
 
         void DrawToasts(Rect safe, float y)
         {
+            // Mike's task card on the left stays readable: the messages go in the free space between the card and
+            // the round buttons on the right, or under the card when that space is too narrow (portrait)
+            float zoneL = safe.x + 20 * s, zoneR = safe.xMax - 20 * s;
+            if (cardRect.width > 0 && cardRect.center.x < Screen.width / 2f && y < cardRect.yMax)
+            {
+                float l = cardRect.xMax + 12 * s, r = (buildRect.width > 0 ? buildRect.x : appRect.x) - 12 * s;
+                if (r - l >= 200 * s)
+                {
+                    zoneL = l;
+                    zoneR = r;
+                }
+                else y = cardRect.yMax + 8 * s;
+            }
+            float maxW = Mathf.Min(560 * s, zoneR - zoneL);
             foreach (var t in Toasts.items)
             {
                 float a = Mathf.Clamp01(t.age / 0.15f) * Mathf.Clamp01((t.life - t.age) / 0.4f);
@@ -755,19 +769,21 @@ namespace Supermarket
                 if (icon < 0) foreach (var p in parts) if (p.icon >= 0) { icon = p.icon; break; }
                 string text = Emoji.Strip(parts).Trim();
                 float ic = icon >= 0 ? 24 * s : 0, gap = icon >= 0 ? 10 * s : 0;
-                float maxW = Mathf.Min(560 * s, safe.width - 40 * s);
-                float tw = Mathf.Min(maxW - 32 * s - ic - gap, UiKit.TextWidth(text, 16));
-                float th = UiKit.TextHeight(text, 16, tw + 2) + 14 * s;
+                // a long message in a narrow space gets a smaller font rather than many lines
+                float css = 16;
+                float tw = Mathf.Min(maxW - 32 * s - ic - gap, UiKit.TextWidth(text, css));
+                if (UiKit.TextHeight(text, css, tw + 2) > 66 * s)
+                {
+                    css = 14;
+                    tw = Mathf.Min(maxW - 32 * s - ic - gap, UiKit.TextWidth(text, css));
+                }
+                float th = UiKit.TextHeight(text, css, tw + 2) + 14 * s;
                 float w = tw + ic + gap + 32 * s;
-                float x = Screen.width / 2f - w / 2;
-                // beside the task card when there is room, so the card stays readable
-                if (cardRect.width > 0 && x < cardRect.xMax + 12 * s && Screen.width - w - 12 * s >= cardRect.xMax + 12 * s)
-                    x = Mathf.Clamp(x, cardRect.xMax + 12 * s, Screen.width - w - 12 * s);
-                var r = new Rect(x, y, w, Mathf.Max(38 * s, th));
+                var r = new Rect((zoneL + zoneR) / 2 - w / 2, y, w, Mathf.Max(38 * s, th));
                 Color bg = t.kind == ToastKind.Good ? UiKit.Hex("#1f9e42") : t.kind == ToastKind.Bad ? UiKit.Hex("#c62828") : UiKit.PillBg;
                 UiKit.Panel(r, bg, 12);
                 if (icon >= 0) Emoji.Icon(new Rect(r.x + 14 * s, r.center.y - ic / 2, ic, ic), icon);
-                UiKit.Text(new Rect(r.x + 16 * s + ic + gap, r.y, tw + 2, r.height), text, 16, TextAnchor.MiddleCenter, Color.white, false, true);
+                UiKit.Text(new Rect(r.x + 16 * s + ic + gap, r.y, tw + 2, r.height), text, css, TextAnchor.MiddleCenter, Color.white, false, true);
                 y += r.height + 8 * s;
             }
             UiKit.alpha = 1;
