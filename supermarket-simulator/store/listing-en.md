@@ -65,7 +65,15 @@ Open the doors of your very own supermarket! Start with a tiny corner shop and g
 
 Supermarket Life Simulator is free to play and contains ads.
 
-## Release notes – version 1.5.1
+## Release notes – version 2.0.0 (first Google Play release, use this one)
+
+Welcome to Supermarket Life Simulator!
+• Run your own supermarket: stock shelves, set prices and work the checkout
+• Realistic 3D store, customers and staff
+• Grow from a corner shop to a hypermarket – levels 1–500
+• Seasons and surprises: Christmas snow, heat waves, rush days and more
+
+## Release notes – version 1.5.1 (browser version)
 
 • New app icon
 • Friendlier, smiling customers and staff

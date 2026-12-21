@@ -1,6 +1,6 @@
 # Vastaukset Play Consolen ja App Store Connectin lomakkeisiin
 
-Nämä ovat valmiit vastaukset pelin tämänhetkiseen versioon (1.5.0): ei kirjautumista, ei sovelluksen sisäisiä ostoja, mainokset Google AdMobilla.
+Nämä ovat valmiit vastaukset Google Playhin julkaistavaan Unity-versioon (2.0.0): ei kirjautumista, ei sovelluksen sisäisiä ostoja, mainokset Google AdMobilla (suostumuslomake Googlen UMP:llä). Pelimoottorin omat analytiikka- ja virheraporttipalvelut (Unity Analytics, Cloud Diagnostics) eivät ole käytössä.
 Suluissa on englanninkielinen nimi, jos käytät Play Consolea englanniksi.
 
 ---
@@ -8,7 +8,8 @@ Suluissa on englanninkielinen nimi, jos käytät Play Consolea englanniksi.
 ## Google Play Console → App content (Sovelluksen sisältö)
 
 ### Tietosuojakäytäntö (Privacy policy)
-Julkaistun `privacy-policy.html`-sivun osoite (ks. `JULKAISU.md`, vaihe 3).
+https://github.com/mikaelomar/rgs-assets/blob/claude/supermarket-simulator-game-w6q06f/supermarket-simulator/store/privacy-policy.md
+(tai GitHub Pagesin osoite, ks. `JULKAISU.md`, vaihe 3).
 
 ### Mainokset (Ads)
 **Kyllä, sovellus sisältää mainoksia** (Yes, my app contains ads).
@@ -57,6 +58,8 @@ Pelin omat tallennukset pysyvät puhelimessa, joten niitä ei ilmoiteta.
 ---
 
 ## App Store Connect → App Privacy (iPhone)
+
+*Myöhemmin, kun iPhone-versio tehdään. Unity-versiossa iOS käyttää vielä testimainoksia, ja seurantakysely (ATT) ja tietosuojaluettelo lisätään iOS-käännöksen yhteydessä.*
 
 **Do you or your third-party partners collect data from this app? → Yes**
 

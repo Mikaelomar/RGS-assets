@@ -1,6 +1,6 @@
 # Privacy Policy – Supermarket Life Simulator
 
-*Effective date: 30 November 2026*
+*Effective date: 21 December 2026*
 
 This privacy policy explains how the mobile game **Supermarket Life Simulator** ("the game") handles information. The game is published by **Supermarket Life Games** ("we", "us"). Contact: **surchi.mikael@gmail.com**.
 
@@ -25,7 +25,7 @@ This data is processed by Google under its own policies:
 
 **Your choices**
 
-- **EEA, UK and Switzerland:** the game asks for your consent with Google's consent form (UMP) before ads may use personal data. You can change your choice any time in the game: **⚙️ Settings → 🔒 Ad privacy options**.
+- **EEA, UK and Switzerland:** the game asks for your consent with Google's consent form (UMP) before ads may use personal data. You can change your choice any time in the game: open the menu (**☰**, top right) and tap **PRIVACY SETTINGS**.
 - **iPhone:** iOS asks whether the game may track you (App Tracking Transparency). If you decline, ads are not personalized with your IDFA.
 - **Android:** you can reset or delete your advertising ID, or opt out of personalized ads, in your phone's settings (Settings → Google → Ads / Privacy → Ads).
 

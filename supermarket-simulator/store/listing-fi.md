@@ -54,7 +54,15 @@ Avaa oman supermarketin ovet! Aloita pienestä kulmakaupasta ja kasvata siitä a
 
 Peli on ilmainen ja sisältää mainoksia. Pelin kieli on englanti.
 
-## Julkaisutiedot – versio 1.5.1
+## Julkaisutiedot – versio 2.0.0 (ensimmäinen Google Play -julkaisu, käytä tätä)
+
+Tervetuloa Supermarket Life Simulatoriin!
+• Pyöritä omaa supermarkettia: täytä hyllyt, päätä hinnat ja palvele kassalla
+• Aidon näköinen 3D-kauppa, asiakkaat ja työntekijät
+• Kasva kulmakaupasta hypermarketiksi – tasot 1–500
+• Vuodenajat ja yllätykset: joululumi, helleaallot, ruuhkapäivät ja paljon muuta
+
+## Julkaisutiedot – versio 1.5.1 (selainversio)
 
 • Uusi sovelluskuvake
 • Asiakkaat ja työntekijät hymyilevät

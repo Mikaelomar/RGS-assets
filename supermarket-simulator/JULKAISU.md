@@ -35,8 +35,8 @@ Pelissä on nyt Googlen **testimainokset**. Niistä ei tule rahaa.
 1. Luo tili osoitteessa <https://admob.google.com>.
 2. **Apps → Add app → Android → "Is the app listed on a supported app store?" → No** (lisäät kauppalinkin myöhemmin). Nimi: *Supermarket Life Simulator*.
 3. Luo sovellukselle kaksi mainosyksikköä: **Interstitial** ja **Rewarded**.
-4. ✅ Tehty: pelin omat tunnukset (App ID, Interstitial ja Rewarded) ovat pelissä (`src/data/config.ts` ja `android/app/src/main/res/values/strings.xml`), ja testitila on pois päältä Androidilla.
-5. AdMobissa: **Privacy & messaging → European regulations → Create message** (GDPR-suostumus, pakollinen EU:ssa). Peli näyttää viestin automaattisesti.
+4. ✅ Tehty: pelin omat tunnukset (App ID, Interstitial ja Rewarded) ovat pelissä (Unity: `Assets/Resources/WebExport/data.json`, kohta `ads.android`; selainversio: `src/data/config.ts`), ja testitila on pois päältä Androidilla. Julkaisupaketti näyttää oikeita mainoksia, Clauden tekemä testi-APK aina Googlen testimainoksia.
+5. **Tee tämä ennen julkaisua:** AdMobissa **Privacy & messaging → European regulations (GDPR) → Create message** → valitse sovellus *Supermarket Life Simulator* → kielet English (ja halutessasi suomi) → **Publish**. Ilman tätä viestiä EU:n pelaajille näytetään vain rajoitettuja mainoksia. Peli näyttää viestin automaattisesti ja valikossa on **PRIVACY SETTINGS**, jolla pelaaja voi muuttaa valintaansa.
 6. Kun peli on kaupassa, lisää AdMobiin kauppalinkki (**App settings → Link to app store**).
 
 > Voit julkaista pelin myös ensin testimainoksilla ja vaihtaa tunnukset päivityksessä. Testimainoksista ei kuitenkaan makseta mitään.
@@ -89,6 +89,7 @@ Google vaatii nykyään, että marraskuun 2023 jälkeen luoduilla henkilökohtai
 2. **Testers**: luo sähköpostilista ja lisää vähintään 12 ihmisen Google-tilin sähköpostit (kaverit, perhe). Voit käyttää myös Google-ryhmää.
 3. **Create new release** → lataa **`SupermarketLife-2.0.0.aab`** (Unityssä tehty, kansio `supermarket-unity/Builds/`) → julkaisutiedot tiedostosta `store/listing-en.md` → **Review release → Start rollout**.
 4. Jaa testaajille **liittymislinkki** (Join on Android / web). Heidän pitää hyväksyä kutsu ja asentaa peli Play Kaupasta.
+   Jos omassa puhelimessasi on Clauden asentama testiversio, poista se ensin (**Asetukset → Sovellukset → Supermarket Life Simulator → Poista asennus**), muuten Play Kauppa ei voi asentaa peliä.
 5. Kun 14 päivää on kulunut, valitse **Dashboard → Apply for production** ja vastaa muutamaan kysymykseen testauksesta.
 
 > Jos tilisi on yritystili tai luotu ennen marraskuuta 2023, voit ohittaa tämän ja julkaista suoraan tuotantoon.
@@ -101,7 +102,7 @@ Google vaatii nykyään, että marraskuun 2023 jälkeen luoduilla henkilökohtai
 
 ## Allekirjoitusavain – säilytä tarkasti!
 
-Julkaisupaketin `.aab` on allekirjoitettu **lähetysavaimella** (`upload-key.jks`). Avaimen ja salasanat saat erikseen (`SupermarketLife-upload-key.zip`). Unity-versiossa voit käyttää samaa avainta tai tehdä uuden valikosta **Supermarket → Create Upload Key** ennen ensimmäistä latausta (katso `supermarket-unity/README.md`).
+Julkaisupaketin `.aab` on allekirjoitettu **lähetysavaimella** (`upload-key.jks`). Unity-version avain tehtiin tietokoneellesi: se on Unity-projektin kansiossa `Keystore` (salasanat tiedostossa `keystore.properties`), ja varmuuskopio on kansiossa **Tiedostot → SupermarketLife-julkaisuavain** (ohje `LUE-MINUT.txt`). Ensimmäinen Play Consoleen ladattu paketti määrää, mikä avain on lähetysavain. Selainversion vanhaa avainta (`SupermarketLife-upload-key.zip`) ei enää tarvita.
 
 - **Tallenna se kahteen turvalliseen paikkaan** (esim. oma pilvikansio ja USB-tikku). Jokainen tuleva päivitys allekirjoitetaan samalla avaimella.
 - Älä jaa avainta tai salasanoja kenellekään äläkä lisää niitä GitHubiin (ne ovat `.gitignore`-tiedostossa).
@@ -130,6 +131,8 @@ Esim. **Codemagic** (<https://codemagic.io>, ilmainen kiintiö) osaa kääntää
 
 ## Mainostulot – vinkit
 
-- Välimainoksia näytetään vain taukokohdissa, enintään 10 tunnissa (`src/data/config.ts`). Liian tiheät mainokset voivat johtaa AdMobin rajoituksiin ja huonoihin arvosteluihin.
+- **Älä koskaan klikkaa oman pelisi mainoksia** äläkä pyydä kavereita tekemään niin. AdMob tunnistaa sen ja voi sulkea tilin. Pyydä testaajia pelaamaan normaalisti.
+- Välimainoksia näytetään vain taukokohdissa (ei ensimmäisen päivän opastuksen aikana, ensimmäinen aikaisintaan 2,5 min pelin alusta, vähintään 6 min välein, enintään 10 tunnissa; Unity: `data.json`, kohta `ads`). Liian tiheät mainokset voivat johtaa AdMobin rajoituksiin ja huonoihin arvosteluihin.
+- Oikeita mainoksia voi tulla vähän tai ei ollenkaan, ennen kuin peli on julkaistu ja liitetty AdMobiin (vaihe 2, kohta 6). Se on normaalia.
 - Palkintomainokset (vapaaehtoiset) tuottavat yleensä parhaiten ja pelaajat pitävät niistä.
 - Kun sinulla on verkkosivu, lisää siihen AdMobin antama **app-ads.txt**-tiedosto (parantaa mainostuloja).
