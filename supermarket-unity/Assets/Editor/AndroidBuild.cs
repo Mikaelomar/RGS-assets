@@ -230,7 +230,7 @@ namespace Supermarket.EditorTools
             Directory.CreateDirectory(outDir);
             string path = Path.Combine(outDir, $"SupermarketLife-{Version}" + (bundle ? ".aab" : "-test.apk"));
             // the test APK runs like the release (no "Development Build" mark, so its screenshots can go to the store)
-            // but always shows Google's test ads (SUPERMARKET_TEST_ADS): tapping them on your own phone is safe, while
+            // but always shows Google's test ads (SUPERMARKET_TEST_BUILD): tapping them on your own phone is safe, while
             // tapping your own live ads can get the AdMob account closed. The bundle for Google Play has the real ads.
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
@@ -239,7 +239,7 @@ namespace Supermarket.EditorTools
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
                 options = BuildOptions.None,
-                extraScriptingDefines = bundle ? null : new[] { "SUPERMARKET_TEST_ADS" },
+                extraScriptingDefines = bundle ? null : new[] { "SUPERMARKET_TEST_BUILD" },
             });
             var sum = report.summary;
             if (sum.result == BuildResult.Succeeded)
