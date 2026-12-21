@@ -64,27 +64,33 @@ namespace Supermarket.EditorTools
 #endif
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
 
-            UseClassicInput();
+            bool inputChanged = UseClassicInput();
             CreateScene();
             AndroidBuild.Apply();
             File.WriteAllText(Marker, "Supermarket Life project " + SetupVersion + " done. Delete this file to run the setup again on the next start.\n");
             AssetDatabase.SaveAssets();
             Debug.Log("Supermarket Life: project set up (Android/iOS settings, Linear color, scene " + ScenePath + "). Press Play to walk around the store.");
+            // the input setting takes effect only after a restart; before it the game cannot read the touches and keys
+            if (inputChanged && EditorUtility.DisplayDialog("Supermarket Life",
+                    "Unity has to restart once so the game can read the keyboard, mouse and touches (Active Input Handling: Both).",
+                    "Restart Unity now", "Later"))
+                EditorApplication.OpenProject(Path.GetFullPath(Path.Combine(Application.dataPath, "..")));
         }
 
-        /// <summary>The game reads touches and keys with the classic Input class: allow it ("Both").</summary>
-        static void UseClassicInput()
+        /// <summary>The game reads touches and keys with the classic Input class: allow it ("Both"). True when the
+        /// setting changed (Unity must restart before it applies).</summary>
+        static bool UseClassicInput()
         {
             var ps = Resources.FindObjectsOfTypeAll<PlayerSettings>().FirstOrDefault();
-            if (ps == null) return;
+            if (ps == null) return false;
             var so = new SerializedObject(ps);
             var prop = so.FindProperty("activeInputHandler");
-            if (prop != null && prop.intValue == 1)
-            {
-                prop.intValue = 2;
-                so.ApplyModifiedProperties();
-                Debug.Log("Supermarket Life: Active Input Handling set to Both. Restart Unity if it asks.");
-            }
+            if (prop == null || prop.intValue != 1) return false;
+            prop.intValue = 2;
+            so.ApplyModifiedProperties();
+            AssetDatabase.SaveAssets();
+            Debug.Log("Supermarket Life: Active Input Handling set to Both. Restart Unity before pressing Play.");
+            return true;
         }
 
         static void CreateScene()

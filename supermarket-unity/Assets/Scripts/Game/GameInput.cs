@@ -67,9 +67,19 @@ namespace Supermarket
 
         void Awake()
         {
-            touchMode = Application.isMobilePlatform || (Input.touchSupported && Input.touchCount > 0);
-            Input.simulateMouseWithTouches = false;
-            Input.multiTouchEnabled = true;
+            try
+            {
+                touchMode = Application.isMobilePlatform || (Input.touchSupported && Input.touchCount > 0);
+                Input.simulateMouseWithTouches = false;
+                Input.multiTouchEnabled = true;
+            }
+            catch (System.InvalidOperationException)
+            {
+                // only the new Input System is on: the classic Input class throws on every call
+                Debug.LogError("Supermarket: the classic input is switched off. Set Project Settings → Player → Active Input Handling " +
+                               "to \"Both\" (Supermarket → Setup Project does it) and restart Unity.");
+                enabled = false;
+            }
         }
 
         static Vector2 Gui(Vector2 screen) => new Vector2(screen.x, Screen.height - screen.y);

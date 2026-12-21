@@ -1,6 +1,6 @@
 // Android release settings and one-click builds (menu Supermarket):
 //   Build Android App Bundle (Google Play) → Builds/SupermarketLife-<version>.aab, signed with the upload key
-//   Build Android APK (test on a phone)    → Builds/SupermarketLife-<version>.apk
+//   Build Android APK (test on a phone)    → Builds/SupermarketLife-<version>-test.apk (development build, test ads)
 // The upload key is read from keystore.properties next to the Assets folder (never committed):
 //   storeFile=Keystore/upload-key.jks
 //   storePassword=...
@@ -202,14 +202,16 @@ namespace Supermarket.EditorTools
             if (scenes.Length == 0) scenes = new[] { "Assets/Scenes/Main.unity" };
             string outDir = Path.Combine(ProjectRoot, "Builds");
             Directory.CreateDirectory(outDir);
-            string path = Path.Combine(outDir, $"SupermarketLife-{Version}" + (bundle ? ".aab" : ".apk"));
+            string path = Path.Combine(outDir, $"SupermarketLife-{Version}" + (bundle ? ".aab" : "-test.apk"));
+            // the test APK is a development build: it shows Google's test ads, so tapping them on your own phone is
+            // safe (tapping your own live ads can get the AdMob account closed); the bundle for Google Play has the real ads
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes,
                 locationPathName = path,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
-                options = BuildOptions.None,
+                options = bundle ? BuildOptions.None : BuildOptions.Development,
             });
             var sum = report.summary;
             if (sum.result == BuildResult.Succeeded)

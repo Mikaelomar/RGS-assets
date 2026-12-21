@@ -12,7 +12,8 @@ namespace Supermarket
 {
     public class AdMobBridge : IAdProvider
     {
-        // Google's official test units (used when the platform's "testing" flag is on in data.json)
+        // Google's official test units: used when the platform's "testing" flag is on in data.json, and always in
+        // development builds (the test APK), so the developer never sees or taps the live ads (AdMob policy)
         const string TestInterstitialAndroid = "ca-app-pub-3940256099942544/1033173712";
         const string TestRewardedAndroid = "ca-app-pub-3940256099942544/5224354917";
         const string TestInterstitialIos = "ca-app-pub-3940256099942544/4411468910";
@@ -40,7 +41,7 @@ namespace Supermarket
         {
             bool ios = Application.platform == RuntimePlatform.IPhonePlayer;
             var p = Data.ads != null ? Data.ads[ios ? "ios" : "android"] : null;
-            bool testing = p == null || p["testing"].B(true);
+            bool testing = p == null || p["testing"].B(true) || Debug.isDebugBuild;
             interstitialId = testing ? (ios ? TestInterstitialIos : TestInterstitialAndroid) : p["interstitial"].S();
             rewardedId = testing ? (ios ? TestRewardedIos : TestRewardedAndroid) : p["rewarded"].S();
             MobileAds.RaiseAdEventsOnUnityMainThread = true;
