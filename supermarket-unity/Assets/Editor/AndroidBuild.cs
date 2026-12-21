@@ -38,7 +38,9 @@ namespace Supermarket.EditorTools
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, Package);
             PlayerSettings.bundleVersion = Version;
             PlayerSettings.Android.bundleVersionCode = VersionCode;
-            PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)24;
+            // Android 7.0 or newer (the ads SDK needs 24); never below the lowest level this Unity supports
+            if ((int)PlayerSettings.Android.minSdkVersion < 24)
+                PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)24;
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
@@ -176,27 +178,51 @@ namespace Supermarket.EditorTools
         [MenuItem("Supermarket/Build Android APK (test on a phone)")]
         public static void BuildApk() => Build(false);
 
+        /// <summary>Stops a build: a dialog in the editor; on the command line an error and exit code 1.</summary>
+        static void Fail(string message)
+        {
+            Debug.LogError("Supermarket: " + message);
+            if (Application.isBatchMode) EditorApplication.Exit(1);
+            else EditorUtility.DisplayDialog("Android build", message, "OK");
+        }
+
         static void Build(bool bundle)
         {
+            bool batch = Application.isBatchMode;
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android &&
                 !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
             {
-                EditorUtility.DisplayDialog("Android build", "Switching to Android failed. Install Android Build Support in Unity Hub.", "OK");
+                Fail("Switching to Android failed. Install Android Build Support in Unity Hub.");
                 return;
             }
             Apply();
-            if (!AdsSetup.PluginPresent &&
-                !EditorUtility.DisplayDialog("Android build", "The Google Mobile Ads plugin is not in the project yet, so this build would have no ads.\n\n" +
-                    "Run Supermarket → Setup Ads first (it imports the plugin), wait for Unity to finish, then build again.",
-                    "Build without ads", "Cancel"))
-                return;
+            if (!AdsSetup.PluginPresent)
+            {
+                if (batch)
+                {
+                    Fail("The Google Mobile Ads plugin is not in the project yet: run Supermarket.EditorTools.BatchTools.Prepare first.");
+                    return;
+                }
+                if (!EditorUtility.DisplayDialog("Android build", "The Google Mobile Ads plugin is not in the project yet, so this build would have no ads.\n\n" +
+                        "Run Supermarket → Setup Ads first (it imports the plugin), wait for Unity to finish, then build again.",
+                        "Build without ads", "Cancel"))
+                    return;
+            }
             AdsSetup.EnsureConfigured();
             bool signed = ApplyKeystore(true);
-            if (bundle && !signed &&
-                !EditorUtility.DisplayDialog("Android build", "No upload key (" + Props + "). Google Play needs a bundle signed with your upload key.\n\n" +
-                    "Create one with Supermarket → Create Upload Key, or copy your earlier upload-key.jks and keystore.properties into the project folder.",
-                    "Build anyway (debug key)", "Cancel"))
-                return;
+            if (bundle && !signed)
+            {
+                const string noKey = "No upload key (" + Props + "). Google Play needs a bundle signed with your upload key.\n\n" +
+                    "Create one with Supermarket → Create Upload Key, or copy your earlier upload-key.jks and keystore.properties into the project folder.";
+                if (batch)
+                {
+                    Fail(noKey);
+                    return;
+                }
+                if (!EditorUtility.DisplayDialog("Android build", noKey, "Build anyway (debug key)", "Cancel")) return;
+            }
+            // the test APK only for 64-bit phones (every phone sold in years): half the build time; the bundle keeps both
+            if (!bundle) PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             EditorUserBuildSettings.buildAppBundle = bundle;
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             if (scenes.Length == 0) scenes = new[] { "Assets/Scenes/Main.unity" };
@@ -217,9 +243,9 @@ namespace Supermarket.EditorTools
             if (sum.result == BuildResult.Succeeded)
             {
                 Debug.Log($"Supermarket: built {path} ({sum.totalSize / (1024 * 1024)} MB)");
-                EditorUtility.RevealInFinder(path);
+                if (!batch) EditorUtility.RevealInFinder(path);
             }
-            else Debug.LogError($"Supermarket: the build failed ({sum.result}, {sum.totalErrors} errors). See the Console.");
+            else Fail($"the build failed ({sum.result}, {sum.totalErrors} errors). See the Console.");
         }
     }
 }

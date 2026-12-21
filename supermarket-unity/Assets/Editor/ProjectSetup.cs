@@ -71,7 +71,8 @@ namespace Supermarket.EditorTools
             AssetDatabase.SaveAssets();
             Debug.Log("Supermarket Life: project set up (Android/iOS settings, Linear color, scene " + ScenePath + "). Press Play to walk around the store.");
             // the input setting takes effect only after a restart; before it the game cannot read the touches and keys
-            if (inputChanged && EditorUtility.DisplayDialog("Supermarket Life",
+            // (a command-line build needs no restart: the player reads the saved setting)
+            if (inputChanged && !Application.isBatchMode && EditorUtility.DisplayDialog("Supermarket Life",
                     "Unity has to restart once so the game can read the keyboard, mouse and touches (Active Input Handling: Both).",
                     "Restart Unity now", "Later"))
                 EditorApplication.OpenProject(Path.GetFullPath(Path.Combine(Application.dataPath, "..")));

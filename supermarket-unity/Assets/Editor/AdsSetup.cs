@@ -16,6 +16,10 @@ namespace Supermarket.EditorTools
         const string DEFINE = "GOOGLE_MOBILE_ADS";
         const string PACKAGE = "Tools/Ads/GoogleMobileAds-v11.6.0.unitypackage";
         const string IMPORT_TRIED = "Supermarket.AdsImportTried";
+        // the External Dependency Manager version this plugin release installs (EdmDependencyInstaller): it adds
+        // the Google ads libraries to the Android build
+        public const string EdmName = "com.unity.external-dependency-manager";
+        public const string EdmVersion = "2.1.0";
 
         static AdsSetup()
         {
@@ -31,6 +35,32 @@ namespace Supermarket.EditorTools
 
         /// <summary>The Google Mobile Ads plugin is in the project.</summary>
         public static bool PluginPresent => FindType("GoogleMobileAds.Api.MobileAds") != null;
+
+        /// <summary>The plugin's files are in Assets (right after the import they compile only on the next reload).</summary>
+        static bool PluginFilesPresent => File.Exists(Path.Combine(Application.dataPath, "GoogleMobileAds", "GoogleMobileAds.dll"));
+
+        /// <summary>Imports the plugin now, without a dialog (command-line builds: BatchTools.Prepare).</summary>
+        public static void ImportPluginNow()
+        {
+            if (PluginPresent || PluginFilesPresent) return;
+            string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", PACKAGE));
+            if (!File.Exists(path))
+            {
+                Debug.LogError("Supermarket: " + PACKAGE + " was not found, so the build will have no ads.");
+                return;
+            }
+            SessionState.SetBool(IMPORT_TRIED, true);
+            Debug.Log("Supermarket: importing the Google Mobile Ads plugin (" + PACKAGE + ").");
+            AssetDatabase.ImportPackage(path, false);
+            SetDefine(true);
+        }
+
+        /// <summary>The External Dependency Manager is in Packages/manifest.json.</summary>
+        public static bool EdmDeclared()
+        {
+            string manifest = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Packages", "manifest.json"));
+            return File.Exists(manifest) && File.ReadAllText(manifest).Contains("\"" + EdmName + "\"");
+        }
 
         /// <summary>App IDs and the define, when the plugin is there (before a build).</summary>
         public static void EnsureConfigured()
@@ -63,6 +93,8 @@ namespace Supermarket.EditorTools
             bool plugin = FindType("GoogleMobileAds.Api.MobileAds") != null;
             if (!plugin)
             {
+                // imported but not compiled yet: keep the define, the next reload loads the plugin
+                if (PluginFilesPresent) return;
                 SetDefine(false);
                 string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", PACKAGE));
                 if (!SessionState.GetBool(IMPORT_TRIED, false) && File.Exists(path))
@@ -120,6 +152,18 @@ namespace Supermarket.EditorTools
             }
             Set("adMobAndroidAppId", android);
             Set("adMobIOSAppId", ios);
+            // the External Dependency Manager is already there (BatchTools.Prepare adds it): tell the plugin, so it
+            // does not start adding it again in the middle of a build
+            if (EdmDeclared())
+            {
+                var detected = so.FindProperty("edmPackageDetected");
+                if (detected != null && !detected.boolValue)
+                {
+                    detected.boolValue = true;
+                    changed = true;
+                }
+                Set("addedEdmVersion", EdmVersion);
+            }
             if (!changed) return;
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(settings);
