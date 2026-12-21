@@ -21,6 +21,7 @@ namespace Supermarket
         readonly HashSet<string> flags = new HashSet<string>();
         GameState flagsFor;
         float lookAcc, lastYaw, tipT = 8, finaleT = -1;
+        string tipMode = "";
         bool yawInit;
         int shownStep = -1;
 
@@ -194,13 +195,39 @@ namespace Supermarket
         /// <summary>After the tutorial: a hint about what needs attention, refreshed every few seconds.</summary>
         void Tips(float dt)
         {
+            // entering or leaving build mode, or picking up a flat-pack, shows the matching tip right away
+            string mode = g.build != null && g.build.Placing ? "place" : g.build != null && g.build.Selecting ? "select"
+                : g.interact != null && g.interact.carry != null && g.interact.carry.Kind == "furniture" ? "pack" : "";
+            if (mode != tipMode)
+            {
+                tipMode = mode;
+                tipT = 0;
+            }
             tipT -= dt;
             if (tipT > 0) return;
             tipT = 3;
             string ic = null, tx = null;
             int waiting = g.checkout != null ? g.checkout.WaitingCustomers() : 0;
             bool atRegister = g.checkout != null && g.checkout.PlayerAtRegister;
-            if (waiting > 0 && !atRegister)
+            bool touch = g.input != null && g.input.touchMode;
+            var carry = g.interact != null ? g.interact.carry : null;
+            if (g.build != null && g.build.Placing)
+            {
+                ic = "🏗";
+                tx = touch ? "Look at the floor to choose the spot, turn it with ROTATE, then tap PLACE."
+                    : "Look at the floor to choose the spot, turn it with R, then press E to place it.";
+            }
+            else if (g.build != null && g.build.Selecting)
+            {
+                ic = "🏗";
+                tx = "Build mode: look at a piece of furniture to move it. You can also turn it, or sell it for half its price.";
+            }
+            else if (carry != null && carry.Kind == "furniture")
+            {
+                ic = "🔨";
+                tx = touch ? "Look at the floor where it should stand and tap BUILD." : "Look at the floor where it should stand and press E to build it.";
+            }
+            else if (waiting > 0 && !atRegister)
             {
                 ic = "🧾";
                 tx = $"{waiting} customer{(waiting > 1 ? "s are" : " is")} waiting at the checkout!";

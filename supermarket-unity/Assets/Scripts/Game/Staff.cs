@@ -429,6 +429,17 @@ namespace Supermarket
             e.stationTries = 0;
         }
 
+        /// <summary>A piece of furniture is moved or sold: whoever works at it or walks to it stops (and picks
+        /// something else to do).</summary>
+        public void ReleaseFurniture(FurnRT f)
+        {
+            foreach (var e in list)
+            {
+                var t = e.task;
+                if (e.station == f || (t != null && (t.f == f || (t.slot != null && t.slot.f == f)))) Release(e);
+            }
+        }
+
         void DropCarry(Employee e)
         {
             var b = e.carrying;
@@ -865,7 +876,7 @@ namespace Supermarket
                 Wander(e, dt);
                 return;
             }
-            if (e.station == null || !e.stationSpot.HasValue || !g.furniture.items.ContainsKey(e.station.s.uid) || e.station.s.broken)
+            if (e.station == null || !e.stationSpot.HasValue || !g.furniture.items.ContainsKey(e.station.s.uid) || e.station.s.broken || e.station.hidden)
             {
                 if (e.station != null) co.ReleaseCashier(e.uid);
                 e.station = null;

@@ -1061,6 +1061,13 @@ namespace Supermarket
             ClearAll();
         }
 
+        /// <summary>A piece of furniture is moved or sold: nobody keeps walking to (or reaching into) its shelves.</summary>
+        public void FurnitureMoved(FurnRT f)
+        {
+            foreach (var c in list)
+                if (c.curRef != null && c.curRef.f == f) c.curRef = null;
+        }
+
         /// <summary>Removes every customer (another game was loaded).</summary>
         public void ClearAll()
         {

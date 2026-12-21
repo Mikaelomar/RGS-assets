@@ -165,6 +165,7 @@ namespace Supermarket
                 if (c.sign != null) Object.Destroy(c.sign);
             }
             counters.Clear();
+            staffBlocked.Clear();
             receipt = null;
         }
 
@@ -205,10 +206,10 @@ namespace Supermarket
         {
             Sync();
             // the register the player works is taken: a cashier coming on shift picks another one
-            foreach (var c in counters.Values) if (!c.self && c.cashier == uid && active != c && !c.f.s.broken) return c.f;
+            foreach (var c in counters.Values) if (!c.self && c.cashier == uid && active != c && !c.f.s.broken && !c.f.hidden) return c.f;
             foreach (var c in counters.Values) if (c.cashier == uid && active == c) c.cashier = -1;
             foreach (var c in counters.Values)
-                if (!c.self && c.cashier < 0 && !c.f.s.broken && active != c && !staffBlocked.Contains(c.f.s.uid))
+                if (!c.self && c.cashier < 0 && !c.f.s.broken && !c.f.hidden && active != c && !staffBlocked.Contains(c.f.s.uid))
                 {
                     c.cashier = uid;
                     return c.f;
@@ -224,6 +225,13 @@ namespace Supermarket
         readonly HashSet<int> staffBlocked = new HashSet<int>();
 
         /// <summary>A cashier could not get behind this register: tell the player once, use other registers.</summary>
+        /// <summary>A register was moved (build mode): cashiers may try it again.</summary>
+        public void Moved(FurnRT f)
+        {
+            if (f != null) staffBlocked.Remove(f.s.uid);
+            Sync();
+        }
+
         public void BlockForStaff(FurnRT f)
         {
             if (f == null || !staffBlocked.Add(f.s.uid)) return;

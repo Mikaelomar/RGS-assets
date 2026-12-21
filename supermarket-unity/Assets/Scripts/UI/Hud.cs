@@ -35,7 +35,7 @@ namespace Supermarket
         public readonly List<HudAction> actions = new List<HudAction>();
         /// <summary>Where each action button was drawn last frame (screen GUI rects), for press / hold detection.</summary>
         readonly Dictionary<string, Rect> actionRects = new Dictionary<string, Rect>();
-        Rect appRect;
+        Rect appRect, buildRect;
         /// <summary>Action buttons tapped this frame (ids), read by the interaction system.</summary>
         public readonly List<string> tappedActions = new List<string>();
         /// <summary>Extra full-screen UI drawn by other systems (phone app...): returns true while it stays open.</summary>
@@ -64,7 +64,7 @@ namespace Supermarket
             input = gi;
             hint = input.touchMode
                 ? "Welcome to your store! Drag on the left side to walk and on the right side to look around. Order products with APP."
-                : "Welcome! WASD walks, Shift runs, E uses, Q drops, Tab opens the manager app. Click to look around (Esc frees the mouse).";
+                : "Welcome! WASD walks, Shift runs, E uses, Q drops, B moves furniture, Tab opens the manager app. Click to look around (Esc frees the mouse).";
             if (g.state.day > 1 || g.state.totals.days > 0) hintTimer = 0;
             try { hintCollapsed = PlayerPrefs.GetInt("sm_hint_collapsed", 0) == 1; } catch { hintCollapsed = false; }
         }
@@ -207,7 +207,28 @@ namespace Supermarket
                     UiKit.ConsumeTaps();
                     g.app.Open();
                 }
-                DrawRewardOffer(new Rect(appRect.x - 4 * s, appRect.yMax + 10 * s, appRect.width + 8 * s, 40 * s));
+                // (not over the action buttons when the box in the hands can be dropped)
+                if (!(input.touchMode && actions.Exists(a => a.id == "drop")))
+                    DrawRewardOffer(new Rect(appRect.x - 4 * s, appRect.yMax + 10 * s, appRect.width + 8 * s, 40 * s));
+            }
+
+            // build mode (move, turn and sell furniture) next to the app button; not during the tutorial
+            buildRect = new Rect();
+            if (!modalUi && !AtRegister && g.build != null && (g.build.Active || g.tutorial == null || !g.tutorial.Active))
+            {
+                buildRect = new Rect(appRect.x - 10 * s - 56 * s, appRect.y, 56 * s, 56 * s);
+                bool on = g.build.Active;
+                UiKit.Circle(buildRect.center, buildRect.width / 2, on ? UiKit.Orange : UiKit.PillBg);
+                if (on) UiKit.Circle(buildRect.center, buildRect.width / 2, Color.white, 2.5f);
+                UiKit.Text(buildRect, "🏗", 24, TextAnchor.MiddleCenter, Color.white);
+                if (!input.touchMode)
+                    UiKit.Text(new Rect(buildRect.xMax - 20 * s, buildRect.yMax - 20 * s, 18 * s, 18 * s), "B", 12, TextAnchor.MiddleCenter, Color.white, true);
+                UiKit.Block(buildRect);
+                if (UiKit.Tapped(buildRect))
+                {
+                    UiKit.ConsumeTaps();
+                    g.build.Toggle();
+                }
             }
 
             // daily missions (after the tutorial), next to the OPEN sign
@@ -336,14 +357,16 @@ namespace Supermarket
             {
                 if (input.touchMode)
                 {
-                    // fixed places so a button never moves under the thumb: main action at the bottom, drop above it, then the rest
+                    // fixed places so a button never moves under the thumb, two rows of columns from the right: the
+                    // main action at the bottom right, drop above it, the second action left of the main one, then the rest
                     float bw = 150 * s, bh = 52 * s;
-                    float x = safe.xMax - 18 * s - bw;
                     int extra = 3;
                     foreach (var a in actions)
                     {
                         int slot = a.id == "act" ? 0 : a.id == "drop" ? 1 : a.id == "alt" ? 2 : extra++;
-                        var r = new Rect(x, safe.yMax - 190 * s - slot * (bh + 10 * s), bw, bh);
+                        int col = slot / 2, row = slot % 2;
+                        float x = safe.xMax - 18 * s - bw - col * (bw + 10 * s);
+                        var r = new Rect(x, safe.yMax - 190 * s - row * (bh + 10 * s), bw, bh);
                         UiKit.Block(r);
                         actionRects[a.id] = r;
                         if (UiKit.Button(r, a.label, a.color, 17, a.enabled, sound: null)) tappedActions.Add(a.id);
@@ -372,8 +395,9 @@ namespace Supermarket
             if (hintTimer > 0 && !string.IsNullOrEmpty(hint) && cardRect.width <= 0 && (g.tutorial == null || !g.tutorial.Active))
             {
                 UiKit.alpha = Mathf.Clamp01(hintTimer / 0.6f);
-                float w = Mathf.Min(420 * s, safe.width - 96 * s);
-                var hr = new Rect(appRect.x - 10 * s - w, safe.y + 64 * s, w, 60 * s);
+                float hintRight = buildRect.width > 0 ? buildRect.x : appRect.x;
+                float w = Mathf.Min(420 * s, hintRight - 20 * s - safe.x);
+                var hr = new Rect(hintRight - 10 * s - w, safe.y + 64 * s, w, 60 * s);
                 UiKit.Panel(hr, new Color(24 / 255f, 40 / 255f, 54 / 255f, 0.92f));
                 UiKit.Text(new Rect(hr.x + 14 * s, hr.y, hr.width - 28 * s, hr.height), hint, 15, TextAnchor.MiddleLeft, Color.white, false, true);
                 UiKit.alpha = 1;

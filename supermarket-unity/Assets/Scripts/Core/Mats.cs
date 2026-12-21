@@ -8,7 +8,7 @@ namespace Supermarket
 {
     public static class Mats
     {
-        static Shader lit, glass, unlit, sky, additive, text, decal, particle;
+        static Shader lit, glass, unlit, sky, additive, text, decal, particle, ghost;
         static readonly Dictionary<string, Material> cache = new Dictionary<string, Material>();
         static readonly Dictionary<string, Texture2D> textures = new Dictionary<string, Texture2D>();
         static readonly Dictionary<Font, Material> textMats = new Dictionary<Font, Material>();
@@ -34,6 +34,12 @@ namespace Supermarket
             additive = Find("Supermarket/Additive", "Particles/Standard Unlit");
             text = Find("Supermarket/Text", "GUI/Text Shader");
             decal = Find("Supermarket/Decal", "Legacy Shaders/Transparent/Diffuse");
+            ghost = Shader.Find("Supermarket/Ghost");
+            if (ghost == null)
+            {
+                Debug.LogError("Supermarket: shader Supermarket/Ghost not found (Assets/Resources/Shaders).");
+                ghost = additive;
+            }
             particle = Shader.Find("Supermarket/Particle");
             if (particle == null)
             {
@@ -128,6 +134,18 @@ namespace Supermarket
             m = new Material(additive) { name = key };
             var t = Tex(tex);
             if (t != null) { t.wrapMode = TextureWrapMode.Clamp; m.SetTexture("_MainTex", t); }
+            m.renderQueue = 3010;
+            cache[key] = m;
+            return m;
+        }
+
+        /// <summary>See-through flat colour for placement previews (color in sRGB, alpha = opacity).</summary>
+        public static Material Ghost(string key, Color color)
+        {
+            Init();
+            if (cache.TryGetValue(key, out var m)) return m;
+            m = new Material(ghost) { name = key };
+            m.SetColor("_Color", color);
             m.renderQueue = 3010;
             cache[key] = m;
             return m;

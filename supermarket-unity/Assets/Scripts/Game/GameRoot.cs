@@ -22,6 +22,8 @@ namespace Supermarket
         public BoxSystem boxes;
         public OrderSystem orders;
         public Interaction interact;
+        /// <summary>Assembling flat-packs and moving, turning or selling furniture.</summary>
+        public BuildMode build;
         public PhoneApp app;
         public GameInput input;
         public PlayerController player;
@@ -121,6 +123,7 @@ namespace Supermarket
             app = new PhoneApp(this);
             interact = new Interaction(this);
             interact.RestoreCarry();
+            build = new BuildMode(this);
 
             dayNight.Tick(state.minutes, player.transform.position, 0);
             SetupReflections();
@@ -374,6 +377,7 @@ namespace Supermarket
         void EndDay()
         {
             endingDay = true;
+            if (build != null) build.Cancel(true);
             if (checkout != null) checkout.Leave();
             if (customers != null) customers.EveryoneLeaves();
             if (state.open) eco.CloseStore(true);
@@ -519,6 +523,7 @@ namespace Supermarket
         /// <summary>Replaces the running game with a saved or new one.</summary>
         public void LoadState(GameState s)
         {
+            if (build != null) build.Cancel(true);
             Dialogs.Clear();
             Toasts.Clear();
             levelQueue.Clear();
@@ -634,6 +639,19 @@ namespace Supermarket
             if (people != null) people.FurnitureChanged();
             if (checkout != null) checkout.Sync();
             return rt;
+        }
+
+        /// <summary>Takes a piece of furniture out of the store (sold in build mode).</summary>
+        public void RemoveFurniture(int uid)
+        {
+            if (!furniture.items.TryGetValue(uid, out var rt)) return;
+            if (customers != null) customers.FurnitureMoved(rt);
+            if (staff != null) staff.ReleaseFurniture(rt);
+            shelves.Detach(rt);
+            furniture.Remove(uid);
+            state.furniture.RemoveAll(f => f.uid == uid);
+            if (people != null) people.FurnitureChanged();
+            if (checkout != null) checkout.Sync();
         }
 
         /// <summary>The manager app was closed (a natural break: an interstitial ad may show here once ads are in).</summary>

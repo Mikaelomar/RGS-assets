@@ -111,6 +111,30 @@ namespace Supermarket
             return rt;
         }
 
+        /// <summary>A see-through copy of a furniture model for the placement preview (no colliders, no shelves).</summary>
+        public GameObject BuildGhost(FurnDef def, Material mat)
+        {
+            var go = new GameObject("ghost_" + def.id);
+            go.transform.SetParent(transform, false);
+            foreach (var part in Parts)
+            {
+                var mesh = pack.Get(def.id + "/" + part);
+                if (mesh == null) continue;
+                var pgo = new GameObject(part);
+                pgo.transform.SetParent(go.transform, false);
+                pgo.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = pgo.AddComponent<MeshRenderer>();
+                r.sharedMaterial = mat;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                r.receiveShadows = false;
+            }
+            // the footprint on the floor
+            var mb = new MeshBuild();
+            mb.Floor(-def.sizeW / 2, -def.sizeD / 2, def.sizeW / 2, def.sizeD / 2, 0.012f);
+            mb.Spawn(go.transform, "footprint", mat, false, false);
+            return go;
+        }
+
         public void Remove(int uid)
         {
             if (!items.TryGetValue(uid, out var rt)) return;

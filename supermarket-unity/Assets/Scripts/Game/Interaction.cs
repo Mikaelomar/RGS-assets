@@ -1,7 +1,8 @@
 // What the crosshair points at, the prompt and the action buttons, and what a tap or a hold does (port of
 // game/Actions.ts): picking up, carrying and dropping boxes, stocking shelves item by item, taking items back
 // into a box, removing expired stock, prices, storage racks, trash bins, recycling, the dumpster, the computer,
-// coffee and snacks, repairs, and assembling flat-pack furniture where you look.
+// coffee and snacks and repairs. Flat-pack furniture is assembled in build mode (BuildMode), which uses the
+// placement checks at the end of this file.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -85,6 +86,20 @@ namespace Supermarket
                 lockedMode = null;
                 holdT = 0;
                 return;
+            }
+            // build mode (B / the build button) takes over the prompt and the buttons
+            if (g.build != null)
+            {
+                if (Input.GetKeyDown(KeyCode.B) && !g.input.modal) g.build.Toggle();
+                if (g.build.Active)
+                {
+                    target = null;
+                    info = null;
+                    lockedMode = null;
+                    holdT = 0;
+                    g.build.Tick(dt);
+                    return;
+                }
             }
 
             target = Pick();
@@ -193,7 +208,7 @@ namespace Supermarket
         }
 
         // ------------------------------------------------------------------ targeting
-        static bool RayBox(Ray r, Bounds b, out float t)
+        public static bool RayBox(Ray r, Bounds b, out float t)
         {
             float tmin = 0, tmax = float.MaxValue;
             Vector3 o = r.origin, d = r.direction, mn = b.min, mx = b.max;
@@ -374,12 +389,7 @@ namespace Supermarket
                 case TK.Sign: return carry != null ? null : SignPrompt(t.sign);
                 case TK.Floor:
                     if (carry != null && carry.Kind == "furniture" && Data.furnMap.TryGetValue(carry.s.furn ?? "", out var def))
-                    {
-                        string why = AssembleCheck(def, t.point, out _, out _);
-                        return why == null
-                            ? P($"Assemble {def.name} here", "It will face you · look at the floor to choose the spot", "Build")
-                            : P($"Assemble {def.name}", why, "", warn: true);
-                    }
+                        return P($"Assemble {def.name}", "Choose the spot and turn it, then place it", "Build");
                     return carry == null ? FloorPrompt(t.point) : null;
             }
             return null;
@@ -564,7 +574,7 @@ namespace Supermarket
                     ActFurn(t.f, kind);
                     return;
                 case TK.Floor:
-                    if (carry != null && carry.Kind == "furniture" && kind == ActKind.Tap) Assemble(t.point);
+                    if (carry != null && carry.Kind == "furniture" && kind == ActKind.Tap && g.build != null) g.build.StartAssemble(carry, t.point);
                     else if (carry == null && kind == ActKind.Hold && mode == "mopspill" && S.player.tool == "mop" && g.cleaning != null)
                     {
                         var sp = g.cleaning.SpillAt(t.point.x, t.point.z);
@@ -1107,7 +1117,7 @@ namespace Supermarket
         /// <summary>The mop in the player's hands (drawn by the overlay camera like a carried box), swept while mopping.</summary>
         void UpdateMopView(float dt)
         {
-            bool show = S.player.tool == "mop" && carry == null && !(g.checkout != null && g.checkout.PlayerAtRegister);
+            bool show = S.player.tool == "mop" && carry == null && !(g.checkout != null && g.checkout.PlayerAtRegister) && !(g.build != null && g.build.Active);
             if (!show)
             {
                 if (mopView != null && mopView.gameObject.activeSelf) mopView.gameObject.SetActive(false);
@@ -1135,7 +1145,7 @@ namespace Supermarket
             mopView.localRotation = Quaternion.LookRotation(Vector3.Cross(Vector3.right, dir), dir);
         }
 
-        // ------------------------------------------------------------------ flat-pack furniture
+        // ------------------------------------------------------------------ furniture placement (BuildMode)
         string AllowedArea(FurnDef def, Vector4 fp)
         {
             float cx = (fp.x + fp.z) / 2, cz = (fp.y + fp.w) / 2;
@@ -1150,27 +1160,22 @@ namespace Supermarket
             return null;
         }
 
-        /// <summary>Where the flat-pack would be assembled (snapped, facing the player) and why it can't be, if so.</summary>
-        string AssembleCheck(FurnDef def, Vector3 point, out Vector3 pos, out float ry)
+        /// <summary>Why a piece of furniture cannot stand at pos / ry (null = it fits). self = the piece being moved.</summary>
+        public string PlaceCheck(FurnDef def, Vector3 pos, float ry, FurnRT self)
         {
-            const float snap = 0.25f;
-            pos = new Vector3(Mathf.Round(point.x / snap) * snap, 0, Mathf.Round(point.z / snap) * snap);
-            // the front of furniture is its local +z: yaw = player yaw turns it towards the player
-            ry = Mathf.Round(g.player.yaw / (Mathf.PI / 2)) * (Mathf.PI / 2);
             var fp = FurnitureSystem.Footprint(def, pos.x, pos.z, ry);
             string area = AllowedArea(def, fp);
             if (area != null) return area;
-            foreach (var f in g.furniture.items.Values)
+            string blocked = Blocked(fp, def.sizeH, self);
+            if (blocked != null) return blocked;
+            // a checkout needs standing room behind the register for the cashier
+            if (def.id == "checkout")
             {
-                if (f.hidden) continue;
-                var o = FurnitureSystem.Footprint(f.def, f.s.x, f.s.z, f.s.ry);
-                if (fp.z - 0.02f > o.x && fp.x + 0.02f < o.z && fp.w - 0.02f > o.y && fp.y + 0.02f < o.w) return "Blocked by the " + f.def.name.ToLowerInvariant();
+                var back = CashierArea(pos.x, pos.z, ry);
+                bool Sales(float x, float z) => g.store.AreaAt(x, z) == "sales";
+                bool inside = Sales(back.x, back.y) && Sales(back.z, back.y) && Sales(back.x, back.w) && Sales(back.z, back.w);
+                if (!inside || Blocked(back, 1.2f, self) != null) return "Leave room behind the register for the cashier";
             }
-            // walls and pillars
-            var center = WS.U((fp.x + fp.z) / 2, Data.layout.FLOOR_Y + 0.1f + Mathf.Max(0.1f, def.sizeH) / 2, (fp.y + fp.w) / 2);
-            var half = new Vector3((fp.z - fp.x) / 2 - 0.02f, Mathf.Max(0.1f, def.sizeH) / 2, (fp.w - fp.y) / 2 - 0.02f);
-            int n = Physics.OverlapBoxNonAlloc(center, half, overlaps, Quaternion.identity, ~(1 << BoxSystem.HELD_LAYER), QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < n; i++) if (g.store.IsWall(overlaps[i])) return "Blocked by a wall";
             // doorways stay free
             foreach (var d in Data.layout.doors)
             {
@@ -1191,22 +1196,35 @@ namespace Supermarket
             return null;
         }
 
-        void Assemble(Vector3 point)
+        /// <summary>Other furniture or a wall inside the footprint (web x0, z0, x1, z1)?</summary>
+        string Blocked(Vector4 fp, float height, FurnRT self)
         {
-            if (carry == null || carry.Kind != "furniture" || !Data.furnMap.TryGetValue(carry.s.furn ?? "", out var def)) return;
-            string why = AssembleCheck(def, point, out var pos, out var ry);
-            if (why != null)
+            foreach (var f in g.furniture.items.Values)
             {
-                Toasts.Show(why, ToastKind.Bad);
-                GameAudio.Play("error");
-                return;
+                if (f.hidden || f == self) continue;
+                var o = FurnitureSystem.Footprint(f.def, f.s.x, f.s.z, f.s.ry);
+                if (fp.z - 0.02f > o.x && fp.x + 0.02f < o.z && fp.w - 0.02f > o.y && fp.y + 0.02f < o.w) return "Blocked by the " + f.def.name.ToLowerInvariant();
             }
-            g.AddFurniture(g.NewFurnitureState(def.id, pos.x, pos.z, ry));
-            GameAudio.Play("thud");
-            g.tutorial?.Event("furniture");
-            DestroyCarry();
-            Toasts.Show($"{def.name} assembled!", ToastKind.Good);
-            GainXP(5);
+            // walls and pillars
+            float h = Mathf.Max(0.1f, height);
+            var center = WS.U((fp.x + fp.z) / 2, Data.layout.FLOOR_Y + 0.1f + h / 2, (fp.y + fp.w) / 2);
+            var half = new Vector3((fp.z - fp.x) / 2 - 0.02f, h / 2, (fp.w - fp.y) / 2 - 0.02f);
+            int n = Physics.OverlapBoxNonAlloc(center, half, overlaps, Quaternion.identity, ~(1 << BoxSystem.HELD_LAYER), QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) if (g.store.IsWall(overlaps[i])) return "Blocked by a wall";
+            return null;
+        }
+
+        /// <summary>Where the cashier stands behind a checkout (local x 0.35..1.35, z -1.25..-0.47) as a world box.</summary>
+        static Vector4 CashierArea(float x, float z, float ry)
+        {
+            float c = Mathf.Cos(ry), sn = Mathf.Sin(ry);
+            float x0 = float.MaxValue, z0 = float.MaxValue, x1 = float.MinValue, z1 = float.MinValue;
+            foreach (var l in new[] { new Vector2(0.35f, -1.25f), new Vector2(1.35f, -1.25f), new Vector2(0.35f, -0.47f), new Vector2(1.35f, -0.47f) })
+            {
+                float wx = x + l.x * c + l.y * sn, wz = z - l.x * sn + l.y * c;
+                x0 = Mathf.Min(x0, wx); z0 = Mathf.Min(z0, wz); x1 = Mathf.Max(x1, wx); z1 = Mathf.Max(z1, wz);
+            }
+            return new Vector4(x0, z0, x1, z1);
         }
     }
 }
