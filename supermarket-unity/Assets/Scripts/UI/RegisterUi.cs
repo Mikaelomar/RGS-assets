@@ -55,7 +55,8 @@ namespace Supermarket
             UiKit.Text(new Rect(scr.x + 12 * s, ly + 8 * s, scr.width - 24 * s, 32 * s), Util.Money(c.scannedTotal), 24, TextAnchor.MiddleRight, ScreenInk);
 
             // ---------------------------------------------------------------- LEAVE
-            var leave = new Rect(safe.xMax - 122 * s, safe.y + safe.height * (portrait ? 0.3f : 0.4f), 112 * s, 50 * s);
+            // landscape: top right under the menu button, clear of the card terminal and the cash drawer
+            var leave = new Rect(safe.xMax - 122 * s, portrait ? safe.y + safe.height * 0.3f : safe.y + 60 * s, 112 * s, 50 * s);
             UiKit.Block(leave);
             if (UiKit.Button(leave, g.input.touchMode ? "LEAVE" : "LEAVE (Q)", UiKit.Hex("#e53935"), g.input.touchMode ? 18 : 15))
             {

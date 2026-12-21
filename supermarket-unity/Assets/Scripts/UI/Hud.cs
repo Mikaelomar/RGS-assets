@@ -47,6 +47,8 @@ namespace Supermarket
         bool newTutorial = true;
         // the task card (Mike + the tutorial step or a tip): folded away by tapping Mike
         bool hintCollapsed, hintBadge;
+        // at the register the task card is folded into Mike unless the player opens it there (it would hide the belt)
+        bool registerCardOpen;
         string hintKey = "";
         Rect cardRect;
         // the daily missions window
@@ -455,17 +457,22 @@ namespace Supermarket
                 hintKey = "";
                 return new Rect();
             }
+            // at the register the line at the bottom of the screen says what to do, so Mike folds away from the belt
+            bool atRegister = AtRegister;
+            if (!atRegister) registerCardOpen = false;
+            bool collapsed = atRegister ? !registerCardOpen : hintCollapsed;
             string key = t.icon + t.text;
             if (key != hintKey)
             {
-                if (hintCollapsed) hintBadge = true;
+                if (collapsed) hintBadge = true;
                 hintKey = key;
             }
+            if (!collapsed) hintBadge = false;
             string text = Emoji.Strip(Emoji.Parse(t.text)).Trim();
             bool prog = !string.IsNullOrEmpty(t.progress);
             float av = 58 * s, gapA = 8 * s;
             float bh = 0, bw = 0, ic = 28 * s, pad = 12 * s, gap = 10 * s, textW = 0;
-            if (!hintCollapsed)
+            if (!collapsed)
             {
                 float bubbleMax = maxW - av - gapA;
                 textW = Mathf.Min(bubbleMax - ic - gap - pad * 2, UiKit.TextWidth(text, 15) + 4 * s);
@@ -477,7 +484,7 @@ namespace Supermarket
             // Mike stays at the top; a short bubble is centred on him, a tall one hangs down from his top
             var avatar = new Rect(alignLeft ? x : x - av, y, av, av);
             Rect card = avatar;
-            if (!hintCollapsed)
+            if (!collapsed)
             {
                 var bubble = new Rect(alignLeft ? avatar.xMax + gapA : avatar.x - gapA - bw, y + Mathf.Max(0, (av - bh) / 2), bw, bh);
                 UiKit.Panel(bubble, new Color(24 / 255f, 40 / 255f, 54 / 255f, 0.92f), 10);
@@ -497,7 +504,7 @@ namespace Supermarket
             var inner = new Rect(avatar.x + 3 * s, avatar.y + 3 * s, av - 6 * s, av - 6 * s);
             UiKit.Circle(inner.center, inner.width / 2, UiKit.Hex("#4a90d9"));
             UiKit.Picture(inner, Avatar.Mike, inner.width / 2);
-            if (hintCollapsed && hintBadge)
+            if (collapsed && hintBadge)
             {
                 float bob = Mathf.Abs(Mathf.Sin(Time.unscaledTime * Mathf.PI)) * 4 * s;
                 var b = new Vector2(avatar.xMax - 4 * s, avatar.y + 4 * s - bob);
@@ -510,9 +517,13 @@ namespace Supermarket
             {
                 GameAudio.Play("click");
                 UiKit.ConsumeTaps();
-                hintCollapsed = !hintCollapsed;
                 hintBadge = false;
-                try { PlayerPrefs.SetInt("sm_hint_collapsed", hintCollapsed ? 1 : 0); } catch { }
+                if (atRegister) registerCardOpen = !registerCardOpen;
+                else
+                {
+                    hintCollapsed = !hintCollapsed;
+                    try { PlayerPrefs.SetInt("sm_hint_collapsed", hintCollapsed ? 1 : 0); } catch { }
+                }
             }
             return card;
         }

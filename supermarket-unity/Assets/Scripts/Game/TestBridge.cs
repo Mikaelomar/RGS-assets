@@ -125,6 +125,41 @@ namespace Supermarket
                     g.NewGame("SuperMart", !(a.Length > 1 && a[1] == "notut"));
                     Log("new game");
                     break;
+                case "expandall":
+                    // every block of plots and every back room, as if they had been bought and built
+                    foreach (var e in Data.layout.expansions)
+                        foreach (var p in e.plots)
+                            if (!S.plots.Contains(p.x + "," + p.y)) S.plots.Add(p.x + "," + p.y);
+                    foreach (var r in Data.layout.rooms)
+                        if (!S.rooms.Contains(r.id)) S.rooms.Add(r.id);
+                    S.raw.Set("construction", JNode.NullNode);
+                    g.expansion.RebuildStore();
+                    Log("expanded: " + S.plots.Count + " plots, " + S.rooms.Count + " rooms, " + Data.layout.TierName(S.plots.Count));
+                    break;
+                case "upgrades":
+                    foreach (var u in Data.upgrades.Items)
+                    {
+                        string id = u["id"].S();
+                        if (string.IsNullOrEmpty(id) || S.upgrades.Contains(id)) continue;
+                        S.upgrades.Add(id);
+                        g.OnUpgradeBought(id);
+                    }
+                    Log("upgrades " + string.Join(",", S.upgrades));
+                    break;
+                case "hire":
+                {
+                    // hire n people for a job (they are paid the usual fee)
+                    int n = a.Length > 2 ? int.Parse(a[2]) : 1, hired = 0;
+                    for (int i = 0; i < n; i++)
+                    {
+                        var c = g.staff.MakeCandidate(a[1]);
+                        if (c == null) break;
+                        g.staff.candidates.Add(c);
+                        if (g.staff.Hire(c)) hired++;
+                    }
+                    Log("hired " + hired + " " + a[1] + ", staff " + g.staff.list.Count);
+                    break;
+                }
                 case "mark": Log("---- " + string.Join(" ", a, 1, a.Length - 1)); break;
                 default: Log("unknown command " + a[0]); break;
             }

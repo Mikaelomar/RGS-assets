@@ -2,6 +2,7 @@
 // (city, store, furniture, shelves, boxes), the player, the HUD and the people, and runs the economy, the clock,
 // the day cycle, deliveries, the player's interactions, the manager app and the autosave (port of game/Game.ts).
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -63,6 +64,9 @@ namespace Supermarket
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
+            // the game is in English: numbers keep a decimal point whatever the phone's language ("2.4 / 5", not "2,4")
+            CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+            CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
             if (I != null) return;
             if (Object.FindFirstObjectByType<GameRoot>() != null) return;
             new GameObject("Supermarket").AddComponent<GameRoot>();
