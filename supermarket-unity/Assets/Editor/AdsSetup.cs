@@ -49,12 +49,55 @@ namespace Supermarket.EditorTools
             return File.Exists(manifest) && File.ReadAllText(manifest).Contains("\"" + EdmName + "\"");
         }
 
-        /// <summary>App IDs and the define, when the plugin is there (before a build).</summary>
+        /// <summary>Platforms of the plugin's assemblies, app IDs and the define, when the plugin is there (before a build).</summary>
         public static void EnsureConfigured()
         {
             if (!PluginPresent) return;
+            FixPluginPlatforms();
             ConfigureAppIds(false);
             SetDefine(true);
+        }
+
+        // Each platform takes only its own ads assembly. The plugin's .meta files store this in a format that Unity 6.6
+        // no longer reads ("PluginImporter object at version 1, below the supported minimum"), so it is set here again.
+        static readonly string[] AndroidOnly = { "GoogleMobileAds.Android.dll", "GoogleMobileAds.Ump.Android.dll" };
+        static readonly string[] IosOnly = { "GoogleMobileAds.iOS.dll", "GoogleMobileAds.Ump.iOS.dll" };
+        static readonly string[] EditorOnly = { "GoogleMobileAds.Unity.dll", "GoogleMobileAds.Ump.Unity.dll" }; // placeholder ads
+        static readonly BuildTarget[] OtherTargets =
+        {
+            BuildTarget.StandaloneWindows, BuildTarget.StandaloneWindows64, BuildTarget.StandaloneOSX,
+            BuildTarget.StandaloneLinux64, BuildTarget.WebGL,
+        };
+
+        /// <summary>Android, iOS and the editor each get only their own Google Mobile Ads assembly.</summary>
+        public static void FixPluginPlatforms()
+        {
+            int count = 0;
+            foreach (var file in AndroidOnly) if (SetPlatforms(file, true, false, false)) count++;
+            foreach (var file in IosOnly) if (SetPlatforms(file, false, true, false)) count++;
+            foreach (var file in EditorOnly) if (SetPlatforms(file, false, false, true)) count++;
+            if (count > 0) Debug.Log("Supermarket: set the platforms of " + count + " Google Mobile Ads assemblies.");
+        }
+
+        static bool SetPlatforms(string file, bool android, bool ios, bool editor)
+        {
+            string path = "Assets/GoogleMobileAds/" + file;
+            var importer = AssetImporter.GetAtPath(path) as PluginImporter;
+            if (importer == null) return false;
+            string meta = File.Exists(path + ".meta") ? File.ReadAllText(path + ".meta") : "";
+            int at = meta.IndexOf("PluginImporter:", StringComparison.Ordinal);
+            bool oldFormat = at >= 0 && meta.Substring(at, Math.Min(120, meta.Length - at)).Contains("serializedVersion: 1");
+            if (!oldFormat && !importer.GetCompatibleWithAnyPlatform() && importer.GetCompatibleWithEditor() == editor &&
+                importer.GetCompatibleWithPlatform(BuildTarget.Android) == android &&
+                importer.GetCompatibleWithPlatform(BuildTarget.iOS) == ios)
+                return false;
+            importer.SetCompatibleWithAnyPlatform(false);
+            importer.SetCompatibleWithEditor(editor);
+            importer.SetCompatibleWithPlatform(BuildTarget.Android, android);
+            importer.SetCompatibleWithPlatform(BuildTarget.iOS, ios);
+            foreach (var target in OtherTargets) importer.SetCompatibleWithPlatform(target, false);
+            importer.SaveAndReimport();
+            return true;
         }
 
         static Type FindType(string fullName)
@@ -93,6 +136,7 @@ namespace Supermarket.EditorTools
                 else if (verbose) Debug.LogWarning("Supermarket: the Google Mobile Ads plugin is missing and " + PACKAGE + " was not found.");
                 return;
             }
+            FixPluginPlatforms();
             ConfigureAppIds(verbose);
             SetDefine(true);
             if (verbose) Debug.Log("Supermarket: ads are set up (" + DEFINE + " is on for Android and iOS).");

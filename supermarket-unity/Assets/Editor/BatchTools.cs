@@ -22,6 +22,7 @@ namespace Supermarket.EditorTools
         {
             ProjectSetup.Run();
             if (!AdsSetup.EdmDeclared()) AddPackage(AdsSetup.EdmName + "@" + AdsSetup.EdmVersion);
+            if (AdsSetup.PluginFilesPresent) AdsSetup.FixPluginPlatforms();
             AssetDatabase.SaveAssets();
             // the ads define is turned on by the build once the plugin has compiled (AdsSetup.EnsureConfigured)
             if (!AdsSetup.PluginPresent && !AdsSetup.PluginFilesPresent)
