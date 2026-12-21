@@ -79,7 +79,8 @@ namespace Supermarket
                     if (verts > 65535) m.indexFormat = IndexFormat.UInt32;
                     m.CombineMeshes(g.parts.ToArray(), true, false);
                 }
-                if (g.mat.GetTexture("_BumpMap") != null && m.tangents.Length == 0) m.RecalculateTangents();
+                // Additive glow materials have no normal map slot: asking for it logs an error.
+                if (g.mat.HasProperty("_BumpMap") && g.mat.GetTexture("_BumpMap") != null && m.tangents.Length == 0) m.RecalculateTangents();
                 go.AddComponent<MeshFilter>().sharedMesh = m;
                 var r = go.AddComponent<MeshRenderer>();
                 r.sharedMaterial = g.mat;
