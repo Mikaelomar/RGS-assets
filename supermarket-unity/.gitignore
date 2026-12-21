@@ -43,3 +43,6 @@ keystore.properties
 /Keystore/
 *.jks
 *.p12
+
+# Python caches of the tools
+__pycache__/
