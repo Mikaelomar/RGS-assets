@@ -41,7 +41,7 @@ namespace Supermarket
         /// <summary>Extra full-screen UI drawn by other systems (phone app...): returns true while it stays open.</summary>
         public Func<bool> overlay;
 
-        enum Menu { None, Main, Save, Load, NewGame, Settings }
+        enum Menu { None, Main, Save, Load, NewGame, Settings, Help, Credits }
         Menu menu = Menu.None;
         string newName = "SuperMart";
         bool newTutorial = true;
@@ -55,6 +55,9 @@ namespace Supermarket
         TouchScreenKeyboard keyboard;
         List<SaveMeta> saves;
         float menuScroll;
+        // frames per second (settings: SHOW FPS)
+        float fpsT, fpsShown;
+        int fpsFrames;
 
         static readonly Color DayRed = UiKit.Hex("#e32b2b"), XpBlue = UiKit.Hex("#2aa8ff");
 
@@ -84,6 +87,14 @@ namespace Supermarket
             if (g == null || g.state == null) return;
             hintTimer -= Time.deltaTime;
             tappedActions.Clear();
+            fpsFrames++;
+            fpsT += Time.unscaledDeltaTime;
+            if (fpsT >= 0.5f)
+            {
+                fpsShown = fpsFrames / fpsT;
+                fpsFrames = 0;
+                fpsT = 0;
+            }
             // Esc frees the mouse (GameInput) and opens or closes the menu; Tab opens the manager app
             // (at the register Esc leaves the register instead, see CheckoutSystem)
             if (AtRegister) { }
@@ -255,6 +266,13 @@ namespace Supermarket
             if (overlay != null && !overlay()) overlay = null;
             if (menu != Menu.None) DrawMenu(safe);
             if (Dialogs.Open) DrawDialog(Dialogs.Current, safe);
+            if (g.settings != null && g.settings.showFps)
+            {
+                string fps = Mathf.RoundToInt(fpsShown) + " FPS · " + GraphicsQuality.Level.ToUpperInvariant();
+                var fr = new Rect(safe.center.x - 70 * s, safe.yMax - 30 * s, 140 * s, 24 * s);
+                UiKit.Panel(fr, new Color(0, 0, 0, 0.45f), 12, false);
+                UiKit.Text(fr, fps, 13, TextAnchor.MiddleCenter, fpsShown < 30 ? UiKit.Hex("#ff8a80") : Color.white, false, false, UiKit.body);
+            }
             DrawToasts(safe, moneyRect.yMax + 12 * s);
             if (Ads.CountdownLeft > 0)
             {
@@ -370,7 +388,11 @@ namespace Supermarket
                         var r = new Rect(x, safe.yMax - 190 * s - row * (bh + 10 * s), bw, bh);
                         UiKit.Block(r);
                         actionRects[a.id] = r;
-                        if (UiKit.Button(r, a.label, a.color, 17, a.enabled, sound: null)) tappedActions.Add(a.id);
+                        if (UiKit.Button(r, a.label, a.color, 17, a.enabled, sound: null))
+                        {
+                            tappedActions.Add(a.id);
+                            Haptics.Play("light");
+                        }
                     }
                 }
                 else
@@ -828,11 +850,12 @@ namespace Supermarket
         void DrawMenu(Rect safe)
         {
             UiKit.Backdrop(0.6f);
-            float w = Mathf.Min(460 * s, safe.width - 24 * s);
             float bh = 52 * s, gap = 10 * s, pad = 18 * s;
             var items = new List<(string label, Color color, Action act, bool enabled)>();
             string title = "MENU";
             string sub = null;
+            // help and credits: rows of text (an icon and a paragraph) above the buttons
+            List<(string icon, string text)> info = null;
             switch (menu)
             {
                 case Menu.Main:
@@ -841,6 +864,7 @@ namespace Supermarket
                     items.Add(("SAVE GAME", UiKit.Blue, () => { saves = SaveSystem.List(); menu = Menu.Save; }, true));
                     items.Add(("LOAD GAME", UiKit.Blue, () => { saves = SaveSystem.List(); menu = Menu.Load; }, true));
                     items.Add(("SETTINGS", UiKit.Grey, () => menu = Menu.Settings, true));
+                    items.Add(("HOW TO PLAY", UiKit.Grey, () => menu = Menu.Help, true));
                     if (g.tutorial != null && g.tutorial.Active)
                         items.Add(("SKIP TUTORIAL", UiKit.Orange, () =>
                         {
@@ -853,6 +877,7 @@ namespace Supermarket
                         }, true));
                     if (Ads.PrivacyOptionsRequired) items.Add(("PRIVACY SETTINGS", UiKit.Grey, () => { menu = Menu.None; Ads.ShowPrivacyOptions(); }, true));
                     items.Add(("NEW GAME", UiKit.Orange, () => { newName = "SuperMart"; menu = Menu.NewGame; }, true));
+                    items.Add(("CREDITS", UiKit.Grey, () => menu = Menu.Credits, true));
                     break;
                 case Menu.Save:
                     title = "SAVE GAME";
@@ -882,31 +907,56 @@ namespace Supermarket
                     break;
                 case Menu.Settings:
                     title = "SETTINGS";
+                    sub = "Tap a setting to change it";
                     var st = g.settings;
-                    items.Add(($"LOOK SPEED: {st.sensitivity:0.0}  (tap to change)", UiKit.Blue, () =>
+                    string q = st.quality == "auto" ? "AUTO (" + GraphicsQuality.Level.ToUpperInvariant() + ")" : st.quality.ToUpperInvariant();
+                    items.Add(($"GRAPHICS: {q}", UiKit.Blue, () =>
+                    {
+                        st.quality = st.quality == "auto" ? "low" : st.quality == "low" ? "medium" : st.quality == "medium" ? "high" : "auto";
+                        g.ApplySettings();
+                        Toasts.Show(st.quality == "auto" ? "AUTO adjusts the resolution and shadows to keep the game smooth" : $"Graphics: {st.quality.ToUpperInvariant()}", ToastKind.Info, 2.5f, "⚙");
+                    }, true));
+                    items.Add(($"LOOK SPEED: {st.sensitivity:0.0}", UiKit.Blue, () =>
                     {
                         st.sensitivity = st.sensitivity >= 2.4f ? 0.4f : Mathf.Round((st.sensitivity + 0.2f) * 10) / 10;
-                        input.sensitivity = st.sensitivity;
-                        SaveSystem.SaveSettings(st);
+                        g.ApplySettings();
                     }, true));
-                    items.Add(($"FIELD OF VIEW: {st.fov:0}  (tap to change)", UiKit.Blue, () =>
+                    items.Add(($"INVERT LOOK UP/DOWN: {OnOff(st.invertY)}", UiKit.Blue, () => { st.invertY = !st.invertY; g.ApplySettings(); }, true));
+                    items.Add(($"FIELD OF VIEW: {st.fov:0}", UiKit.Blue, () =>
                     {
                         st.fov = st.fov >= 90 ? 60 : st.fov + 5;
-                        g.player.cam.fieldOfView = st.fov;
-                        SaveSystem.SaveSettings(st);
+                        g.ApplySettings();
                     }, true));
-                    items.Add(($"SOUND EFFECTS: {Mathf.RoundToInt(st.sfx * 100)}%  (tap to change)", UiKit.Blue, () =>
+                    items.Add(($"HEAD BOB: {OnOff(st.headBob)}", UiKit.Blue, () => { st.headBob = !st.headBob; g.ApplySettings(); }, true));
+                    items.Add(($"SOUND EFFECTS: {Mathf.RoundToInt(st.sfx * 100)}%", UiKit.Blue, () =>
                     {
                         st.sfx = st.sfx >= 0.99f ? 0 : Mathf.Min(1, Mathf.Round((st.sfx + 0.2f) * 5) / 5);
-                        GameAudio.SetVolumes(st.sfx, st.music);
-                        SaveSystem.SaveSettings(st);
+                        g.ApplySettings();
                     }, true));
-                    items.Add(($"MUSIC: {Mathf.RoundToInt(st.music * 100)}%  (tap to change)", UiKit.Blue, () =>
+                    items.Add(($"MUSIC: {Mathf.RoundToInt(st.music * 100)}%", UiKit.Blue, () =>
                     {
                         st.music = st.music >= 0.99f ? 0 : Mathf.Min(1, Mathf.Round((st.music + 0.2f) * 5) / 5);
-                        GameAudio.SetVolumes(st.sfx, st.music);
-                        SaveSystem.SaveSettings(st);
+                        g.ApplySettings();
                     }, true));
+                    if (Application.isMobilePlatform)
+                        items.Add(($"VIBRATION: {OnOff(st.vibration)}", UiKit.Blue, () =>
+                        {
+                            st.vibration = !st.vibration;
+                            g.ApplySettings();
+                            Haptics.Play("medium");
+                        }, true));
+                    items.Add(($"SEASONAL EVENTS: {OnOff(st.seasonal)}", UiKit.Blue, () => { st.seasonal = !st.seasonal; g.ApplySettings(); }, true));
+                    items.Add(($"SHOW FPS: {OnOff(st.showFps)}", UiKit.Blue, () => { st.showFps = !st.showFps; g.ApplySettings(); }, true));
+                    items.Add(("BACK", UiKit.Grey, () => menu = Menu.Main, true));
+                    break;
+                case Menu.Help:
+                    title = "HOW TO PLAY";
+                    info = HelpRows();
+                    items.Add(("BACK", UiKit.Grey, () => menu = Menu.Main, true));
+                    break;
+                case Menu.Credits:
+                    title = "CREDITS";
+                    info = CreditRows;
                     items.Add(("BACK", UiKit.Grey, () => menu = Menu.Main, true));
                     break;
                 case Menu.NewGame:
@@ -924,8 +974,24 @@ namespace Supermarket
                     items.Add(("BACK", UiKit.Grey, () => menu = Menu.Main, true));
                     break;
             }
+            float w = Mathf.Min((info != null ? 620 : 460) * s, safe.width - 24 * s);
             float headH = 58 * s + (sub != null ? 30 * s : 0);
-            float listH = items.Count * (bh + gap);
+            // the info rows: an icon column (none for the credits) and wrapped text
+            float innerW = w - pad * 2;
+            float iconW = 34 * s, rowGap = 12 * s;
+            float infoH = 0;
+            var infoHeights = info != null ? new float[info.Count] : null;
+            if (info != null)
+            {
+                for (int i = 0; i < info.Count; i++)
+                {
+                    float tw = innerW - (info[i].icon != null ? iconW + 10 * s : 0);
+                    infoHeights[i] = Mathf.Max(info[i].icon != null ? iconW : 0, UiKit.TextHeight(info[i].text, 16, tw, UiKit.body));
+                    infoH += infoHeights[i] + rowGap;
+                }
+                infoH += 6 * s;
+            }
+            float listH = infoH + items.Count * (bh + gap);
             float maxH = safe.height - 24 * s;
             float visH = Mathf.Min(listH, maxH - headH - pad * 2);
             var box = new Rect(safe.center.x - w / 2, safe.center.y - (headH + visH + pad * 2) / 2, w, headH + visH + pad * 2);
@@ -936,6 +1002,22 @@ namespace Supermarket
             UiKit.BeginScroll(area, ref menuScroll, listH);
             float y = 0;
             Action chosen = null;
+            if (info != null)
+            {
+                for (int i = 0; i < info.Count; i++)
+                {
+                    var (icon, text) = info[i];
+                    float rh = infoHeights[i];
+                    if (icon != null)
+                    {
+                        Emoji.Icon(new Rect(0, y + 1 * s, iconW, iconW), Emoji.TileOf(icon));
+                        UiKit.Text(new Rect(iconW + 10 * s, y, area.width - iconW - 10 * s, rh), text, 16, TextAnchor.UpperLeft, UiKit.Ink, false, true, UiKit.body);
+                    }
+                    else UiKit.Text(new Rect(0, y, area.width, rh), text, 16, TextAnchor.UpperCenter, UiKit.Ink, false, true, UiKit.body);
+                    y += rh + rowGap;
+                }
+                y += 6 * s;
+            }
             foreach (var it in items)
             {
                 if (UiKit.Button(new Rect(0, y, area.width, bh), it.label, it.color, it.label.Length > 26 ? 14 : 18, it.enabled)) chosen = it.act;
@@ -944,5 +1026,34 @@ namespace Supermarket
             UiKit.EndScroll();
             if (chosen != null) { menuScroll = 0; chosen(); }
         }
+
+        static string OnOff(bool on) => on ? "ON" : "OFF";
+
+        /// <summary>The HOW TO PLAY page (web Menus.help), with the controls of this device.</summary>
+        List<(string icon, string text)> HelpRows() => new List<(string icon, string text)>
+        {
+            ("🕹", input.touchMode
+                ? "Drag on the left side of the screen to walk and on the right side to look around. RUN switches running on and off."
+                : "WASD walks, Shift runs and the mouse looks around. E = use, F = second action, Q = drop, T = mop, B = build mode, Tab = manager app, Esc = menu."),
+            ("✋", "Look at things and use the action buttons. Hold them to fill shelves quickly, mop, repair and clean."),
+            ("📦", "Order products in the APP or on the computer. A truck drops the boxes at the yellow delivery spot. Carry them inside and stock the shelves, or store them on the warehouse racks."),
+            ("🏷", "Look at a shelf to see its price and tap Price to change it. Too expensive and customers walk away. Sales bring more shoppers."),
+            ("🔓", "Tap the CLOSED sign at the top left (or the sign at the entrance) to open the store. Serve customers at the checkout: scan the items, then take card or cash. Exact change earns tips!"),
+            ("🧹", "Keep it clean: mop spills and dirty floors, empty the trash bins, clean the restrooms and the fridge glass."),
+            ("🧊", "Coolers need power. Broken fridges warm up and food spoils. Repair them fast or hire a technician."),
+            ("👥", "From level 5 you can hire cashiers, stockers, cleaners and more. They need breaks, so build a break room!"),
+            ("🏗", "The build button next to APP moves, turns and sells furniture. Expand the store and unlock rooms as you level up, all the way to level 500."),
+            ("🚜", "Bigger deliveries come on pallets. Move them with the Pallet Jack or drive a forklift (Upgrades in the APP)."),
+            ("🌙", "Close at night, finish your work, then tap END DAY. Pay your bills and don't go bankrupt!"),
+        };
+
+        static readonly List<(string icon, string text)> CreditRows = new List<(string icon, string text)>
+        {
+            (null, "Supermarket Life\nby Supermarket Life Games"),
+            (null, "Game design, code, 3D models of the store and the town, textures, music and sounds made for this game."),
+            (null, "People and their motion-captured animations: Microsoft Rocketbox Avatar Library (MIT License)."),
+            (null, "Emoji icons: Noto Color Emoji (Apache License 2.0). Fonts: Lilita One and Nunito (SIL Open Font License)."),
+            (null, "Made with Unity. All brands and products in the game are fictional."),
+        };
     }
 }

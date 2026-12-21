@@ -60,7 +60,7 @@ namespace Supermarket
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.sun = sun;
-            QualitySettings.shadowDistance = 40;
+            // the shadow distance comes with the graphics quality (GraphicsQuality)
         }
 
         public void RegisterOutdoor(Material m)

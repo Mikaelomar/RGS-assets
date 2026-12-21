@@ -822,6 +822,7 @@ namespace Supermarket
             carry.s.count -= n;
             g.boxes.RefreshContents(carry);
             GameAudio.Play("pop", r.slot.centerWeb, 0.8f);
+            Haptics.Play("light");
             GainXP(0.25f);
             g.tutorial?.Event("stock", p.id);
             g.missions?.Bump("restock", n);
@@ -1052,6 +1053,7 @@ namespace Supermarket
             S.player.carry = b.s.uid;
             if (silent) return;
             GameAudio.Play("pickup");
+            Haptics.Play("light");
             if (b.def != null) g.tutorial?.Event("pickup", b.def.id);
         }
 

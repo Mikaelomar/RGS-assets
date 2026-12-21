@@ -85,6 +85,11 @@ namespace Supermarket
             if (!Data.loaded) { enabled = false; return; }
             DisableSceneDefaults();
             settings = SaveSystem.LoadSettings();
+            // before the store is built (the Christmas decorations) and the first frame is drawn
+            Season.enabled = settings.seasonal;
+            Haptics.enabled = settings.vibration;
+            GraphicsQuality.Set(settings.quality);
+            GraphicsQuality.Dropped += OnQualityDropped;
             GameAudio.Init(transform, settings.sfx, settings.music);
             GameAudio.Music(true);
 
@@ -122,8 +127,10 @@ namespace Supermarket
 
             input = gameObject.AddComponent<GameInput>();
             input.sensitivity = settings.sensitivity;
+            input.invertY = settings.invertY;
             player = PlayerController.Create(transform, input, state.player);
             player.cam.fieldOfView = settings.fov;
+            player.headBob = settings.headBob;
             hud = gameObject.AddComponent<Hud>();
             hud.Init(this, input);
             app = new PhoneApp(this);
@@ -206,6 +213,9 @@ namespace Supermarket
         void Update()
         {
             if (state == null) return;
+            // frame-rate watch for the AUTO graphics quality (not while an ad covers the game)
+            if (Ads.Busy) GraphicsQuality.ResetMeasure();
+            else GraphicsQuality.Tick(Time.unscaledDeltaTime);
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             Ads.Tick(dt);
             Toasts.Tick(dt);
@@ -698,6 +708,36 @@ namespace Supermarket
         void OnApplicationPause(bool paused)
         {
             if (paused && state != null && player != null) Save("auto", true);
+            if (!paused) GraphicsQuality.ResetMeasure();
+        }
+
+        void OnDestroy()
+        {
+            GraphicsQuality.Dropped -= OnQualityDropped;
+        }
+
+        void OnQualityDropped(string level) =>
+            Toasts.Show($"Graphics lowered to {level.ToUpperInvariant()} for smoother play", ToastKind.Info, 3, "⚙");
+
+        /// <summary>Applies the settings after a change in the menu (and saves them).</summary>
+        public void ApplySettings()
+        {
+            var st = settings;
+            input.sensitivity = st.sensitivity;
+            input.invertY = st.invertY;
+            player.cam.fieldOfView = st.fov;
+            player.headBob = st.headBob;
+            GameAudio.SetVolumes(st.sfx, st.music);
+            Haptics.enabled = st.vibration;
+            if (GraphicsQuality.Setting != st.quality) GraphicsQuality.Set(st.quality);
+            if (Season.enabled != st.seasonal)
+            {
+                // Christmas on/off: the decorations come and go with the store, the winter street with CheckSeason
+                Season.enabled = st.seasonal;
+                expansion?.RebuildStore();
+                seasonT = 0;
+            }
+            SaveSystem.SaveSettings(st);
         }
 
         void OnApplicationQuit()

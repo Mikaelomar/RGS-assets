@@ -614,6 +614,7 @@ namespace Supermarket
             c.lines.Add(new ReceiptLine { name = name, price = it.price });
             c.scannedTotal = Util.R2(c.scannedTotal + it.price);
             GameAudio.Play("beep", Center(c), 0.8f);
+            if (active == c) Haptics.Play("light");
         }
 
         void AnimateBelt(float dt)
@@ -921,6 +922,7 @@ namespace Supermarket
                 {
                     posState = 2;
                     GameAudio.Play("approved");
+                    Haptics.Play("medium");
                 }
                 else if (posState == 2 && chargeT >= 1.3f)
                 {

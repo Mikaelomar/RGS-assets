@@ -36,6 +36,15 @@ namespace Supermarket
             if (gi.touchMode && Screen.height > Screen.width) s = Screen.width / 390f;
             s = Mathf.Clamp(s, 0.75f, 6f);
             var sa = Screen.safeArea;
+            // the safe area should come in the game's pixels; when it comes in the screen's own pixels while the game
+            // renders below them (GraphicsQuality), scale it down
+            if (sa.xMax > Screen.width + 2 || sa.yMax > Screen.height + 2)
+            {
+                float k = GraphicsQuality.ResScale;
+                sa = new Rect(sa.x * k, sa.y * k, sa.width * k, sa.height * k);
+            }
+            sa = Rect.MinMaxRect(Mathf.Max(0, sa.xMin), Mathf.Max(0, sa.yMin), Mathf.Min(Screen.width, sa.xMax), Mathf.Min(Screen.height, sa.yMax));
+            if (sa.width < Screen.width * 0.5f || sa.height < Screen.height * 0.5f) sa = new Rect(0, 0, Screen.width, Screen.height);
             safe = new Rect(sa.x, Screen.height - (sa.y + sa.height), sa.width, sa.height);
             if (display == null) display = Mats.GetFont("LilitaOne");
             if (body == null) body = Mats.GetFont("Nunito-ExtraBold");

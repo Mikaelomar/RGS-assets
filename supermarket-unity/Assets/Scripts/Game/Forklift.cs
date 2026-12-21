@@ -299,6 +299,7 @@ namespace Supermarket
                 {
                     lowering = true;
                     GameAudio.Play("drawer", Local(0, FORK_Z), 0.6f);
+                    Haptics.Play("light");
                 }
                 return;
             }
@@ -338,6 +339,7 @@ namespace Supermarket
             load = g.pallets.Pick(best);
             lowering = false;
             GameAudio.Play("drawer", fork, 0.7f);
+            Haptics.Play("medium");
             g.tutorial?.Event("forklift");
         }
 

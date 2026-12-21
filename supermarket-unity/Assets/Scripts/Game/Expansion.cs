@@ -70,6 +70,7 @@ namespace Supermarket
                     S.raw.Set("construction", JNode.Obj().Set("index", JNode.Of(index)).Set("doneDay", JNode.Of(doneDay)).Set("doneMin", JNode.Of(doneMin)));
                     RebuildStore();
                     GameAudio.Play("unlock");
+                    Haptics.Play("heavy");
                     Toasts.Show($"Builders are on it! The expansion is ready {ReadyText()} (or when the day ends).", ToastKind.Good, 5, "🏗️");
                     started?.Invoke();
                     Ads.Break("expansion");
@@ -146,6 +147,7 @@ namespace Supermarket
                 if (id == "office" && !S.rooms.Contains("corridor")) S.rooms.Add("corridor");
                 RebuildStore();
                 GameAudio.Play("unlock");
+                Haptics.Play("medium");
                 Toasts.Show($"{r.name} unlocked!", ToastKind.Good, 3, "🔓");
                 g.eco.AddXP(15);
                 unlocked?.Invoke();

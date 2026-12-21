@@ -16,6 +16,8 @@ namespace Supermarket
         public bool runToggle;
         public bool enabledMove = true;
         public float sensitivity = 1;
+        /// <summary>Settings: dragging (or moving the mouse) up looks down.</summary>
+        public bool invertY;
         public bool touchMode;
 
         // joystick state for the HUD
@@ -57,8 +59,9 @@ namespace Supermarket
         bool axisOk = true;
         Vector3 lastMouse;
 
-        /// <summary>Points per CSS pixel of the web version (phones ~3).</summary>
-        public static float Dpr => Mathf.Max(1f, (Screen.dpi > 0 ? Screen.dpi : 160f) / 160f);
+        /// <summary>Screen pixels per CSS pixel of the web version (phones ~3; less while the game renders below the
+        /// screen's own resolution, see GraphicsQuality).</summary>
+        public static float Dpr => Mathf.Max(1f, (Screen.dpi > 0 ? Screen.dpi : 160f) / 160f) * GraphicsQuality.ResScale;
 
         public bool Running => keyboardRun || runToggle;
 
@@ -283,6 +286,7 @@ namespace Supermarket
                         break;
                 }
             }
+            if (invertY) look.y = -look.y;
             if (modal || capture)
             {
                 // a dialog opened while walking (or the player stepped behind a register): let go of the stick and the look finger

@@ -21,6 +21,8 @@ namespace Supermarket
         /// <summary>Sitting in a vehicle (the forklift): it moves the body, the player only looks around.</summary>
         public bool seated;
         public bool moving;
+        /// <summary>Settings: the camera bobs and sways while walking (off for players who get motion sick).</summary>
+        public bool headBob = true;
         Vector3 vel;
         float vy, bobPhase;
         int lastStep;
@@ -144,15 +146,16 @@ namespace Supermarket
 
         void ApplyCamera(float dt)
         {
-            float bob = Mathf.Sin(bobPhase * 2) * 0.03f * (moving ? 1f : 0.3f);
+            float k = headBob ? 1 : 0;
+            float bob = Mathf.Sin(bobPhase * 2) * 0.03f * (moving ? 1f : 0.3f) * k;
             cam.transform.localPosition = new Vector3(0, EYE + bob, 0);
             // the body turns with the yaw, the camera pitches; web pitch up = Unity negative X rotation
             transform.rotation = WS.Yaw(yaw);
-            cam.transform.localRotation = Quaternion.Euler(-pitch * Mathf.Rad2Deg, 0, Mathf.Sin(bobPhase) * 0.004f * Mathf.Rad2Deg);
+            cam.transform.localRotation = Quaternion.Euler(-pitch * Mathf.Rad2Deg, 0, Mathf.Sin(bobPhase) * 0.004f * Mathf.Rad2Deg * k);
             // carried box: web (sway, -0.52 + bob, -0.85) in camera space, tilted 0.32 rad towards the eyes
             if (holder != null)
             {
-                holder.localPosition = new Vector3(Mathf.Sin(bobPhase) * 0.015f, -0.52f + Mathf.Abs(Mathf.Cos(bobPhase)) * 0.012f, 0.85f);
+                holder.localPosition = new Vector3(Mathf.Sin(bobPhase) * 0.015f * k, -0.52f + Mathf.Abs(Mathf.Cos(bobPhase)) * 0.012f * k, 0.85f);
                 holder.localRotation = Quaternion.Euler(-0.32f * Mathf.Rad2Deg, 0, 0);
             }
             if (heldCam != null) heldCam.fieldOfView = cam.fieldOfView;

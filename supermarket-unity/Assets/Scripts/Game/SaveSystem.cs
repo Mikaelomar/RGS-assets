@@ -21,17 +21,20 @@ namespace Supermarket
         public float sfx = 0.8f, music = 0.35f;
         public bool vibration = true, showFps, headBob = true;
         public float fov = 70;
+        /// <summary>"auto", "low", "medium" or "high".</summary>
         public string quality = "auto";
+        /// <summary>Seasonal events by the calendar (Christmas).</summary>
+        public bool seasonal = true;
 
         public JNode ToJson() => JNode.Obj().Set("sensitivity", JNode.Of(sensitivity)).Set("invertY", JNode.Of(invertY))
             .Set("sfx", JNode.Of(sfx)).Set("music", JNode.Of(music)).Set("vibration", JNode.Of(vibration)).Set("showFps", JNode.Of(showFps))
-            .Set("headBob", JNode.Of(headBob)).Set("fov", JNode.Of(fov)).Set("quality", JNode.Of(quality));
+            .Set("headBob", JNode.Of(headBob)).Set("fov", JNode.Of(fov)).Set("quality", JNode.Of(quality)).Set("seasonal", JNode.Of(seasonal));
 
         public static Settings FromJson(JNode j) => new Settings
         {
             sensitivity = j["sensitivity"].F(1), invertY = j["invertY"].B(), sfx = j["sfx"].F(0.8f), music = j["music"].F(0.35f),
             vibration = j["vibration"].B(true), showFps = j["showFps"].B(), headBob = j["headBob"].B(true), fov = j["fov"].F(70),
-            quality = j["quality"].S("auto"),
+            quality = j["quality"].S("auto"), seasonal = j["seasonal"].B(true),
         };
     }
 

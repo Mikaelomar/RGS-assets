@@ -257,6 +257,7 @@ namespace Supermarket
             grabT = 0.8f; // it glides in front of the player first
             ShowJack(true);
             GameAudio.Play("pickup");
+            Haptics.Play("medium");
             int n = pushing.riders.Count;
             Toasts.Show(n > 0 ? $"Pallet jack: moving {n} box{(n == 1 ? "" : "es")}. Set it down where you want it." : "Pallet jack: moving an empty pallet.", ToastKind.Info, 2.5f, "🛻");
         }

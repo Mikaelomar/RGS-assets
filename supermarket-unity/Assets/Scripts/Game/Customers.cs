@@ -169,7 +169,7 @@ namespace Supermarket
         public int MaxActive()
         {
             int tier = Mathf.Clamp(Data.layout.TierFor(S.plots.Count), 0, 5);
-            return Mathf.Min(TierMax[tier], Application.isMobilePlatform ? 16 : 30);
+            return Mathf.Min(TierMax[tier], GraphicsQuality.MaxCustomers);
         }
 
         // ------------------------------------------------------------------ spawning

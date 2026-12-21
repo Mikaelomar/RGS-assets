@@ -88,6 +88,7 @@ namespace Supermarket
                 S.money = Util.R2(S.money + reward);
                 S.today.income["levelup"] = Util.R2((S.today.income.TryGetValue("levelup", out var o) ? o : 0) + reward);
                 GameAudio.Play("levelup");
+                Haptics.Play("heavy");
                 LevelUp?.Invoke(S.level);
             }
         }
