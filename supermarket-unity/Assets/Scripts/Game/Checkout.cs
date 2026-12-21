@@ -86,12 +86,18 @@ namespace Supermarket
         int servedHere;
         float signT;
 
-        // card terminal: 0 = press CHARGE, 1 = waiting for the card, 2 = approved
+        // card terminal: 0 = type the amount and press OK, 1 = waiting for the card, 2 = approved
         public int posState;
         float chargeT;
         Customer chargeFor;
+        /// <summary>The amount typed on the card terminal so far ("16.09"; empty = nothing yet).</summary>
+        public string cardEntry = "";
+        /// <summary>Seconds left of the "not quite" message after a wrong amount.</summary>
+        public float cardWrongT;
         /// <summary>Bills and coins counted out as change so far (cents each).</summary>
         public readonly List<int> given = new List<int>();
+        /// <summary>The bills and coins on the change panel, biggest first (no $100: the change is always less).</summary>
+        public static readonly int[] ChangePieces = { 5000, 2000, 1000, 500, 100, 25, 10, 5, 1 };
         /// <summary>The last receipt printed at the player's register (drawn for a few seconds).</summary>
         public Receipt receipt;
 
@@ -881,6 +887,9 @@ namespace Supermarket
             posState = 0;
             chargeT = 0;
             chargeFor = null;
+            cardEntry = "";
+            cardWrongT = 0;
+            tooMuchT = 0;
         }
 
         void UpdatePlayerMode(float dt)
@@ -912,7 +921,20 @@ namespace Supermarket
                     GameAudio.Play("drawer", Center(c), 0.5f);
                 }
             }
-            if (c.phase == CoPhase.Pay && c.serving != null && c.serving.payByCard && input.actionPressed && !used) ChargeCard();
+            if (c.phase == CoPhase.Pay && c.serving != null && c.serving.payByCard && posState == 0)
+            {
+                // keyboard: type the amount, Enter (or E) = OK, Backspace deletes
+                foreach (char ch in Input.inputString)
+                {
+                    if (ch >= '0' && ch <= '9') CardKey(ch.ToString());
+                    else if (ch == '.' || ch == ',') CardKey(".");
+                    else if (ch == '\b') CardKey("<");
+                    else if (ch == '\n' || ch == '\r') CardOk();
+                }
+                if (input.actionPressed && !used) CardOk();
+            }
+            if (cardWrongT > 0) cardWrongT -= dt;
+            if (tooMuchT > 0) tooMuchT -= dt;
             if (posState > 0)
             {
                 // the customer taps the card, the bank approves
@@ -981,7 +1003,101 @@ namespace Supermarket
             c.poseT = 1.6f;
         }
 
+        bool CardTyping => active != null && active.serving != null && posState == 0 && active.phase == CoPhase.Pay && active.serving.payByCard;
+
+        /// <summary>A key on the card terminal: a digit, "." or "&lt;" (delete).</summary>
+        public void CardKey(string k)
+        {
+            if (!CardTyping || string.IsNullOrEmpty(k)) return;
+            int dot = cardEntry.IndexOf('.');
+            if (k == "<")
+            {
+                if (cardEntry.Length > 0) cardEntry = cardEntry.Substring(0, cardEntry.Length - 1);
+            }
+            else if (k == ".")
+            {
+                if (dot >= 0) return;
+                cardEntry = (cardEntry.Length == 0 ? "0" : cardEntry) + ".";
+            }
+            else if (k.Length == 1 && k[0] >= '0' && k[0] <= '9')
+            {
+                if (dot >= 0 && cardEntry.Length - dot > 2) return; // two decimals at most
+                if (dot < 0 && cardEntry.Length >= 5) return;       // $99999 at most
+                if (cardEntry == "0") cardEntry = "";
+                cardEntry += k;
+            }
+            else return;
+            cardWrongT = 0;
+            GameAudio.Play("key", null, 0.5f);
+        }
+
+        /// <summary>The typed amount in cents (-1 = nothing typed yet).</summary>
+        public int CardEntryCents
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(cardEntry) || cardEntry == ".") return -1;
+                return double.TryParse(cardEntry, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v)
+                    ? Cents(v) : -1;
+            }
+        }
+
+        /// <summary>The typed amount is the total (OK will work).</summary>
+        public bool CardEntryMatches => CardTyping && CardEntryCents == Cents(active.scannedTotal);
+
+        /// <summary>OK on the card terminal: the right amount goes to the card reader; a wrong one is cleared and the
+        /// terminal shows the amount to type.</summary>
+        public void CardOk()
+        {
+            if (!CardTyping) return;
+            if (CardEntryMatches)
+            {
+                ChargeCard();
+                return;
+            }
+            cardEntry = "";
+            cardWrongT = 2.5f;
+            GameAudio.Play("error");
+            Haptics.Play("medium");
+        }
+
         public int DueCents(Counter c) => c == null ? 0 : Mathf.Max(0, Cents(c.cashGiven) - Cents(c.scannedTotal));
+
+        /// <summary>The bill or coin to give next for the rest of the change (cents), or 0 when nothing is missing.</summary>
+        public int NextPieceCents()
+        {
+            int r = DueCents(active) - GivenCents;
+            if (r <= 0) return 0;
+            foreach (int p in ChangePieces) if (p <= r) return p;
+            return 0;
+        }
+
+        /// <summary>Seconds left of the "too much" flash on the change panel.</summary>
+        public float tooMuchT;
+
+        /// <summary>A bill or coin tapped on the change panel: counted out unless it would be more than the change.</summary>
+        public bool GivePiece(int cents)
+        {
+            var c = active;
+            if (c == null || c.serving == null || c.phase != CoPhase.Pay || c.serving.payByCard) return false;
+            if (GivenCents + cents > DueCents(c))
+            {
+                tooMuchT = 1.2f;
+                GameAudio.Play("error", null, 0.6f);
+                Haptics.Play("light");
+                return false;
+            }
+            AddGiven(cents / 100.0);
+            return true;
+        }
+
+        /// <summary>Takes all the counted change back into the drawer (RESET).</summary>
+        public void ResetGiven()
+        {
+            if (given.Count == 0) return;
+            given.Clear();
+            GameAudio.Play("drawer", null, 0.4f);
+        }
 
         public int GivenCents
         {
@@ -1057,8 +1173,13 @@ namespace Supermarket
                 case CoPhase.Scan:
                     return (g.input.touchMode ? "Tap each item on the belt to scan it" : "Click the items on the belt (or press E) to scan them") + $" ({c.Left} left)";
                 case CoPhase.Pay:
-                    return cu.payByCard ? $"Card payment: press CHARGE {Util.Money(c.scannedTotal)} on the terminal"
-                        : $"Cash: give {Util.Money(DueCents(c) / 100.0)} change";
+                    if (cu.payByCard)
+                        return posState == 0 ? $"Card: type {Util.Money(c.scannedTotal)} on the terminal and tap OK" : "The customer is paying by card…";
+                    int due = DueCents(c), sum = GivenCents;
+                    if (due == 0) return "No change needed: tap OK";
+                    if (sum > due) return "Too much change! Tap RESET and count again";
+                    if (sum == due) return "That's right! Tap OK to give the change";
+                    return $"Give {Util.Money((due - sum) / 100.0)} more change (the shining money helps)";
             }
             return "";
         }

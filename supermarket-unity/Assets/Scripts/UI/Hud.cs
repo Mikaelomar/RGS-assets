@@ -12,6 +12,8 @@ namespace Supermarket
     public class HudAction
     {
         public string id, label, key;
+        /// <summary>The picture on the button (an emoji or UiArt.REGISTER); null = the word only.</summary>
+        public string icon;
         public Color color;
         public bool enabled = true;
     }
@@ -149,11 +151,12 @@ namespace Supermarket
             string moneyText = Util.Money(st.money);
             float mw = 54 * s + UiKit.TextWidth(moneyText.Substring(st.money < 0 ? 2 : 1), 22);
             var moneyRect = new Rect(lvlRect.x - 8 * s - mw, top, mw, h);
-            var openRect = new Rect(safe.x + 10 * s, top, UiKit.TextWidth(StatusText(), 18) + 28 * s, 36 * s);
+            string status = "🏪 " + StatusText();
+            var openRect = new Rect(safe.x + 10 * s, top, UiKit.TextWidth(status, 18) + 28 * s, 36 * s);
             bool modalUi = Dialogs.Open || menu != Menu.None || overlay != null;
 
             UiKit.Panel(openRect, st.open ? UiKit.Green : UiKit.Red);
-            UiKit.Text(openRect, StatusText(), 18, TextAnchor.MiddleCenter, Color.white, true);
+            UiKit.Text(openRect, status, 18, TextAnchor.MiddleCenter, Color.white, true);
             UiKit.Block(openRect);
             if (!modalUi && UiKit.Tapped(openRect)) { GameAudio.Play("click"); g.ToggleOpen(); }
 
@@ -162,7 +165,7 @@ namespace Supermarket
             {
                 var endRect = new Rect(openRect.x, openRect.yMax + 8 * s, 150 * s, 40 * s);
                 UiKit.Block(endRect);
-                if (UiKit.Button(endRect, "END DAY", UiKit.Orange, 18) && !modalUi) g.RequestEndDay(false);
+                if (UiKit.Button(endRect, "🌙 END DAY", UiKit.Orange, 18) && !modalUi) g.RequestEndDay(false);
             }
 
             // money
@@ -205,8 +208,10 @@ namespace Supermarket
             appRect = new Rect(right - 56 * s, top + h + 10 * s, 56 * s, 56 * s);
             if (!modalUi && !AtRegister)
             {
+                // a phone picture with the word under it (the tutorial says "APP")
                 UiKit.Circle(appRect.center, appRect.width / 2, UiKit.PillBg);
-                UiKit.Text(appRect, "APP", 16, TextAnchor.MiddleCenter, Color.white, true);
+                UiArt.DrawIcon(new Rect(appRect.x, appRect.y - 5 * s, appRect.width, appRect.height), "📱", 27);
+                UiKit.Text(new Rect(appRect.x, appRect.yMax - 19 * s, appRect.width, 13 * s), "APP", 11, TextAnchor.MiddleCenter, Color.white, true);
                 int orders = st.orders.Count;
                 if (orders > 0)
                 {
@@ -390,7 +395,7 @@ namespace Supermarket
                         var r = new Rect(x, safe.yMax - 190 * s - row * (bh + 10 * s), bw, bh);
                         UiKit.Block(r);
                         actionRects[a.id] = r;
-                        if (UiKit.Button(r, a.label, a.color, 17, a.enabled, sound: null))
+                        if (PictureButton(r, a.icon, a.label, a.color, a.enabled))
                         {
                             tappedActions.Add(a.id);
                             Haptics.Play("light");
@@ -441,9 +446,34 @@ namespace Supermarket
                 if (g.state.energy <= 0) input.runToggle = false;
                 UiKit.Block(runRect);
                 UiKit.Circle(runRect.center, runRect.width / 2, input.runToggle ? UiKit.Hex("#ffb300") : UiKit.PillBg);
-                UiKit.Text(runRect, "RUN", 17, TextAnchor.MiddleCenter, Color.white, true);
+                if (input.runToggle) UiKit.Circle(runRect.center, runRect.width / 2, Color.white, 2.5f);
+                UiArt.DrawIcon(new Rect(runRect.x, runRect.y - 6 * s, runRect.width, runRect.height), "🏃", 36);
+                UiKit.Text(new Rect(runRect.x, runRect.yMax - 22 * s, runRect.width, 14 * s), "RUN", 12, TextAnchor.MiddleCenter, Color.white, true);
                 if (UiKit.Tapped(runRect)) { input.runToggle = !input.runToggle; GameAudio.Play("click"); }
             }
+        }
+
+        /// <summary>An action button: its picture on the left, the word next to it (the word alone when there is no
+        /// picture). Returns true when tapped.</summary>
+        bool PictureButton(Rect r, string icon, string label, Color bg, bool enabled)
+        {
+            UiKit.Fill(new Rect(r.x, r.y + 3 * s, r.width, r.height), new Color(0, 0, 0, 0.22f), 10);
+            UiKit.Fill(r, enabled ? bg : Color.Lerp(bg, UiKit.Grey, 0.7f), 10);
+            if (string.IsNullOrEmpty(icon))
+                UiKit.Text(r, label, 17, TextAnchor.MiddleCenter, Color.white);
+            else
+            {
+                const float ic = 32;
+                var ir = new Rect(r.x + 5 * s, r.y, (ic + 8) * s, r.height);
+                // a light disc behind the picture so it stands out on every button colour
+                UiKit.Circle(ir.center, (ic / 2 + 4) * s, new Color(1, 1, 1, 0.28f));
+                UiArt.DrawIcon(ir, icon, ic);
+                var tr = new Rect(ir.xMax, r.y, r.xMax - ir.xMax - 6 * s, r.height);
+                float css = 17;
+                while (css > 11 && UiKit.TextWidth(label, css) > tr.width) css -= 1;
+                UiKit.Text(tr, label, css, TextAnchor.MiddleCenter, Color.white);
+            }
+            return enabled && UiKit.Tapped(r);
         }
 
         // ------------------------------------------------------------------ task card and markers

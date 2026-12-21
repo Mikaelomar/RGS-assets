@@ -9,6 +9,7 @@
 //   near uid n|s|e|w dist [y]  stand dist meters from a side of a furniture piece, looking at it (at height y)
 //   nearbox uid dist           stand dist meters from a box, looking at it
 //   cash v | xp n | energy v | time hh mm | speed s | rush | save | newgame [notut] | mark text
+//   expandall | upgrades | hire role [n] | furnish (fills the expanded store with stocked shelves)
 #if SUPERMARKET_TEST_BUILD
 using System.Collections.Generic;
 using System.Globalization;
@@ -160,8 +161,110 @@ namespace Supermarket
                     Log("hired " + hired + " " + a[1] + ", staff " + g.staff.list.Count);
                     break;
                 }
+                case "furnish": Log(Furnish(g)); break;
                 case "mark": Log("---- " + string.Join(" ", a, 1, a.Length - 1)); break;
                 default: Log("unknown command " + a[0]); break;
+            }
+        }
+
+        /// <summary>Fills the empty sales floor of a fully expanded store like a player at the top level would: aisles
+        /// of shelves, fresh food, coolers along the back wall, counters along the side wall and more checkouts, all
+        /// stocked (the furniture is free here). Pieces that do not fit (walls, doors, pillars) are skipped.</summary>
+        static string Furnish(GameRoot g)
+        {
+            var S = g.state;
+            foreach (var cat in Data.categories)
+                if (cat.NeedsLicense && !S.licenses.Contains(cat.id)) S.licenses.Add(cat.id);
+            // out of the way: placing keeps the player's own spot free
+            g.player.SetPose(-4f, -6f, 0, 0);
+            int placed = 0, tried = 0;
+            const float Q = Mathf.PI / 2;
+
+            bool Put(string id, float x, float z, float ry)
+            {
+                if (!Data.furnMap.TryGetValue(id, out var def)) return false;
+                tried++;
+                // against a wall the exact wall face is not known here: try a little further in too
+                foreach (float nudge in new[] { 0f, 0.15f, 0.3f })
+                {
+                    float px = x, pz = z;
+                    if (ry == 0 && z < -30) pz += nudge;
+                    else if (ry == -Q && x > 62) px -= nudge;
+                    else if (ry == Q && x < 2) px += nudge;
+                    else if (nudge > 0) break;
+                    if (g.interact.PlaceCheck(def, new Vector3(px, 0, pz), ry, null) != null) continue;
+                    var rt = g.AddFurniture(g.NewFurnitureState(id, px, pz, ry));
+                    if (rt == null) return false;
+                    StockAll(g, rt);
+                    placed++;
+                    return true;
+                }
+                return false;
+            }
+
+            void PutRow(string id, float x0, float x1, float z, float ry)
+            {
+                var def = Data.furnMap[id];
+                float w = def.sizeW + 0.06f;
+                for (float x = x0 + w / 2; x + w / 2 <= x1 + 0.01f; x += w) Put(id, x, z, ry);
+            }
+
+            // more checkouts along the front (turned like lane 1), clear of the second entrance
+            foreach (float x in new[] { 20f, 24f, 28f, 32f, 36f, 50f, 54f, 58f }) Put("checkout", x, -2.6f, -Q);
+            // aisles: five rows, cross aisles between the blocks
+            float[] x0s = { 2.6f, 15.2f, 28.2f, 41.2f, 54.2f }, x1s = { 12.6f, 25.2f, 38.2f, 51.2f, 60.2f };
+            string[][] rows =
+            {
+                new[] { "produce_table", "fruit_rack", "bread_rack", "gondola", "promo_stand" },
+                new[] { "gondola", "gondola", "gondola", "gondola", "gondola" },
+                new[] { "freezer_chest", "gondola", "gondola", "gondola", "freezer_chest" },
+                new[] { "gondola", "gondola", "gondola", "gondola", "gondola" },
+                new[] { "gondola", "gondola", "gondola", "gondola", "gondola" },
+            };
+            float[] rowZ = { -12.5f, -16f, -19.5f, -23f, -26.5f };
+            for (int r = 0; r < rows.Length; r++)
+                for (int b = 0; b < x0s.Length; b++) PutRow(rows[r][b], x0s[b], x1s[b], rowZ[r], 0);
+            // coolers along the back wall, facing the store
+            PutRow("dairy_open", 1f, 16f, -31.45f, 0);
+            PutRow("fridge_2", 16.3f, 33f, -31.45f, 0);
+            PutRow("freezer_glass", 33.3f, 49f, -31.45f, 0);
+            PutRow("fridge_2", 49.3f, 63f, -31.45f, 0);
+            // fresh counters along the right wall, facing into the store
+            foreach (float z in new[] { -10.5f, -13.1f }) Put("meat_counter", 63.15f, z, -Q);
+            foreach (float z in new[] { -15.7f, -18.3f }) Put("fish_counter", 63.15f, z, -Q);
+            foreach (float z in new[] { -21f, -23.1f, -25.2f, -27.3f }) Put("shelf_wall", 63.5f, z, -Q);
+            // wall shelves along the left wall
+            for (float z = -9.2f; z > -30.5f; z -= 2.06f) Put("shelf_wall", 0.45f, z, Q);
+            // a welcoming front: plants, carts, baskets, an ATM, the Christmas tree and the legend banner
+            Put("plant_decor", 41.4f, -0.8f, 0);
+            Put("plant_decor", 46.6f, -0.8f, 0);
+            Put("cart_corral", 48.4f, -1.4f, 0);
+            Put("basket_stand", 40.4f, -0.7f, 0);
+            Put("atm", 62.9f, -5.5f, -Q);
+            Put("xmas_tree", 39.6f, -5.6f, 0);
+            Put("poster_legend", 44f, -6.5f, 0);
+            Put("trash_bin", 61.5f, -0.6f, 0);
+            g.player.SetPose(44f, -1.5f, 0, 0);
+            return "furnished " + placed + "/" + tried + ", furniture " + g.furniture.items.Count;
+        }
+
+        /// <summary>Fills every slot of a piece of furniture: one product per column, so it looks tidy.</summary>
+        static void StockAll(GameRoot g, FurnRT rt)
+        {
+            if (rt.s.slots == null) return;
+            var S = g.state;
+            foreach (var sl in rt.slots)
+            {
+                var r = g.shelves.Find(rt, sl);
+                if (r == null) continue;
+                var list = new List<ProductDef>();
+                foreach (var p in Data.products)
+                    if (p.level <= S.level && string.IsNullOrEmpty(p.season) && System.Array.IndexOf(p.display, sl.def.kind) >= 0) list.Add(p);
+                if (list.Count == 0) continue;
+                int column = Mathf.RoundToInt(sl.def.x * 10) * 2 + (sl.def.z < 0 ? 1 : 0) + 100;
+                var pick = list[(rt.s.uid * 7 + column * 13) % list.Count];
+                float exp = pick.shelfLife > 0 ? S.day + pick.shelfLife : 0;
+                g.shelves.Place(r, pick.id, 9999, exp);
             }
         }
 

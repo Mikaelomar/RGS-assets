@@ -92,8 +92,8 @@ namespace Supermarket
             Add("🧾", "Customers are coming! Go to the checkout counter and tap CHECKOUT to work the register.",
                 "Customers are coming! Go to the checkout counter and press E to work the register.",
                 Furn("checkout"), () => flags.Contains("checkout"));
-            Add("💳", "Tap each item on the belt to scan it. Card: press CHARGE. Cash: give the change (COUNT FOR ME helps). Exact change earns tips!",
-                "Click each item on the belt to scan it. Card: press CHARGE. Cash: give the change (COUNT FOR ME helps). Exact change earns tips!",
+            Add("💳", "Tap each item on the belt to scan it. Card: type the total and tap OK. Cash: tap the money to give the change. Exact change earns tips!",
+                "Click each item on the belt to scan it. Card: type the total and press OK. Cash: click the money to give the change. Exact change earns tips!",
                 null, () => flags.Contains("sale"));
             Add("🎉", "Great job! Keep the shelves full, prices fair and the store clean. Grow from a corner shop to a hypermarket!",
                 "Great job! Keep the shelves full, prices fair and the store clean. Grow from a corner shop to a hypermarket!",

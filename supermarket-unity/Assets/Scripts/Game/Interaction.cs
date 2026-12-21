@@ -51,11 +51,11 @@ namespace Supermarket
         readonly Collider[] overlaps = new Collider[24];
         readonly HudAction actBtn = new HudAction { id = "act", key = "E" };
         readonly HudAction altBtn = new HudAction { id = "alt", key = "F" };
-        readonly HudAction dropBtn = new HudAction { id = "drop", key = "Q", label = "DROP" };
-        readonly HudAction toolBtn = new HudAction { id = "tool", key = "T", label = "MOP" };
-        readonly HudAction forkBtn = new HudAction { id = "act", key = "E", label = "LIFT" };
-        readonly HudAction exitBtn = new HudAction { id = "drop", key = "Q", label = "EXIT" };
-        readonly HudAction setDownBtn = new HudAction { id = "act", key = "E", label = "SET DOWN" };
+        readonly HudAction dropBtn = new HudAction { id = "drop", key = "Q", label = "DROP", icon = "⬇" };
+        readonly HudAction toolBtn = new HudAction { id = "tool", key = "T", label = "MOP", icon = "🧹" };
+        readonly HudAction forkBtn = new HudAction { id = "act", key = "E", label = "LIFT", icon = "⬆" };
+        readonly HudAction exitBtn = new HudAction { id = "drop", key = "Q", label = "EXIT", icon = "🚪" };
+        readonly HudAction setDownBtn = new HudAction { id = "act", key = "E", label = "SET DOWN", icon = "⬇" };
         Transform mopView;
         bool mopping;
         float mopT;
@@ -130,6 +130,7 @@ namespace Supermarket
             if (canAct)
             {
                 actBtn.label = info.label.ToUpperInvariant();
+                actBtn.icon = UiArt.ActionIcon(info.label, info.mode, info.text);
                 actBtn.key = info.hold ? "Hold E" : "E";
                 actBtn.color = info.warn ? UiKit.Orange : UiKit.Green;
                 hud.actions.Add(actBtn);
@@ -137,6 +138,7 @@ namespace Supermarket
             if (canAlt)
             {
                 altBtn.label = info.altLabel.ToUpperInvariant();
+                altBtn.icon = UiArt.ActionIcon(info.altLabel, info.altMode, info.text);
                 hud.actions.Add(altBtn);
             }
             if (carry != null) hud.actions.Add(dropBtn);
@@ -144,6 +146,7 @@ namespace Supermarket
             if (hasMop && carry == null)
             {
                 toolBtn.label = S.player.tool == "mop" ? "HANDS" : "MOP";
+                toolBtn.icon = S.player.tool == "mop" ? "✋" : "🧹";
                 hud.actions.Add(toolBtn);
             }
 
@@ -236,6 +239,7 @@ namespace Supermarket
                     ? (touch ? "LOWER sets the pallet down · EXIT gets out" : "E lowers the pallet · Q gets out")
                     : (touch ? "Drive the forks under a pallet, then LIFT · EXIT gets out" : "Drive the forks under a pallet, then E lifts it · Q gets out");
                 forkBtn.label = fk.Carrying ? "LOWER" : "LIFT";
+                forkBtn.icon = fk.Carrying ? "⬇" : "⬆";
                 forkBtn.color = fk.Carrying ? UiKit.Orange : UiKit.Green;
                 hud.actions.Add(forkBtn);
                 hud.actions.Add(exitBtn);

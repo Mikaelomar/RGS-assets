@@ -31,12 +31,12 @@ namespace Supermarket
         bool? shownOk;
         readonly RaycastHit[] hits = new RaycastHit[16];
 
-        readonly HudAction placeBtn = new HudAction { id = "act", key = "E", label = "PLACE" };
-        readonly HudAction cancelBtn = new HudAction { id = "drop", key = "Q", label = "CANCEL" };
-        readonly HudAction rotateBtn = new HudAction { id = "alt", key = "R", label = "ROTATE" };
-        readonly HudAction sellBtn = new HudAction { id = "sell", key = "X" };
-        readonly HudAction moveBtn = new HudAction { id = "act", key = "E", label = "MOVE" };
-        readonly HudAction exitBtn = new HudAction { id = "drop", key = "Q", label = "EXIT" };
+        readonly HudAction placeBtn = new HudAction { id = "act", key = "E", label = "PLACE", icon = "✅" };
+        readonly HudAction cancelBtn = new HudAction { id = "drop", key = "Q", label = "CANCEL", icon = "❌" };
+        readonly HudAction rotateBtn = new HudAction { id = "alt", key = "R", label = "ROTATE", icon = "🔄" };
+        readonly HudAction sellBtn = new HudAction { id = "sell", key = "X", icon = "💵" };
+        readonly HudAction moveBtn = new HudAction { id = "act", key = "E", label = "MOVE", icon = "✋" };
+        readonly HudAction exitBtn = new HudAction { id = "drop", key = "Q", label = "EXIT", icon = "🚪" };
 
         public BuildMode(GameRoot root)
         {
