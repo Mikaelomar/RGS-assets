@@ -8149,7 +8149,7 @@
     "icon": "⛽",
     "level": 300,
     "cost": 400000,
-    "desc": "Fuel sales add $0.03 profit per customer... times thousands."
+    "desc": "Fuel pumps at the parking lot: +$1.50 profit from every customer."
    },
    {
     "id": "homedelivery",

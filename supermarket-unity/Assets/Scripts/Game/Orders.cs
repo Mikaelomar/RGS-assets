@@ -1,6 +1,7 @@
 // Ordering from suppliers and truck deliveries to the delivery spot, or inside the warehouse with the loading
 // dock upgrade (port of game/Orders.ts). The truck drives in on the near lane, unloads the boxes one by one
-// and drives away; street traffic waits behind it.
+// and drives away; street traffic waits behind it. With the pallet jack or the forklift, orders of three boxes or
+// more come stacked on a pallet, and the driver takes empty pallets back.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -10,14 +11,22 @@ namespace Supermarket
     {
         const float REAL_SEC_STANDARD = 32, REAL_SEC_EXPRESS = 9;
 
+        /// <summary>One thing the driver unloads: a product box, a flat-pack, or the pallet they go on.</summary>
+        class Drop { public string pid, fid; public bool pallet; }
+
         class Truck
         {
             public Transform root;
             public OrderState order;
             public float x, t, speed;
             public string phase; // in, unload, out
-            public readonly Queue<OrderLine> queue = new Queue<OrderLine>();
+            public readonly Queue<Drop> queue = new Queue<Drop>();
             public Transform[] wheels;
+            // the delivery pallet: where it was put down and how high each of its four stacks is (web y)
+            public BoxRT pallet;
+            public Vector3 palletAt;
+            public int onPallet;
+            public readonly float[] stackTop = new float[4];
         }
 
         GameRoot g;
@@ -131,7 +140,7 @@ namespace Supermarket
                 float dx = tr.x - pp.x, dz = Data.street.laneNear - pp.y;
                 eng = Mathf.Max(eng, Mathf.Clamp01(1 - Mathf.Sqrt(dx * dx + dz * dz) / 30));
             }
-            GameAudio.SetLoop("engine", eng * 0.6f);
+            GameAudio.SetLoop("engine", Mathf.Max(eng * 0.6f, g.forklift != null ? g.forklift.EngineLevel : 0));
         }
 
         /// <summary>Truck positions (web x, z) that street traffic must not drive through.</summary>
@@ -219,8 +228,11 @@ namespace Supermarket
         {
             var tr = new Truck { order = o, x = 130, phase = "in", speed = 11 };
             tr.root = BuildTruck(out tr.wheels);
+            int boxesCount = 0;
+            foreach (var l in o.lines) if (l.pid != null) boxesCount += l.qty;
+            if ((S.HasUpgrade("palletjack") || S.HasUpgrade("forklift")) && boxesCount >= 3) tr.queue.Enqueue(new Drop { pallet = true });
             foreach (var l in o.lines)
-                for (int i = 0; i < l.qty; i++) tr.queue.Enqueue(new OrderLine { pid = l.pid, fid = l.fid, qty = 1 });
+                for (int i = 0; i < l.qty; i++) tr.queue.Enqueue(new Drop { pid = l.pid, fid = l.fid });
             tr.root.position = WS.U(tr.x, Data.street.roadY, Data.street.laneNear);
             trucks.Add(tr);
             GameAudio.Play("horn", new Vector3(Data.layout.deliverySpot.x, 0, 8), 0.6f);
@@ -243,6 +255,7 @@ namespace Supermarket
                     tr.phase = "unload";
                     tr.t = 0;
                     GameAudio.Play("reverse", new Vector3(tr.x, 0, 8), 0.4f);
+                    CollectEmptyPallets();
                 }
             }
             else if (tr.phase == "unload")
@@ -282,9 +295,75 @@ namespace Supermarket
             if (moved > 0) foreach (var w in tr.wheels) w.Rotate(0, 0, moved / 0.48f * Mathf.Rad2Deg, Space.Self);
         }
 
-        void DropItem(Truck tr, OrderLine item)
+        bool Dock => S.HasUpgrade("loadingdock") && S.rooms.Contains("storage");
+        static readonly Vector2 DockPallet = new Vector2(-4.5f, -2.2f);
+
+        /// <summary>The driver takes back the empty pallets lying at the delivery spot (or the loading dock).</summary>
+        void CollectEmptyPallets()
         {
-            bool dock = S.HasUpgrade("loadingdock") && S.rooms.Contains("storage");
+            var ds = Data.layout.deliverySpot;
+            var spots = new List<Vector2> { ds };
+            if (Dock) spots.Add(DockPallet);
+            var take = new List<int>();
+            foreach (var b in g.boxes.items.Values)
+            {
+                if (b.Kind != "pallet" || b.held || b.go == null || b.rb.isKinematic || take.Count >= 6) continue;
+                var p = b.WebPos;
+                bool near = false;
+                foreach (var sp in spots) if ((new Vector2(p.x, p.z) - sp).sqrMagnitude < 7 * 7) near = true;
+                if (!near || g.pallets == null || g.pallets.RidersOf(b).Count > 0) continue;
+                take.Add(b.s.uid);
+            }
+            foreach (var uid in take) g.RemoveBox(uid);
+            if (take.Count > 0) Toasts.Show(take.Count == 1 ? "The driver took the empty pallet back" : $"The driver took {take.Count} empty pallets back", ToastKind.Info, 3, "🪵");
+        }
+
+        /// <summary>Puts the delivery pallet down: on the free floor near the spot, or on top of things when it is full.</summary>
+        void DropPallet(Truck tr)
+        {
+            var ds = Data.layout.deliverySpot;
+            var at = Dock ? DockPallet : new Vector2(ds.x + 1.0f, ds.y);
+            bool free = g.pallets != null && g.pallets.FreeSpot(at.x, at.y, out at);
+            float gy = Pallets.GroundY(at.x, at.y);
+            var bs = new BoxState { uid = Uid.Next(), pid = "apple", count = 0, exp = 0, x = at.x, y = free ? gy : gy + 0.7f, z = at.y, ry = 0, kind = "pallet" };
+            var rt = g.AddBox(bs);
+            // boxes only get stacked on a pallet that lies flat on the floor
+            tr.pallet = free ? rt : null;
+            tr.palletAt = new Vector3(at.x, gy, at.y);
+            tr.onPallet = 0;
+            for (int i = 0; i < 4; i++) tr.stackTop[i] = gy + rt.size.y;
+            GameAudio.Play("thud", tr.palletAt, 0.7f);
+        }
+
+        /// <summary>Stacks a product box on the delivery pallet (2 x 2 stacks, two high). False when it is full or was moved.</summary>
+        bool StackOnPallet(Truck tr, ProductDef p, int uid)
+        {
+            var pal = tr.pallet;
+            if (pal == null || pal.go == null || pal.held || pal.rb.isKinematic || tr.onPallet >= 8) return false;
+            var w = pal.WebPos;
+            if ((new Vector2(w.x, w.z) - new Vector2(tr.palletAt.x, tr.palletAt.z)).sqrMagnitude > 0.05f * 0.05f) return false;
+            int k = tr.onPallet++;
+            int stack = k % 4;
+            var size = BoxSystem.BoxSizeFor(p);
+            // side by side with a small gap, so neighbouring boxes never overlap
+            float x = tr.palletAt.x + ((stack % 2) - 0.5f) * 2 * Mathf.Max(0.28f, size.x / 2 + 0.005f);
+            float z = tr.palletAt.z + ((stack / 2) - 0.5f) * 2 * Mathf.Max(0.23f, size.z / 2 + 0.005f);
+            float y = tr.stackTop[stack] + 0.004f;
+            tr.stackTop[stack] = y + size.y;
+            var bs = new BoxState { uid = uid, pid = p.id, count = DeliveredCount(p), exp = p.shelfLife > 0 ? S.day + p.shelfLife : 0, x = x, y = y, z = z, ry = 0, kind = "box" };
+            g.AddBox(bs);
+            GameAudio.Play("thud", new Vector3(x, 0, z), 0.6f);
+            return true;
+        }
+
+        void DropItem(Truck tr, Drop item)
+        {
+            if (item.pallet)
+            {
+                DropPallet(tr);
+                return;
+            }
+            bool dock = Dock;
             int n = g.boxes.items.Count;
             var ds = Data.layout.deliverySpot;
             float x, z;
@@ -302,6 +381,7 @@ namespace Supermarket
             if (item.pid != null && Data.productMap.ContainsKey(item.pid))
             {
                 var p = Data.productMap[SupplierIssues(item.pid)];
+                if (StackOnPallet(tr, p, uid)) return;
                 var bs = new BoxState { uid = uid, pid = p.id, count = DeliveredCount(p), exp = p.shelfLife > 0 ? S.day + p.shelfLife : 0, x = x, y = 1.4f, z = z, ry = Random.Range(-0.3f, 0.3f), kind = "box" };
                 g.AddBox(bs, new Vector3(Random.Range(-0.4f, 0.4f), 0.5f, -1.2f));
             }

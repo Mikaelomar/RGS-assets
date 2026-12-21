@@ -300,7 +300,8 @@ namespace Supermarket
         void MakeList(Customer c)
         {
             int tier = Mathf.Clamp(Data.layout.TierFor(S.plots.Count), 0, 5);
-            int n = Mathf.Max(1, Mathf.RoundToInt(P.R(1, TierItems[tier]) * (P.Chance(0.15f) ? 1.6f : 1)));
+            // bigger parking: people come by car and fill bigger baskets
+            int n = Mathf.Max(1, Mathf.RoundToInt(P.R(1, TierItems[tier]) * (P.Chance(0.15f) ? 1.6f : 1) * (S.HasUpgrade("parking") ? 1.2f : 1)));
             candidates.Clear();
             foreach (var p in Data.products)
             {

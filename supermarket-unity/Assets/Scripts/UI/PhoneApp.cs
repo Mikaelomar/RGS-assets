@@ -1052,6 +1052,7 @@ namespace Supermarket
             S.upgrades.Add(id);
             GameAudio.Play("unlock");
             Toasts.Show($"{name} installed!", ToastKind.Good);
+            g.OnUpgradeBought(id);
         }
 
         // ------------------------------------------------------------------ the price card

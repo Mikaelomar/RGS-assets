@@ -59,6 +59,7 @@ namespace Supermarket
         /// hands), or leaves build mode.</summary>
         public void Toggle()
         {
+            if ((g.forklift != null && g.forklift.driving) || (g.pallets != null && g.pallets.Pushing)) return;
             if (Placing)
             {
                 Cancel();

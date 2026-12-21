@@ -743,7 +743,8 @@ namespace Supermarket
             return false;
         }
 
-        bool PlayerHas(BoxRT b) => g.interact != null && g.interact.carry == b;
+        /// <summary>The player carries the box, or moves the pallet it is on.</summary>
+        bool PlayerHas(BoxRT b) => (g.interact != null && g.interact.carry == b) || (g.pallets != null && g.pallets.Moving(b));
 
         /// <summary>Where to stand to pick the box up (in front of its rack, or where it lies).</summary>
         Vector3 BoxAccess(BoxRT b)

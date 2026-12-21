@@ -18,6 +18,8 @@ namespace Supermarket
         public float yaw, pitch;
         public float speedMul = 1;
         public bool locked; // camera controlled elsewhere (menus, checkout)
+        /// <summary>Sitting in a vehicle (the forklift): it moves the body, the player only looks around.</summary>
+        public bool seated;
         public bool moving;
         Vector3 vel;
         float vy, bobPhase;
@@ -85,6 +87,13 @@ namespace Supermarket
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             if (locked) return;
             yaw -= input.look.x;
+            if (seated)
+            {
+                pitch = Mathf.Clamp(pitch + input.look.y, -1.2f, 1.0f);
+                moving = false;
+                ApplyCamera(dt);
+                return;
+            }
             pitch = Mathf.Clamp(pitch + input.look.y, -1.45f, 1.45f);
             bool run = input.Running;
             float speed = (run ? RUN : WALK) * speedMul;
@@ -174,6 +183,38 @@ namespace Supermarket
             pitch = pitchRad;
             vel = Vector3.zero;
             ApplyCamera(0);
+        }
+
+        /// <summary>Sits down in a vehicle at a seat (web space: the body's position, the eyes are EYE above it).</summary>
+        public void Seat(Vector3 seatWeb)
+        {
+            seated = true;
+            cc.enabled = false;
+            vel = Vector3.zero;
+            vy = 0;
+            moving = false;
+            SeatAt(seatWeb);
+        }
+
+        /// <summary>The vehicle moved: the body follows the seat.</summary>
+        public void SeatAt(Vector3 seatWeb)
+        {
+            transform.position = WS.U(seatWeb);
+            ApplyCamera(0);
+        }
+
+        /// <summary>Stands up where the player is (another pose is set right after).</summary>
+        public void Unseat()
+        {
+            seated = false;
+            cc.enabled = true;
+        }
+
+        /// <summary>Gets out of the vehicle onto the ground at (x, z).</summary>
+        public void Unseat(float x, float z, float yawRad, float pitchRad)
+        {
+            seated = false;
+            SetPose(x, z, yawRad, pitchRad);
         }
 
         /// <summary>Ray from the eye through the screen center (Unity space).</summary>

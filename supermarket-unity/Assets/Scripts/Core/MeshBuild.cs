@@ -73,11 +73,14 @@ namespace Supermarket
         }
 
         /// <summary>Centered box w x h x d at (x, y, z), rotated by ry around Y (GeoBuilder.box).</summary>
-        public void Box(float w, float h, float d, Color c, float x, float y, float z, float ry = 0f)
+        public void Box(float w, float h, float d, Color c, float x, float y, float z, float ry = 0f) =>
+            BoxQ(w, h, d, c, new Vector3(x, y, z), WS.Ry(ry));
+
+        /// <summary>Centered box with any rotation (a web-space quaternion, e.g. WS.Rx(a) for GeoBuilder's rx).</summary>
+        public void BoxQ(float w, float h, float d, Color c, Vector3 center, Quaternion q)
         {
             float hw = w / 2, hh = h / 2, hd = d / 2;
-            Quaternion q = WS.Ry(ry);
-            Vector3 o = new Vector3(x, y, z);
+            Vector3 o = center;
             Vector3 P(float a, float b, float e) => o + q * new Vector3(a, b, e);
             Vector3 N(Vector3 v) => q * v;
             Vector2 a0 = new Vector2(0, 0), a1 = new Vector2(1, 0), a2 = new Vector2(1, 1), a3 = new Vector2(0, 1);
@@ -162,19 +165,23 @@ namespace Supermarket
         }
 
         /// <summary>Torus in the XY plane (facing +z in web space) around (x, y, z) (GeoBuilder.torus).</summary>
-        public void Torus(float radius, float tube, Color c, float x, float y, float z, int rs = 8, int ts = 18)
+        public void Torus(float radius, float tube, Color c, float x, float y, float z, int rs = 8, int ts = 18) =>
+            TorusQ(radius, tube, c, new Vector3(x, y, z), Quaternion.identity, rs, ts);
+
+        /// <summary>Torus turned by a web-space rotation (in the XY plane before turning).</summary>
+        public void TorusQ(float radius, float tube, Color c, Vector3 center, Quaternion q, int rs = 8, int ts = 18)
         {
-            var o = new Vector3(x, y, z);
+            var o = center;
             Vector3 N(int i, int j)
             {
                 float u = 2 * Mathf.PI * i / ts, v = 2 * Mathf.PI * j / rs;
-                return new Vector3(Mathf.Cos(v) * Mathf.Cos(u), Mathf.Cos(v) * Mathf.Sin(u), Mathf.Sin(v));
+                return q * new Vector3(Mathf.Cos(v) * Mathf.Cos(u), Mathf.Cos(v) * Mathf.Sin(u), Mathf.Sin(v));
             }
             Vector3 P(int i, int j)
             {
                 float u = 2 * Mathf.PI * i / ts, v = 2 * Mathf.PI * j / rs;
                 float k = radius + tube * Mathf.Cos(v);
-                return o + new Vector3(k * Mathf.Cos(u), k * Mathf.Sin(u), tube * Mathf.Sin(v));
+                return o + q * new Vector3(k * Mathf.Cos(u), k * Mathf.Sin(u), tube * Mathf.Sin(v));
             }
             for (int i = 0; i < ts; i++)
                 for (int j = 0; j < rs; j++)

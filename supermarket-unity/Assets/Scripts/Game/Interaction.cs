@@ -2,7 +2,8 @@
 // game/Actions.ts): picking up, carrying and dropping boxes, stocking shelves item by item, taking items back
 // into a box, removing expired stock, prices, storage racks, trash bins, recycling, the dumpster, the computer,
 // coffee and snacks and repairs. Flat-pack furniture is assembled in build mode (BuildMode), which uses the
-// placement checks at the end of this file.
+// placement checks at the end of this file. Pallets are pushed with the pallet jack (Pallets) or lifted with the
+// forklift (Forklift); while doing that, the prompt and the buttons belong to them.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -12,7 +13,7 @@ namespace Supermarket
     {
         public const float REACH = 2.7f;
 
-        enum TK { Box, Slot, Rack, Furn, Floor, Person, Sign }
+        enum TK { Box, Slot, Rack, Furn, Floor, Person, Sign, Vehicle }
         enum ActKind { Tap, Hold, Repeat }
 
         class Target
@@ -52,6 +53,9 @@ namespace Supermarket
         readonly HudAction altBtn = new HudAction { id = "alt", key = "F" };
         readonly HudAction dropBtn = new HudAction { id = "drop", key = "Q", label = "DROP" };
         readonly HudAction toolBtn = new HudAction { id = "tool", key = "T", label = "MOP" };
+        readonly HudAction forkBtn = new HudAction { id = "act", key = "E", label = "LIFT" };
+        readonly HudAction exitBtn = new HudAction { id = "drop", key = "Q", label = "EXIT" };
+        readonly HudAction setDownBtn = new HudAction { id = "act", key = "E", label = "SET DOWN" };
         Transform mopView;
         bool mopping;
         float mopT;
@@ -63,6 +67,8 @@ namespace Supermarket
             dropBtn.color = UiKit.Hex("#546e7a");
             toolBtn.color = UiKit.Hex("#00897b");
             altBtn.color = UiKit.Blue;
+            exitBtn.color = UiKit.Hex("#546e7a");
+            setDownBtn.color = UiKit.Orange;
         }
 
         GameState S => g.state;
@@ -81,6 +87,15 @@ namespace Supermarket
             if (g.checkout != null && g.checkout.PlayerAtRegister)
             {
                 // the register screen takes over (RegisterUi)
+                target = null;
+                info = null;
+                lockedMode = null;
+                holdT = 0;
+                return;
+            }
+            // driving the forklift or pushing a pallet takes over the prompt and the buttons
+            if (VehicleTick())
+            {
                 target = null;
                 info = null;
                 lockedMode = null;
@@ -207,6 +222,40 @@ namespace Supermarket
             }
         }
 
+        /// <summary>The forklift's and the pallet jack's prompt and buttons. True while one of them is in use.</summary>
+        bool VehicleTick()
+        {
+            var hud = g.hud;
+            var input = g.input;
+            bool touch = input.touchMode;
+            var fk = g.forklift;
+            if (fk != null && fk.driving)
+            {
+                hud.prompt = "🚜 Driving the forklift";
+                hud.promptSub = fk.Carrying
+                    ? (touch ? "LOWER sets the pallet down · EXIT gets out" : "E lowers the pallet · Q gets out")
+                    : (touch ? "Drive the forks under a pallet, then LIFT · EXIT gets out" : "Drive the forks under a pallet, then E lifts it · Q gets out");
+                forkBtn.label = fk.Carrying ? "LOWER" : "LIFT";
+                forkBtn.color = fk.Carrying ? UiKit.Orange : UiKit.Green;
+                hud.actions.Add(forkBtn);
+                hud.actions.Add(exitBtn);
+                if (input.actionPressed || hud.ActionPressed("act")) fk.ToggleForks();
+                else if (input.dropPressed || hud.ActionPressed("drop")) fk.Exit();
+                return true;
+            }
+            var pl = g.pallets;
+            if (pl != null && pl.Pushing)
+            {
+                int n = pl.PushedCount;
+                hud.prompt = "🛻 Pushing a pallet";
+                hud.promptSub = (n > 0 ? $"{n} box{(n == 1 ? "" : "es")} on it · " : "") + (touch ? "tap SET DOWN where you want it" : "E or Q sets it down");
+                hud.actions.Add(setDownBtn);
+                if (input.actionPressed || input.dropPressed || hud.ActionPressed("act")) pl.Release();
+                return true;
+            }
+            return false;
+        }
+
         // ------------------------------------------------------------------ targeting
         public static bool RayBox(Ray r, Bounds b, out float t)
         {
@@ -298,6 +347,12 @@ namespace Supermarket
                     best = new Target { t = TK.Furn, f = f };
                 }
             }
+            // the parked forklift
+            if (g.forklift != null && g.forklift.Parked)
+            {
+                var vb = g.forklift.WebBounds;
+                if (Near(vb, 5) && Hit(vb, REACH)) best = new Target { t = TK.Vehicle, point = g.forklift.WebPos };
+            }
             // customers (to greet them, to hear a complaint, to stop a shoplifter)
             if (g.customers != null)
             {
@@ -359,6 +414,7 @@ namespace Supermarket
                 case TK.Furn: return "f" + t.f.s.uid;
                 case TK.Person: return t.emp != null ? "e" + t.emp.uid + ":" + t.emp.status : "p" + t.cu.GetHashCode() + ":" + t.cu.state;
                 case TK.Sign: return "g" + t.sign.kind + t.sign.index + t.sign.room + (g.expansion != null && g.expansion.IsBuilding ? "b" : "") + S.level + (S.open ? "o" : S.phase);
+                case TK.Vehicle: return "v";
                 default:
                 {
                     var sp = g.cleaning != null ? g.cleaning.SpillAt(t.point.x, t.point.z) : null;
@@ -387,6 +443,9 @@ namespace Supermarket
                 case TK.Furn: return FurnPrompt(t.f);
                 case TK.Person: return carry != null ? null : t.emp != null ? StaffPrompt(t.emp) : PersonPrompt(t.cu);
                 case TK.Sign: return carry != null ? null : SignPrompt(t.sign);
+                case TK.Vehicle:
+                    return carry != null ? P("🚜 Forklift", "Put down what you are carrying first", "", warn: true)
+                        : P("🚜 Forklift", "Drive it to move whole pallets of boxes", "Drive");
                 case TK.Floor:
                     if (carry != null && carry.Kind == "furniture" && Data.furnMap.TryGetValue(carry.s.furn ?? "", out var def))
                         return P($"Assemble {def.name}", "Choose the spot and turn it, then place it", "Build");
@@ -403,12 +462,21 @@ namespace Supermarket
                 case "trash": return P("Pick up trash bag", "Take it to a dumpster outside", "Pick up");
                 case "litter": return P("Pick up litter", null, "Pick up");
                 case "furniture": return P($"Pick up {FName(b.s.furn)} (flat-pack)", "Carry it where you want it and assemble", "Pick up");
-                case "pallet": return P("Pallet", "Moving whole pallets needs the Pallet Jack upgrade", "");
+                case "pallet": return PalletPrompt(b);
             }
             if (b.def == null) return null;
             var p = b.def;
             string exp = p.shelfLife > 0 && b.s.count > 0 ? $" · best before day {Mathf.RoundToInt(b.s.exp)}" : "";
             return P($"Pick up {p.name}", b.s.count > 0 ? $"{b.s.count} items{exp}" : "Empty box", "Pick up");
+        }
+
+        PromptInfo PalletPrompt(BoxRT b)
+        {
+            int n = g.pallets != null ? g.pallets.RidersOf(b).Count : 0;
+            string boxes = n > 0 ? $"{n} box{(n == 1 ? "" : "es")} on it" : "Empty: the next delivery truck takes it back from the delivery spot";
+            if (S.HasUpgrade("palletjack")) return P(n > 0 ? "🛻 Move the pallet with the pallet jack" : "🛻 Move the empty pallet", boxes, "Move");
+            if (S.HasUpgrade("forklift")) return P("🪵 Pallet", n > 0 ? boxes + " · lift it with the forklift" : boxes, "");
+            return P("🪵 Pallet", n > 0 ? "Buy the Pallet Jack upgrade to move whole pallets" : boxes, "");
         }
 
         PromptInfo SlotPrompt(SlotRef r)
@@ -571,7 +639,12 @@ namespace Supermarket
             switch (t.t)
             {
                 case TK.Box:
-                    if (carry == null && kind == ActKind.Tap && t.box.Kind != "pallet") PickUp(t.box);
+                    if (carry != null || kind != ActKind.Tap) return;
+                    if (t.box.Kind == "pallet") g.pallets?.Grab(t.box);
+                    else PickUp(t.box);
+                    return;
+                case TK.Vehicle:
+                    if (carry == null && kind == ActKind.Tap) g.forklift?.Enter();
                     return;
                 case TK.Slot:
                     ActSlot(t.slot, kind, mode);
@@ -1129,7 +1202,8 @@ namespace Supermarket
         /// <summary>The mop in the player's hands (drawn by the overlay camera like a carried box), swept while mopping.</summary>
         void UpdateMopView(float dt)
         {
-            bool show = S.player.tool == "mop" && carry == null && !(g.checkout != null && g.checkout.PlayerAtRegister) && !(g.build != null && g.build.Active);
+            bool show = S.player.tool == "mop" && carry == null && !(g.checkout != null && g.checkout.PlayerAtRegister) && !(g.build != null && g.build.Active)
+                && !(g.forklift != null && g.forklift.driving) && !(g.pallets != null && g.pallets.Pushing);
             if (!show)
             {
                 if (mopView != null && mopView.gameObject.activeSelf) mopView.gameObject.SetActive(false);
@@ -1204,6 +1278,11 @@ namespace Supermarket
                 if (b.held || b == carry) continue;
                 var bp = b.WebPos;
                 if (bp.x > fp.x && bp.x < fp.z && bp.z > fp.y && bp.z < fp.w && bp.y < 0.5f) return "Move the boxes out of the way";
+            }
+            if (g.forklift != null && g.forklift.Parked)
+            {
+                var fb = g.forklift.WebBounds;
+                if (fp.z > fb.min.x && fp.x < fb.max.x && fp.w > fb.min.z && fp.y < fb.max.z) return "Move the forklift out of the way";
             }
             return null;
         }

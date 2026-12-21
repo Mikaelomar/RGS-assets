@@ -214,7 +214,8 @@ namespace Supermarket
 
             // build mode (move, turn and sell furniture) next to the app button; not during the tutorial
             buildRect = new Rect();
-            if (!modalUi && !AtRegister && g.build != null && (g.build.Active || g.tutorial == null || !g.tutorial.Active))
+            bool inVehicle = (g.forklift != null && g.forklift.driving) || (g.pallets != null && g.pallets.Pushing);
+            if (!modalUi && !AtRegister && !inVehicle && g.build != null && (g.build.Active || g.tutorial == null || !g.tutorial.Active))
             {
                 buildRect = new Rect(appRect.x - 10 * s - 56 * s, appRect.y, 56 * s, 56 * s);
                 bool on = g.build.Active;

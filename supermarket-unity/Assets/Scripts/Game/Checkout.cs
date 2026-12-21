@@ -654,6 +654,7 @@ namespace Supermarket
             if (S.HasUpgrade("loyalty")) mul += 0.05;
             if (S.HasUpgrade("app")) mul += 0.05;
             if (S.HasUpgrade("premium")) mul += 0.1;
+            if (S.HasUpgrade("pharmacy")) mul += 0.06;
             double revenue = Util.R2(total * mul);
             g.eco.Earn(revenue, "sales", center);
             if (!cu.payByCard) c.f.s.cash = Util.R2(c.f.s.cash + revenue);
@@ -672,6 +673,8 @@ namespace Supermarket
             S.totals.itemsSold += cu.basket.Count;
             S.totals.revenue = Util.R2(S.totals.revenue + revenue);
             if (S.HasUpgrade("cafe")) g.eco.Earn(0.8, "cafe"); // the café earns a little from every customer
+            if (S.HasUpgrade("fuel")) g.eco.Earn(1.5, "fuel"); // customers fill up at the store's fuel pumps
+            if (S.HasUpgrade("homedelivery")) g.eco.Earn(Util.R2(revenue * 0.15), "online"); // online orders on top
             if (overpaid > 0) g.eco.Spend(overpaid, "cashErrors");
             if (underpaid)
             {

@@ -47,6 +47,10 @@ namespace Supermarket
         public Weather weather;
         /// <summary>The bakery oven: bread baked in the store.</summary>
         public Bakery bakery;
+        /// <summary>Delivery pallets and the pallet jack.</summary>
+        public Pallets pallets;
+        /// <summary>The drivable forklift (upgrade).</summary>
+        public Forklift forklift;
         float seasonT;
         bool? winterShown;
         /// <summary>Simulation paused (a dialog or a full-screen menu is open).</summary>
@@ -126,6 +130,9 @@ namespace Supermarket
             interact = new Interaction(this);
             interact.RestoreCarry();
             build = new BuildMode(this);
+            pallets = Pallets.Create(this);
+            forklift = Forklift.Create(this);
+            forklift.Sync();
 
             dayNight.Tick(state.minutes, player.transform.position, 0);
             SetupReflections();
@@ -213,7 +220,8 @@ namespace Supermarket
                     float drain = (input.Running ? Data.Cfg("energyRunDrain", 0.12f) : 0);
                     state.energy = Mathf.Max(0, state.energy - dt * drain);
                 }
-                player.speedMul = state.energy < 15 ? 0.7f : 1f;
+                var carry = interact.carry;
+                player.speedMul = (state.energy < 15 ? 0.7f : 1f) * (carry != null ? (carry.Kind == "furniture" ? 0.75f : 0.9f) : 1f) * (pallets.Pushing ? 0.72f : 1f);
                 eco.Update(dt);
                 expansion.Tick();
                 tutorial.Tick(dt);
@@ -221,6 +229,8 @@ namespace Supermarket
                 events.Tick(dt);
                 orders.Tick(dt);
                 interact.Tick(dt);
+                pallets.Tick(dt);
+                forklift.Tick(dt);
                 // level-up dialogs at a calm moment
                 if (levelQueue.Count > 0 && !Dialogs.Open && !endingDay)
                 {
@@ -251,6 +261,8 @@ namespace Supermarket
             store.SetOpenSign(state.open);
             store.doorAgents.Clear();
             store.doorAgents.Add(player.WebXZ);
+            if (pallets.Pushing) store.doorAgents.Add(pallets.PushXZ);
+            forklift.AddDoorAgents(store.doorAgents);
             if (!Paused)
             {
                 if (people != null) people.Tick(dt);
@@ -381,6 +393,8 @@ namespace Supermarket
         {
             endingDay = true;
             if (build != null) build.Cancel(true);
+            pallets.Release(true);
+            if (forklift.driving) forklift.Exit(true);
             if (checkout != null) checkout.Leave();
             if (customers != null) customers.EveryoneLeaves();
             if (state.open) eco.CloseStore(true);
@@ -503,10 +517,12 @@ namespace Supermarket
             boxes.SyncStates();
             interact.SyncCarry();
             state.player.carry = interact.carry != null ? interact.carry.s.uid : 0;
-            var w = player.WebPos;
+            // in the forklift the player is saved standing next to it
+            var w = forklift.driving ? forklift.ExitPoint() : player.WebPos;
             state.player.x = w.x;
             state.player.y = 0;
             state.player.z = w.z;
+            forklift.SaveState();
             state.player.yaw = player.yaw;
             state.player.pitch = player.pitch;
             if (staff != null) staff.SyncStates();
@@ -527,6 +543,8 @@ namespace Supermarket
         public void LoadState(GameState s)
         {
             if (build != null) build.Cancel(true);
+            pallets.Release(true);
+            forklift.LeaveSeat();
             Dialogs.Clear();
             Toasts.Clear();
             levelQueue.Clear();
@@ -559,6 +577,7 @@ namespace Supermarket
             if (cleaning != null) cleaning.Load();
             if (staff != null) staff.Load();
             player.SetPose(s.player.x, s.player.z, s.player.yaw, s.player.pitch);
+            forklift.Sync();
             interact.RestoreCarry();
             if (people != null) people.ResetAll();
             if (checkout != null) checkout.Sync();
@@ -655,6 +674,22 @@ namespace Supermarket
             state.furniture.RemoveAll(f => f.uid == uid);
             if (people != null) people.FurnitureChanged();
             if (checkout != null) checkout.Sync();
+        }
+
+        /// <summary>An upgrade was bought in the app: the ones with something in the world show it.</summary>
+        public void OnUpgradeBought(string id)
+        {
+            switch (id)
+            {
+                case "forklift":
+                    forklift.Sync();
+                    Markers.Add("forklift", () => forklift.Parked ? forklift.WebPos + new Vector3(0, 2.8f, 0) : (Vector3?)null, "🚜", 40, true);
+                    Toasts.Show(input.touchMode ? "Your forklift is parked next to the delivery spot. Walk to it and tap DRIVE." : "Your forklift is parked next to the delivery spot. Walk to it and press E to drive.", ToastKind.Info, 5, "🚜");
+                    break;
+                case "palletjack":
+                    Toasts.Show("Big deliveries now come on a pallet. Look at the pallet and tap MOVE to push it.", ToastKind.Info, 5, "🛻");
+                    break;
+            }
         }
 
         /// <summary>The manager app was closed (a natural break: an interstitial ad may show here once ads are in).</summary>
