@@ -1,6 +1,6 @@
-// Turns phone screenshots into Google Play screenshots. Play wants the long side at most twice the short side
-// (a 2340x1080 phone screenshot is 2.17:1), no transparency and at most 3840 pixels, so each picture gets thin
-// dark bands on its short sides (2:1) and is saved as a 24-bit PNG:
+// Turns phone screenshots into Google Play screenshots. Play wants no transparency, at most 3840 pixels and the long
+// side at most twice the short side, and it recommends games only with 16:9 pictures (a 2340x1080 phone screenshot
+// is 19.5:9), so each picture gets thin dark bands to exactly 16:9 (9:16 upright) and is saved as a 24-bit PNG:
 //   Unity.exe -batchmode -quit -projectPath <project> -executeMethod Supermarket.EditorTools.StoreShots.Make
 //             -shotsIn <folder with .png files> -shotsOut <folder> -logFile shots.log
 using System.IO;
@@ -35,8 +35,10 @@ namespace Supermarket.EditorTools
                     continue;
                 }
                 int w = src.width, h = src.height;
-                // the long side may be at most twice the short side: widen the short side with bands
-                int W = Mathf.Max(w, (h + 1) / 2), H = Mathf.Max(h, (w + 1) / 2);
+                // the smallest exact 16:9 (or 9:16) picture that holds the screenshot: bands fill the rest
+                bool wide = w >= h;
+                int k = wide ? Mathf.Max((w + 15) / 16, (h + 8) / 9) : Mathf.Max((w + 8) / 9, (h + 15) / 16);
+                int W = wide ? 16 * k : 9 * k, H = wide ? 9 * k : 16 * k;
                 if (W > MaxSide || H > MaxSide)
                 {
                     Debug.LogWarning("StoreShots: too big for Google Play (over " + MaxSide + " pixels): " + file);
