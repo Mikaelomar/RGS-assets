@@ -5,6 +5,8 @@ Kaikki tiedostot, joihin ohje viittaa, ovat tässä kansiossa (`store/`) tai saa
 
 > **Tärkeää ensin:** julkaisu tehdään aina **omalla nimelläsi ja omilla tileilläsi**. Claude ei voi luoda kehittäjätiliä, maksaa maksuja tai vahvistaa henkilöllisyyttäsi. Kaikki muu on valmiina: peli, allekirjoitettu Android-paketti, tekstit, kuvat, video ja vastaukset lomakkeisiin.
 
+> **Unity-versio (2.0.0):** Google Playhin julkaistaan nyt Unity-versio, jossa on aidon näköiset ihmiset. Sen julkaisupaketti `SupermarketLife-2.0.0.aab` tehdään Unityssä. Ohjeet ovat tiedostossa [`supermarket-unity/README.md`](../supermarket-unity/README.md), kohta 3. Tämän ohjeen muut vaiheet (tili, AdMob, kauppasivu, sovelluksen sisältö, suljettu testi ja julkaisu) ovat samat. Paketin nimi on sama (`com.supermarketlife.sim`).
+
 ---
 
 ## Mitä tarvitset
@@ -85,7 +87,7 @@ Google vaatii nykyään, että marraskuun 2023 jälkeen luoduilla henkilökohtai
 
 1. **Test and release → Testing → Closed testing → Create track** (tai käytä valmista *Alpha*-raitaa).
 2. **Testers**: luo sähköpostilista ja lisää vähintään 12 ihmisen Google-tilin sähköpostit (kaverit, perhe). Voit käyttää myös Google-ryhmää.
-3. **Create new release** → lataa **`SupermarketLife-1.5.0.aab`** (julkaisupaketista) → julkaisutiedot tiedostosta `store/listing-en.md` → **Review release → Start rollout**.
+3. **Create new release** → lataa **`SupermarketLife-2.0.0.aab`** (Unityssä tehty, kansio `supermarket-unity/Builds/`) → julkaisutiedot tiedostosta `store/listing-en.md` → **Review release → Start rollout**.
 4. Jaa testaajille **liittymislinkki** (Join on Android / web). Heidän pitää hyväksyä kutsu ja asentaa peli Play Kaupasta.
 5. Kun 14 päivää on kulunut, valitse **Dashboard → Apply for production** ja vastaa muutamaan kysymykseen testauksesta.
 
@@ -99,7 +101,7 @@ Google vaatii nykyään, että marraskuun 2023 jälkeen luoduilla henkilökohtai
 
 ## Allekirjoitusavain – säilytä tarkasti!
 
-Julkaisupaketin `.aab` on allekirjoitettu **lähetysavaimella** (`upload-key.jks`). Avaimen ja salasanat saat erikseen (`SupermarketLife-upload-key.zip`).
+Julkaisupaketin `.aab` on allekirjoitettu **lähetysavaimella** (`upload-key.jks`). Avaimen ja salasanat saat erikseen (`SupermarketLife-upload-key.zip`). Unity-versiossa voit käyttää samaa avainta tai tehdä uuden valikosta **Supermarket → Create Upload Key** ennen ensimmäistä latausta (katso `supermarket-unity/README.md`).
 
 - **Tallenna se kahteen turvalliseen paikkaan** (esim. oma pilvikansio ja USB-tikku). Jokainen tuleva päivitys allekirjoitetaan samalla avaimella.
 - Älä jaa avainta tai salasanoja kenellekään äläkä lisää niitä GitHubiin (ne ovat `.gitignore`-tiedostossa).
@@ -108,7 +110,7 @@ Julkaisupaketin `.aab` on allekirjoitettu **lähetysavaimella** (`upload-key.jks
 
 ## Vaihe 9 – iPhone (App Store)
 
-iOS-version kääntäminen vaatii Applen työkalut. Vaihtoehdot:
+iOS-version kääntäminen vaatii Applen työkalut. **Unity-versiossa:** avaa projekti Unityssä Macilla → **File → Build Profiles → iOS → Build** → avaa syntynyt Xcode-projekti ja jatka alla olevasta kohdasta 4. Luo ensin AdMobiin iOS-sovellus ja sen mainosyksiköt, ja vaihda ne `data.json`-tiedostoon (`ads.ios`), koska iOS käyttää nyt testimainoksia. Selainversion vaihtoehdot:
 
 **A) Oma tai lainattu Mac**
 1. Liity Apple Developer Programiin: <https://developer.apple.com/programs/> (99 $/v).
