@@ -1,8 +1,10 @@
-// Sound effects, ambience and background music, all synthesized: no audio files (a port of core/Audio.ts).
-// The effects are rendered once into AudioClips from the web game's recipes (tones with exponential
-// envelopes and pitch glides, filtered noise bursts) and played on a pool of 2D sources with the web
-// version's distance fade and stereo pan. The ambience loops (crowd, cooler hum, street, rain, truck engine,
-// floor scrubber) and the procedural store music are generated live on the audio thread.
+// Sound effects, ambience and the store music (a port of core/Audio.ts).
+// The effects are synthesized: rendered once into AudioClips from the web game's recipes (tones with exponential
+// envelopes and pitch glides, filtered noise bursts) and played on a pool of 2D sources with the web version's
+// distance fade and stereo pan. The ambience loops (cooler hum, rain, truck engine, floor scrubber) are generated
+// live on the audio thread. The store music is two recorded pieces (Resources/Music, made by
+// Tools/Audio/make_store_music.py) played one after the other from the store's ceiling speakers: outside the
+// store it is softer and muffled by the walls.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -24,6 +26,21 @@ namespace Supermarket
         LiveAudio live;
         static float lx, lz, lyaw;
         static readonly System.Random rng = new System.Random();
+
+        // the store music
+        static readonly string[] Tracks = { "aisle_bossa", "sunny_checkout" };
+        const float MUSIC_LEVEL = 0.9f;
+        static bool musicOn;
+        AudioSource music;
+        AudioLowPassFilter musicLp;
+        AudioClip[] tracks = new AudioClip[0];
+        int track;
+        float musicFade, musicGap = 0.5f, musicStarted = -10, place = 1, placeNow = 1;
+
+        /// <summary>How much of the town is heard: 1 outside, little through the store's walls.</summary>
+        public static float OutdoorGain { get; set; } = 1;
+        /// <summary>Where the player hears from (web x, z).</summary>
+        public static Vector2 Listener => new Vector2(lx, lz);
 
         /// <summary>Creates the audio system (once).</summary>
         public static void Init(Transform parent, float sfx, float music)
@@ -50,7 +67,7 @@ namespace Supermarket
             uint seed = 0x9e3779b9u;
             foreach (var name in Names)
             {
-                int variants = name == "coins" || name == "repair" ? 3 : name == "step" ? 4 : 1;
+                int variants = name == "coins" || name == "repair" || name == "car" ? 3 : name == "step" ? 4 : name == "bird" ? 6 : 1;
                 var list = new AudioClip[variants];
                 for (int v = 0; v < variants; v++) list[v] = Render(name, ref seed);
                 clips[name] = list;
@@ -68,6 +85,51 @@ namespace Supermarket
             live.SetRate(AudioSettings.outputSampleRate);
             AudioSettings.OnAudioConfigurationChanged += OnConfigChanged;
             src.Play();
+            // the music: its own source with a low-pass filter for hearing it through the walls
+            var mg = new GameObject("Music");
+            mg.transform.SetParent(transform, false);
+            music = mg.AddComponent<AudioSource>();
+            music.playOnAwake = false;
+            music.loop = false;
+            music.spatialBlend = 0;
+            music.dopplerLevel = 0;
+            music.priority = 0;
+            music.volume = 0;
+            musicLp = mg.AddComponent<AudioLowPassFilter>();
+            musicLp.cutoffFrequency = 22000;
+            musicLp.lowpassResonanceQ = 0.8f;
+            var found = new List<AudioClip>();
+            foreach (var t in Tracks)
+            {
+                var c = Resources.Load<AudioClip>("Music/" + t);
+                if (c != null) found.Add(c);
+            }
+            tracks = found.ToArray();
+            track = tracks.Length > 0 ? rng.Next(tracks.Length) : 0;
+        }
+
+        /// <summary>The playlist: one piece after the other with a short pause, faded in and out, softer outside.</summary>
+        void Update()
+        {
+            if (music == null || tracks.Length == 0 || AudioListener.pause) return;
+            float dt = Time.unscaledDeltaTime;
+            bool want = musicOn && MusicVolume > 0.001f;
+            musicFade = Mathf.MoveTowards(musicFade, want ? 1 : 0, dt / 1.2f);
+            placeNow = Mathf.MoveTowards(placeNow, place, dt * 1.5f);
+            music.volume = MusicVolume * MUSIC_LEVEL * musicFade * placeNow;
+            musicLp.cutoffFrequency = Mathf.Lerp(1200, 22000, Mathf.InverseLerp(0.35f, 1, placeNow));
+            if (!want)
+            {
+                if (musicFade <= 0 && music.isPlaying) music.Stop();
+                return;
+            }
+            if (music.isPlaying || Time.unscaledTime - musicStarted < 1) return;
+            if ((musicGap -= dt) > 0) return;
+            music.clip = tracks[track % tracks.Length];
+            track++;
+            music.Play();
+            musicStarted = Time.unscaledTime;
+            musicGap = 2.5f;
         }
 
         void OnDestroy()
@@ -88,11 +150,7 @@ namespace Supermarket
         {
             SfxVolume = Mathf.Clamp01(sfx);
             MusicVolume = Mathf.Clamp01(music);
-            if (I != null && I.live != null)
-            {
-                I.live.sfx = SfxVolume;
-                I.live.music = MusicVolume;
-            }
+            if (I != null && I.live != null) I.live.sfx = SfxVolume;
         }
 
         /// <summary>Where the player hears from (web x, z and the camera yaw).</summary>
@@ -103,13 +161,28 @@ namespace Supermarket
             lyaw = yaw;
         }
 
-        /// <summary>The procedural store music on or off.</summary>
-        public static void Music(bool on)
+        /// <summary>The store music on or off.</summary>
+        public static void Music(bool on) => musicOn = on;
+
+        /// <summary>What the music source is doing (for the test bridge): the piece, its position and volume.</summary>
+        public static string MusicInfo
         {
-            if (I != null && I.live != null) I.live.musicOn = on;
+            get
+            {
+                if (I == null || I.music == null) return "none";
+                var m = I.music;
+                return (m.clip != null ? m.clip.name : "-") + (m.isPlaying ? " playing " : " stopped ") + m.time.ToString("0.0")
+                    + "s vol " + m.volume.ToString("0.00") + " lp " + Mathf.RoundToInt(I.musicLp.cutoffFrequency) + " of " + I.tracks.Length;
+            }
         }
 
-        /// <summary>An ambience loop ("crowd", "hum", "street", "rain", "engine", "scrubber"); the level 0..1 is approached smoothly.</summary>
+        /// <summary>How the music is heard: 1 in the store under the speakers, lower (and muffled) outside.</summary>
+        public static void MusicPlace(float gain)
+        {
+            if (I != null) I.place = Mathf.Clamp01(gain);
+        }
+
+        /// <summary>An ambience loop ("hum", "rain", "engine", "scrubber"); the level 0..1 is approached smoothly.</summary>
         public static void SetLoop(string name, float target)
         {
             if (I == null || I.live == null) return;
@@ -157,12 +230,12 @@ namespace Supermarket
         {
             "beep", "click", "tab", "key", "pop", "pickup", "thud", "drop", "chaching", "drawer", "coins", "cash", "approved", "error",
             "chime", "door", "notify", "warn", "success", "levelup", "trash", "mop", "spray", "horn", "reverse", "step", "repair",
-            "buzz", "alarm", "unlock", "coffee", "flush", "scrubber",
+            "buzz", "alarm", "unlock", "coffee", "flush", "scrubber", "car", "bird",
         };
 
         static AudioClip Render(string name, ref uint seed)
         {
-            var buf = new float[(int)(CLIP_RATE * 2.2f)];
+            var buf = new float[(int)(CLIP_RATE * (name == "car" ? 4.2f : 2.2f))];
             var r = new Recipe(buf, CLIP_RATE, seed);
             const Wave Sine = Wave.Sine, Square = Wave.Square, Saw = Wave.Saw, Tri = Wave.Triangle;
             const Filter LP = Filter.Low, HP = Filter.High, BP = Filter.Band;
@@ -280,6 +353,30 @@ namespace Supermarket
                     break;
                 case "flush": r.Noise(0, 1.6f, 0.25f, LP, 1800, 0.6f, 300); break;
                 case "scrubber": r.Noise(0, 0.5f, 0.12f, LP, 300, 0.7f); break;
+                case "car":
+                {
+                    // a car driving past: tyre and engine noise that swells as it comes, peaks as it passes
+                    // (at 1.6 s) and fades away with its pitch dropping
+                    float pitch = 0.85f + r.Rand01() * 0.3f;
+                    r.Noise(0, 1.7f, 0.2f, LP, 420 * pitch, 0.7f, 1000 * pitch, 1.55f);
+                    r.Noise(1.6f, 2.4f, 0.2f, LP, 950 * pitch, 0.7f, 330 * pitch, 0.06f);
+                    r.Noise(0.8f, 1.6f, 0.035f, BP, 2600 * pitch, 1.5f, 1500 * pitch, 0.7f);
+                    break;
+                }
+                case "bird":
+                {
+                    // a small songbird: a few quick whistled chirps
+                    int chirps = 2 + (int)(r.Rand01() * 4);
+                    float t = 0, f0 = 3000 + r.Rand01() * 1800;
+                    for (int i = 0; i < chirps; i++)
+                    {
+                        float d = 0.05f + r.Rand01() * 0.07f;
+                        bool up = r.Rand01() < 0.5f;
+                        r.Tone(Sine, up ? f0 * 0.8f : f0 * 1.25f, t, d, 0.08f, 0.008f, up ? f0 * 1.3f : f0 * 0.85f);
+                        t += d + 0.04f + r.Rand01() * 0.08f;
+                    }
+                    break;
+                }
             }
             seed = r.seed;
             // trim the silent tail
@@ -311,9 +408,9 @@ namespace Supermarket
                 Mix(t0);
             }
 
-            public void Noise(float t0, float dur, float vol, Filter type, float freq, float q = 1, float freqEnd = -1)
+            public void Noise(float t0, float dur, float vol, Filter type, float freq, float q = 1, float freqEnd = -1, float attack = 0.01f)
             {
-                v.Noise(sr, type, freq, q, dur, vol, freqEnd);
+                v.Noise(sr, type, freq, q, dur, vol, freqEnd, attack);
                 Mix(t0);
             }
 
@@ -382,16 +479,16 @@ namespace Supermarket
         }
     }
 
-    /// <summary>One sound: an oscillator, an FM electric piano note or a noise burst, with the Web Audio style
-    /// envelope (exponential rise from 0.0001 to the volume, then down to 0.0001 at the end) and optional glide.</summary>
+    /// <summary>One sound: an oscillator or a noise burst, with the Web Audio style envelope (exponential rise from
+    /// 0.0001 to the volume, then down to 0.0001 at the end) and optional glide.</summary>
     sealed class Voice
     {
         public bool on;
-        int kind; // 0 tone, 1 e-piano, 2 noise
+        int kind; // 0 tone, 2 noise
         Wave wave;
         Filter ftype;
-        float q, sr, f, fk, mg, mgk, env, k1, k2;
-        double ph, ph2;
+        float q, sr, f, fk, env, k1, k2;
+        double ph;
         int n, nAtk, nDur, nEnd;
         readonly Biquad bq = new Biquad();
 
@@ -405,7 +502,7 @@ namespace Supermarket
             k1 = Mathf.Pow(vol / 0.0001f, 1f / nAtk);
             k2 = Mathf.Pow(0.0001f / vol, 1f / (nDur - nAtk));
             n = 0;
-            ph = ph2 = 0;
+            ph = 0;
             on = true;
         }
 
@@ -419,24 +516,14 @@ namespace Supermarket
             fk = freqEnd > 0 ? Mathf.Pow(Mathf.Max(20, freqEnd) / freq, 1f / nDur) : 1;
         }
 
-        public void EPiano(float rate, float freq, float dur, float vol)
-        {
-            sr = rate;
-            kind = 1;
-            f = freq;
-            Envelope(vol, 0.01f, dur);
-            mg = freq * 0.6f;
-            mgk = Mathf.Pow(0.05f / 0.6f, 1f / nDur);
-        }
-
-        public void Noise(float rate, Filter type, float freq, float qv, float dur, float vol, float freqEnd = -1)
+        public void Noise(float rate, Filter type, float freq, float qv, float dur, float vol, float freqEnd = -1, float attack = 0.01f)
         {
             sr = rate;
             kind = 2;
             ftype = type;
             q = qv;
             f = freq;
-            Envelope(vol, 0.01f, dur);
+            Envelope(vol, attack, dur);
             fk = freqEnd > 0 ? Mathf.Pow(freqEnd / freq, 1f / nDur) : 1;
             bq.Reset();
             bq.Set(type, f, q, sr);
@@ -475,16 +562,6 @@ namespace Supermarket
                 if (fk != 1 && (n & 15) == 0 && n < nDur) bq.Set(ftype, f * Mathf.Pow(fk, n), q, sr);
                 s = bq.Process(NoiseRng.Next(ref seed));
             }
-            else if (kind == 1)
-            {
-                float m = (float)Math.Sin(2 * Math.PI * ph2) * mg;
-                ph2 += 2 * f / sr;
-                if (ph2 >= 1) ph2 -= Math.Floor(ph2);
-                if (n < nDur) mg *= mgk;
-                ph += (f + m) / sr;
-                if (ph >= 1 || ph < 0) ph -= Math.Floor(ph);
-                s = (float)Math.Sin(2 * Math.PI * ph);
-            }
             else
             {
                 float dt = f / sr;
@@ -503,14 +580,14 @@ namespace Supermarket
         }
     }
 
-    /// <summary>The ambience loops and the procedural music, generated on the audio thread.</summary>
+    /// <summary>The ambience loops, generated on the audio thread: the cooler hum, rain, the truck or forklift engine
+    /// and the floor scrubber.</summary>
     public class LiveAudio : MonoBehaviour
     {
-        public static readonly string[] Loops = { "crowd", "hum", "street", "rain", "engine", "scrubber" };
-        public volatile float sfx = 0.8f, music = 0.35f;
-        public volatile bool musicOn;
-        public readonly float[] target = new float[6];
-        readonly float[] cur = new float[6];
+        public static readonly string[] Loops = { "hum", "rain", "engine", "scrubber" };
+        public volatile float sfx = 0.8f;
+        public readonly float[] target = new float[4];
+        readonly float[] cur = new float[4];
         volatile int rate = 48000;
         uint seed = 0x2545F491u;
 
@@ -519,30 +596,15 @@ namespace Supermarket
         sealed class Loop { public NoiseLayer[] noise; public ToneLayer[] tones; }
         Loop[] loops;
 
-        // music
-        readonly Voice[] voices = new Voice[40];
-        double clock, nextNote;
-        int step;
-        float musicGain;
-        bool sequencing;
-        readonly System.Random mrng = new System.Random(7);
-        static readonly int[][] ProgA = { new[] { 60, 64, 67 }, new[] { 57, 60, 64 }, new[] { 53, 57, 60 }, new[] { 55, 59, 62 } };
-        static readonly int[][] ProgB = { new[] { 60, 64, 67 }, new[] { 52, 55, 59 }, new[] { 53, 57, 60 }, new[] { 55, 59, 62 } };
-        static readonly int[] Pent = { 72, 74, 76, 79, 81, 84 };
-        readonly int[] choices = new int[6];
-
         static NoiseLayer N(Filter t, float f, float q, float vol, float lfoRate = 0, float lfoDepth = 0) =>
             new NoiseLayer { type = t, freq = f, q = q, vol = vol, lfoRate = lfoRate, lfoDepth = lfoDepth };
         static ToneLayer T(Wave w, float f, float vol) => new ToneLayer { wave = w, freq = f, vol = vol };
 
         void Awake()
         {
-            for (int i = 0; i < voices.Length; i++) voices[i] = new Voice();
             loops = new[]
             {
-                new Loop { noise = new[] { N(Filter.Band, 450, 0.9f, 0.35f, 0.7f, 0.12f), N(Filter.Band, 1100, 1.2f, 0.12f, 1.3f, 0.06f) }, tones = new ToneLayer[0] },
-                new Loop { noise = new[] { N(Filter.Low, 200, 0.5f, 0.05f) }, tones = new[] { T(Wave.Sine, 58, 0.25f), T(Wave.Sine, 117, 0.08f) } },
-                new Loop { noise = new[] { N(Filter.Low, 380, 0.4f, 0.35f, 0.08f, 0.15f) }, tones = new ToneLayer[0] },
+                new Loop { noise = new NoiseLayer[0], tones = new[] { T(Wave.Sine, 58, 0.25f), T(Wave.Sine, 117, 0.08f) } },
                 new Loop { noise = new[] { N(Filter.High, 1600, 0.3f, 0.3f), N(Filter.Band, 5000, 0.5f, 0.12f, 6, 0.05f) }, tones = new ToneLayer[0] },
                 new Loop { noise = new[] { N(Filter.Low, 250, 0.8f, 0.3f) }, tones = new[] { T(Wave.Saw, 42, 0.12f), T(Wave.Saw, 63, 0.06f) } },
                 new Loop { noise = new[] { N(Filter.Low, 600, 0.6f, 0.25f) }, tones = new[] { T(Wave.Saw, 75, 0.07f) } },
@@ -573,8 +635,7 @@ namespace Supermarket
             if (loops == null) return;
             float sr = rate;
             float smooth = 1 - Mathf.Exp(-1f / (0.4f * sr));
-            float ambGain = sfx * 0.6f, musGain = music * 0.45f;
-            bool wantMusic = musicOn && music > 0.001f;
+            float ambGain = sfx * 0.6f;
             int frames = data.Length / channels;
             for (int fi = 0; fi < frames; fi++)
             {
@@ -605,77 +666,9 @@ namespace Supermarket
                     }
                     amb += v * c;
                 }
-                float mus = 0;
-                musicGain += ((wantMusic ? 1f : 0f) - musicGain) * smooth;
-                if (wantMusic && !sequencing)
-                {
-                    sequencing = true;
-                    nextNote = clock + 0.1;
-                    step = 0;
-                }
-                if (sequencing)
-                {
-                    if (!wantMusic && musicGain < 1e-4f)
-                    {
-                        sequencing = false;
-                        foreach (var vo in voices) vo.on = false;
-                    }
-                    else
-                    {
-                        if (wantMusic && clock >= nextNote)
-                        {
-                            Schedule(sr);
-                            nextNote += 60.0 / 96 / 2;
-                            step++;
-                        }
-                        foreach (var vo in voices) if (vo.on) mus += vo.Next(ref seed);
-                        mus *= musicGain;
-                    }
-                }
-                clock += 1.0 / sr;
-                float s = amb * ambGain + mus * musGain;
+                float s = amb * ambGain;
                 for (int ch = 0; ch < channels; ch++) data[fi * channels + ch] += s;
             }
-        }
-
-        Voice FreeVoice()
-        {
-            foreach (var v in voices) if (!v.on) return v;
-            return null;
-        }
-
-        static float Mf(int n) => 440f * Mathf.Pow(2, (n - 69) / 12f);
-        float R() => (float)mrng.NextDouble();
-
-        /// <summary>One eighth note of the store music: I-vi-IV-V / I-iii-IV-V in C, soft e-piano chords, bass,
-        /// a pentatonic melody and light percussion (the web game's sequencer).</summary>
-        void Schedule(float sr)
-        {
-            float stepDur = 60f / 96 / 2;
-            int s = step % 8;
-            int chordIdx = step / 8 % 4;
-            var prog = step / 32 % 2 == 0 ? ProgA : ProgB;
-            var chord = prog[chordIdx];
-            if (s == 0)
-            {
-                foreach (int nn in chord) FreeVoice()?.EPiano(sr, Mf(nn), stepDur * 7.5f, 0.05f);
-                FreeVoice()?.Tone(sr, Wave.Sine, Mf(chord[0] - 24), stepDur * 3.5f, 0.16f, 0.02f);
-            }
-            if (s == 4) FreeVoice()?.Tone(sr, Wave.Sine, Mf(chord[0] - 24 + (R() < 0.5f ? 7 : 12)), stepDur * 3.5f, 0.12f, 0.02f);
-            if (s % 2 == 1 || R() < 0.25f)
-            {
-                int nc = 0;
-                foreach (int p in Pent)
-                {
-                    bool inChord = false;
-                    foreach (int c in chord) if ((p - c) % 12 == 0) inChord = true;
-                    if (inChord || R() < 0.3f) choices[nc++] = p;
-                }
-                if (R() < 0.65f && nc > 0) FreeVoice()?.EPiano(sr, Mf(choices[mrng.Next(nc)]), stepDur * 1.8f, 0.035f);
-            }
-            if (s % 2 == 0) FreeVoice()?.Noise(sr, Filter.High, 8000, 1, 0.04f, 0.035f);
-            if (s == 0 || s == 4) FreeVoice()?.Tone(sr, Wave.Sine, 95, 0.18f, 0.15f, 0.002f, 45);
-            if (s == 2 || s == 6) FreeVoice()?.Noise(sr, Filter.Band, 1800, 0.8f, 0.09f, 0.05f);
         }
     }
 }

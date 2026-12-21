@@ -332,15 +332,26 @@ namespace Supermarket
             GameAudio.Play("success");
         }
 
-        /// <summary>Where the player hears from, and the ambience: the street, the crowd, rain and the nearest cooler.</summary>
+        float birdT = 3;
+
+        /// <summary>Where the player hears from, and the ambience: the music from the store's speakers, rain, birds in
+        /// the town (the passing cars sound from City) and the hum of the nearest cooler.</summary>
         void UpdateAudio()
         {
             var p = player.WebPos;
             GameAudio.SetListener(p.x, p.z, player.yaw);
             bool outside = !store.IsIndoors(p.x, p.z);
-            GameAudio.SetLoop("street", outside ? 0.5f : 0.12f);
-            GameAudio.SetLoop("crowd", Mathf.Min(0.5f, (customers != null ? customers.InStore : 0) * 0.03f));
+            GameAudio.OutdoorGain = outside ? 1 : 0.12f;
+            GameAudio.MusicPlace(outside ? 0.35f : 1);
             GameAudio.SetLoop("rain", dayNight.rain * (outside ? 0.6f : 0.2f));
+            // small birds sing in the trees on dry days
+            bool dry = state.weather != "rain" && state.weather != "snow";
+            if (outside && dry && state.minutes >= 6 * 60 && state.minutes < 19 * 60 && (birdT -= Time.deltaTime) <= 0)
+            {
+                birdT = Random.Range(2.5f, 8f);
+                float a = Random.value * Mathf.PI * 2, d = Random.Range(6f, 16f);
+                GameAudio.Play("bird", new Vector3(p.x + Mathf.Cos(a) * d, 0, p.z + Mathf.Sin(a) * d), Random.Range(0.3f, 0.6f), 30);
+            }
             float hum = 0;
             if (furniture.powerOn)
                 foreach (var f in furniture.items.Values)

@@ -140,7 +140,8 @@ namespace Supermarket
                 float dx = tr.x - pp.x, dz = Data.street.laneNear - pp.y;
                 eng = Mathf.Max(eng, Mathf.Clamp01(1 - Mathf.Sqrt(dx * dx + dz * dz) / 30));
             }
-            GameAudio.SetLoop("engine", Mathf.Max(eng * 0.6f, g.forklift != null ? g.forklift.EngineLevel : 0));
+            // (a truck on the street is heard only faintly through the store's walls)
+            GameAudio.SetLoop("engine", Mathf.Max(eng * 0.6f * GameAudio.OutdoorGain, g.forklift != null ? g.forklift.EngineLevel : 0));
         }
 
         /// <summary>Truck positions (web x, z) that street traffic must not drive through.</summary>

@@ -118,6 +118,8 @@ Päivityksiin nosta `AndroidBuild.cs`-tiedostossa `Version` (esim. 2.0.1) ja `Ve
   - Henkilökunta: kassat, hyllyttäjät, siivoojat, vartijat, teknikot ja esimiehet. He tarvitsevat taukotilan ja ylennyksiä.
   - Tontit ja huoneet, tuotelisenssit, päivitykset ja lainat.
   - Markkinointi, tapahtumat ja päivittäiset tehtävät, aloitusopastus (Mike) ja päivän lopun tilinpäätös laskuineen.
+- **Äänet**: kaupan oma musiikki (kaksi rauhallista kappaletta kaupan kaiuttimista, ulkona hiljaisempana), ohi ajavat
+  autot, linnut, sade, kylmälaitteiden hurina ja tehosteäänet.
 - **Tallennus**: automaattinen tallennus ja 3 tallennuspaikkaa.
 - **Asetukset**: grafiikan laatu (AUTO, LOW, MEDIUM, HIGH), katsomisnopeus, y-akselin kääntö, näkökenttä, pään heilunta,
   äänet, musiikki, värinä, sesonkitapahtumat ja FPS-näyttö.
@@ -143,8 +145,10 @@ Päivityksiin nosta `AndroidBuild.cs`-tiedostossa `Version` (esim. 2.0.1) ja `Ve
 - `Assets/Resources/WebExport`: selainversiosta viety data (`data.json`), mallit ja tekstuurit.
 - `Assets/Resources/Characters`: hahmot, niiden tekstuurit, `characters.json` ja animaatiot (`anims.bytes`).
 - `Assets/Resources/Shaders`, `Fonts`, `UI`: varjostimet, fontit ja emojikuvat.
+- `Assets/Resources/Music`: kaupan musiikki (Ogg Vorbis, soitetaan suoratoistona).
 - `Tools/Ads`: Google Mobile Ads -lisäosa. `Tools/Characters`: työkalut hahmojen tekoon Rocketbox-kirjastosta.
-  `Tools/UI`: emojikuvien teko.
+  `Tools/UI`: emojikuvien teko. `Tools/Audio/make_store_music.py`: kaupan musiikin sävellys ja teko
+  (FluidSynth ja Fluid R3 -äänipankki).
 
 Selainversion koordinaatit säilyvät koodissa sellaisinaan: Unity-sijainti on (x, y, −z) ja kääntökulma −ry.
 
@@ -166,3 +170,5 @@ Hahmojen ja animaatioiden lisääminen: katso `Tools/Characters/README.md`.
   (`Assets/Resources/Characters/ROCKETBOX-LICENSE.txt`).
 - Emojikuvat: Noto Color Emoji, Apache License 2.0 (`Assets/Resources/UI/NOTO-EMOJI-LICENSE.txt`).
 - Google Mobile Ads Unity -lisäosa: Apache License 2.0 (`Tools/Ads/LICENSE-GoogleMobileAds.txt`).
+- Musiikin soitinäänet: Fluid R3 -äänipankki, MIT-lisenssi, Copyright (c) 2000-2002, 2008 Frank Wen
+  (`Assets/Resources/Music/FLUID-R3-LICENSE.txt`).

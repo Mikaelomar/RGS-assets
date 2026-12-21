@@ -342,6 +342,7 @@ namespace Supermarket
             }
             sb.Append(" | modal ").Append(g.input.modal).Append(" register ").Append(g.checkout != null && g.checkout.PlayerAtRegister)
               .Append(" app ").Append(g.app.IsOpen).Append(" dialog ").Append(Dialogs.Open);
+            sb.Append(" | music ").Append(GameAudio.MusicInfo);
             Log(sb.ToString());
         }
 
