@@ -493,6 +493,15 @@ namespace Supermarket
                 }
                 case "lockers":
                     return c != null ? null : P("Staff lockers", g.staff != null ? $"{g.staff.OnShiftCount()} employees on shift" : null, "");
+                case "oven":
+                {
+                    if (c != null || g.bakery == null) return null;
+                    if (Bakery.Baking(s)) return P("🔥 Baking in progress", $"Ready in {g.bakery.MinutesLeft(f)} min", "");
+                    var bp = g.bakery.Choose();
+                    if (bp == null)
+                        return P("Bakery oven", S.licenses.Contains("bakery") ? "Nothing to bake yet" : "Unlock the Bakery Permit in the app to bake", "");
+                    return P($"🔥 Bake {bp.perBox} × {bp.name}", $"Ingredients {Util.Money(Bakery.IngredientCost(bp))} · ready in {Bakery.BAKE_MIN} min", "Bake");
+                }
                 case "trash":
                 {
                     float fill = RawF(s, "fill");
@@ -890,6 +899,9 @@ namespace Supermarket
                     return;
                 case "computer":
                     if (c == null && kind == ActKind.Tap) g.app.Open();
+                    return;
+                case "oven":
+                    if (c == null && kind == ActKind.Tap && g.bakery != null && !Bakery.Baking(s)) g.bakery.StartBake(f);
                     return;
                 case "breaker":
                     if (c == null && kind == ActKind.Hold && g.power.Outage)

@@ -625,7 +625,7 @@ namespace Supermarket
             {
                 case "cashier": Cashier(e, dt); break;
                 case "stocker": Stocker(e, dt, p => true); break;
-                case "baker": Stocker(e, dt, p => p.category == "bakery"); break;
+                case "baker": Stocker(e, dt, p => p.category == "bakery", true); break;
                 case "butcher": Stocker(e, dt, p => p.category == "meat" || p.category == "fish"); break;
                 case "deptmanager": Stocker(e, dt, p => true); break;
                 case "cleaner": Cleaner(e, dt); break;
@@ -961,7 +961,7 @@ namespace Supermarket
             return bestSlot != null;
         }
 
-        void Stocker(Employee e, float dt, System.Func<ProductDef, bool> filter)
+        void Stocker(Employee e, float dt, System.Func<ProductDef, bool> filter, bool bake = false)
         {
             var a = e.agent;
             var t = e.task;
@@ -981,6 +981,18 @@ namespace Supermarket
                     e.task = new StaffTask { kind = "expired", slot = r };
                     a.GoTo(r.slot.accessWeb.x, r.slot.accessWeb.z, P.nav);
                     return;
+                }
+                // bakers keep the oven busy
+                if (bake && g.bakery != null && g.bakery.CanBake())
+                {
+                    var oven = g.bakery.Oven();
+                    if (oven != null && !FurnClaimed(oven))
+                    {
+                        var op = oven.world.MultiplyPoint3x4(new Vector3(0, 0, oven.def.sizeD / 2 + 0.45f));
+                        e.task = new StaffTask { kind = "bake", f = oven };
+                        a.GoTo(op.x, op.z, P.nav);
+                        return;
+                    }
                 }
                 if (!FindNeed(filter, out var slot, out var box))
                 {
@@ -1013,6 +1025,30 @@ namespace Supermarket
                 {
                     int n = g.shelves.RemoveExpired(t.slot);
                     if (n > 0) S.AddStat("wasted", n);
+                    Pose(a, null);
+                    e.task = null;
+                }
+                return;
+            }
+            if (t.kind == "bake")
+            {
+                if (!a.arrived)
+                {
+                    t.t += dt;
+                    if (t.t > 40) e.task = null;
+                    return;
+                }
+                if (t.step == 0)
+                {
+                    t.step = 1;
+                    t.t = 0;
+                }
+                a.faceYaw = t.f.s.ry + Mathf.PI; // facing the oven door
+                Pose(a, "work");
+                t.t += dt * e.SpeedMul;
+                if (t.t > 3)
+                {
+                    if (g.furniture.items.ContainsKey(t.f.s.uid) && !t.f.hidden) g.bakery.StartBake(t.f);
                     Pose(a, null);
                     e.task = null;
                 }

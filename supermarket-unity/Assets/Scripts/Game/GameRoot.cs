@@ -45,6 +45,8 @@ namespace Supermarket
         public EventSystem events;
         /// <summary>Rain, snow and the winter look of the street.</summary>
         public Weather weather;
+        /// <summary>The bakery oven: bread baked in the store.</summary>
+        public Bakery bakery;
         float seasonT;
         bool? winterShown;
         /// <summary>Simulation paused (a dialog or a full-screen menu is open).</summary>
@@ -142,6 +144,7 @@ namespace Supermarket
             weather = Weather.Create(transform, (x, z) => !store.IsIndoors(x, z));
             power = new PowerSystem(this);
             events = new EventSystem(this);
+            bakery = new Bakery(this);
             power.Load();
             events.Load();
             Marketing.Recompute(state);
