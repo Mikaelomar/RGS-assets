@@ -1,6 +1,6 @@
 // Android release settings and one-click builds (menu Supermarket):
 //   Build Android App Bundle (Google Play) → Builds/SupermarketLife-<version>.aab, signed with the upload key
-//   Build Android APK (test on a phone)    → Builds/SupermarketLife-<version>-test.apk (development build, test ads)
+//   Build Android APK (test on a phone)    → Builds/SupermarketLife-<version>-test.apk (Google's test ads)
 // The upload key is read from keystore.properties next to the Assets folder (never committed):
 //   storeFile=Keystore/upload-key.jks
 //   storePassword=...
@@ -229,15 +229,17 @@ namespace Supermarket.EditorTools
             string outDir = Path.Combine(ProjectRoot, "Builds");
             Directory.CreateDirectory(outDir);
             string path = Path.Combine(outDir, $"SupermarketLife-{Version}" + (bundle ? ".aab" : "-test.apk"));
-            // the test APK is a development build: it shows Google's test ads, so tapping them on your own phone is
-            // safe (tapping your own live ads can get the AdMob account closed); the bundle for Google Play has the real ads
+            // the test APK runs like the release (no "Development Build" mark, so its screenshots can go to the store)
+            // but always shows Google's test ads (SUPERMARKET_TEST_ADS): tapping them on your own phone is safe, while
+            // tapping your own live ads can get the AdMob account closed. The bundle for Google Play has the real ads.
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes,
                 locationPathName = path,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
-                options = bundle ? BuildOptions.None : BuildOptions.Development,
+                options = BuildOptions.None,
+                extraScriptingDefines = bundle ? null : new[] { "SUPERMARKET_TEST_ADS" },
             });
             var sum = report.summary;
             if (sum.result == BuildResult.Succeeded)

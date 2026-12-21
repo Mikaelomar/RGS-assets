@@ -1110,10 +1110,24 @@ namespace Supermarket
         /// <summary>0 (filthy) .. 1 (spotless): dirty floors, spills, litter, full trash bins and a dirty restroom.</summary>
         public float Cleanliness() => g.cleaning != null ? g.cleaning.Cleanliness() : 1;
 
+        /// <summary>A short name for a thought bubble: without sizes and counts ("Golden Potatoes 2kg" → "Golden Potatoes",
+        /// "Free Range Eggs (12)" → "Free Range Eggs"), and only the last two words of a long name ("Cloud Soft Toilet Paper"
+        /// → "Toilet Paper"). The last word alone was often only "2kg", "(12)" or "Bunch".</summary>
         static string ShortName(ProductDef p)
         {
-            var w = p.name.Split(' ');
-            return w.Length > 1 ? w[w.Length - 1] : p.name;
+            var words = new List<string>();
+            foreach (var w in p.name.Split(' '))
+            {
+                if (w.Length == 0 || w.StartsWith("(")) continue;
+                bool size = false;
+                foreach (char ch in w) if (char.IsDigit(ch)) { size = true; break; }
+                if (!size) words.Add(w);
+            }
+            if (words.Count == 0) return p.name;
+            string all = string.Join(" ", words);
+            if (all.Length <= 18 || words.Count == 1) return all;
+            string two = words[words.Count - 2] + " " + words[words.Count - 1];
+            return two.Length <= 18 ? two : words[words.Count - 1];
         }
     }
 }

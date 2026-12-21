@@ -54,8 +54,12 @@ Editorissa peli toimii ilman mainoksia.
 3. Asenna se: **File → Build Profiles** (tai *Build Settings*) → Android → **Run Device** = puhelimesi → **Build And Run**,
    tai kopioi APK puhelimeen ja avaa se.
 
-Testi-APK on *development build*: sen nurkassa lukee "Development Build", ja se näyttää aina **Googlen testimainoksia**.
+Testi-APK toimii kuten julkaisuversio, mutta se näyttää aina **Googlen testimainoksia**.
 Älä koskaan klikkaa omia oikeita mainoksiasi, koska AdMob voi sulkea tilin. Siksi testaa vain testi-APK:lla.
+
+Komentoriviltä (ilman Unityn ikkunaa) samat käännökset tehdään kahdessa ajossa, jotka on kuvattu tiedoston
+`Assets/Editor/BatchTools.cs` alussa: ensin `BatchTools.Prepare` yhdessä `-importPackage`-valinnan kanssa, sitten
+`AndroidBuild.BuildApk` (testi) tai `AndroidBuild.BuildAab` (Google Play).
 
 ## 3. Julkaisu Google Playhin
 
