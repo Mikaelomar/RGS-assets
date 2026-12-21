@@ -1,10 +1,13 @@
-// Builds the game from the command line, without opening the Unity window (two runs, because the ads plugin
-// that the first run imports compiles only when Unity starts again):
-//   1) Unity.exe -batchmode -quit -projectPath <project> -executeMethod Supermarket.EditorTools.BatchTools.Prepare -logFile prepare.log
+// Builds the game from the command line, without opening the Unity window. Two runs, because what the first
+// run adds compiles only when Unity starts again:
+//   1) Unity.exe -batchmode -quit -projectPath <project>
+//        -importPackage <project>/Tools/Ads/GoogleMobileAds-v11.6.0.unitypackage
+//        -executeMethod Supermarket.EditorTools.BatchTools.Prepare -logFile prepare.log
 //   2) Unity.exe -batchmode -quit -projectPath <project> -buildTarget Android
 //        -executeMethod Supermarket.EditorTools.AndroidBuild.BuildApk -logFile build.log    (BuildAab for Google Play)
-// The first run sets the project up (Supermarket → Setup Project), imports the Google Mobile Ads plugin and adds
-// the External Dependency Manager package that puts the Google ads libraries into the Android build.
+// Run 1 imports the Google Mobile Ads plugin (-importPackage: AssetDatabase.ImportPackage finishes only after a
+// command-line run has already quit), sets the project up (Supermarket → Setup Project) and adds the External
+// Dependency Manager package that puts the Google ads libraries into the Android build.
 using System.Diagnostics;
 using System.Threading;
 using UnityEditor;
@@ -18,9 +21,12 @@ namespace Supermarket.EditorTools
         public static void Prepare()
         {
             ProjectSetup.Run();
-            AdsSetup.ImportPluginNow();
             if (!AdsSetup.EdmDeclared()) AddPackage(AdsSetup.EdmName + "@" + AdsSetup.EdmVersion);
             AssetDatabase.SaveAssets();
+            // the ads define is turned on by the build once the plugin has compiled (AdsSetup.EnsureConfigured)
+            if (!AdsSetup.PluginPresent && !AdsSetup.PluginFilesPresent)
+                Debug.LogWarning("Supermarket: the Google Mobile Ads plugin is not in Assets yet. Add " +
+                                 "-importPackage " + AdsSetup.PackagePath + " to this command (the build stops without it).");
             Debug.Log("Supermarket: the project is ready for a command-line build (run 2 builds it).");
         }
 

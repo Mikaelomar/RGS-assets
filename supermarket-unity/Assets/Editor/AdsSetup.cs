@@ -37,23 +37,10 @@ namespace Supermarket.EditorTools
         public static bool PluginPresent => FindType("GoogleMobileAds.Api.MobileAds") != null;
 
         /// <summary>The plugin's files are in Assets (right after the import they compile only on the next reload).</summary>
-        static bool PluginFilesPresent => File.Exists(Path.Combine(Application.dataPath, "GoogleMobileAds", "GoogleMobileAds.dll"));
+        public static bool PluginFilesPresent => File.Exists(Path.Combine(Application.dataPath, "GoogleMobileAds", "GoogleMobileAds.dll"));
 
-        /// <summary>Imports the plugin now, without a dialog (command-line builds: BatchTools.Prepare).</summary>
-        public static void ImportPluginNow()
-        {
-            if (PluginPresent || PluginFilesPresent) return;
-            string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", PACKAGE));
-            if (!File.Exists(path))
-            {
-                Debug.LogError("Supermarket: " + PACKAGE + " was not found, so the build will have no ads.");
-                return;
-            }
-            SessionState.SetBool(IMPORT_TRIED, true);
-            Debug.Log("Supermarket: importing the Google Mobile Ads plugin (" + PACKAGE + ").");
-            AssetDatabase.ImportPackage(path, false);
-            SetDefine(true);
-        }
+        /// <summary>The plugin package in the project (Tools/Ads), for Unity's -importPackage option.</summary>
+        public const string PackagePath = PACKAGE;
 
         /// <summary>The External Dependency Manager is in Packages/manifest.json.</summary>
         public static bool EdmDeclared()
