@@ -24,6 +24,8 @@ namespace Supermarket
             public bool locked;
             public BoxCollider blocker;
             public Vector3 centerWeb;
+            /// <summary>Customers may open it too (the entrances and the customer restroom).</summary>
+            public bool forPublic;
         }
 
         readonly HashSet<string> plots = new HashSet<string>();
@@ -32,8 +34,11 @@ namespace Supermarket
         Transform geo, colliders;
         LayoutDef L;
 
-        /// <summary>Agents (web x/z) that open automatic doors; the game fills this every frame.</summary>
+        /// <summary>Everybody (web x/z) who opens every door: the player, the staff, the pallet jack and the forklift.
+        /// The game fills this every frame.</summary>
         public readonly List<Vector2> doorAgents = new List<Vector2>();
+        /// <summary>Customers (web x/z): they open only the doors meant for them (the entrances, the customer restroom).</summary>
+        public readonly List<Vector2> publicDoorAgents = new List<Vector2>();
 
         /// <summary>A sign the player can tap (box in web space): the next expansion on a wall of the sales floor
         /// ("expansion", index) or the door of a locked room ("room", room id).</summary>
@@ -523,6 +528,7 @@ namespace Supermarket
             var room = d.room != null ? L.Room(d.room) : null;
             rt.locked = room != null && !rooms.Contains(room.id);
             if (d.id == "d_cwc" && !IsPlot(0, 2)) rt.locked = true;
+            rt.forPublic = room == null || room.isPublic;
             rt.root = new GameObject("door_" + d.id).transform;
             rt.root.SetParent(geo, false);
             Color dark = Data.HexLinear("#3d464d");
@@ -884,12 +890,13 @@ namespace Supermarket
                 bool near = false;
                 if (!d.locked)
                 {
-                    float r = d.def.kind == "auto" ? 2.6f : 1.6f;
-                    foreach (var a in doorAgents)
-                        if ((a - new Vector2(d.centerWeb.x, d.centerWeb.z)).sqrMagnitude < r * r) { near = true; break; }
+                    // open in time for whoever walks or drives up to it (web Building.update)
+                    float r = d.def.kind == "rollup" ? 3.6f : d.def.kind == "auto" ? 2.6f : 1.7f;
+                    var c = new Vector2(d.centerWeb.x, d.centerWeb.z);
+                    near = AnyNear(doorAgents, c, r) || (d.forPublic && AnyNear(publicDoorAgents, c, r));
                 }
                 float target = near ? 1 : 0;
-                float speed = d.def.kind == "rollup" ? 0.8f : 2.2f;
+                float speed = d.def.kind == "rollup" ? 0.9f : d.def.kind == "auto" ? 2.2f : 3.2f;
                 d.open = Mathf.MoveTowards(d.open, target, dt * speed);
                 float k = Mathf.SmoothStep(0, 1, d.open);
                 foreach (var p in d.panels)
@@ -899,7 +906,12 @@ namespace Supermarket
                         var off = p.alongX ? new Vector3(p.dir * p.travel * k, 0, 0) : new Vector3(0, 0, p.dir * p.travel * k);
                         p.t.localPosition = WS.U(p.baseWeb + off);
                     }
-                    else if (p.mode == "roll") p.t.localPosition = WS.U(p.baseWeb + new Vector3(0, p.travel * k, 0));
+                    else if (p.mode == "roll")
+                    {
+                        // the slats roll up into the hood instead of rising through the roof
+                        p.t.localPosition = WS.U(p.baseWeb + new Vector3(0, p.travel * k, 0));
+                        p.t.localScale = new Vector3(1, 1 - 0.85f * k, 1);
+                    }
                     else if (p.mode == "hinge")
                     {
                         float baseYaw = p.alongX ? 0 : -Mathf.PI / 2;
@@ -908,6 +920,13 @@ namespace Supermarket
                 }
                 if (d.blocker != null) d.blocker.enabled = d.locked || d.open < 0.6f;
             }
+        }
+
+        static bool AnyNear(List<Vector2> agents, Vector2 c, float r)
+        {
+            foreach (var a in agents)
+                if ((a - c).sqrMagnitude < r * r) return true;
+            return false;
         }
     }
 }

@@ -198,10 +198,22 @@ namespace Supermarket
             }
         }
 
-        /// <summary>The automatic doors open for everyone walking through them.</summary>
-        public void AddDoorAgents(List<Vector2> into)
+        /// <summary>The doors open for the people walking through them: the staff open every door, customers only the
+        /// doors meant for them. Pedestrians just walking past on the sidewalk do not open the entrance.</summary>
+        public void AddDoorAgents(List<Vector2> staffInto, List<Vector2> publicInto)
         {
-            foreach (var a in agents) if (!a.hidden) into.Add(a.XZ);
+            foreach (var a in agents)
+            {
+                if (a.hidden) continue;
+                if (a.staff) staffInto.Add(a.XZ);
+                else if (!IsPedestrian(a)) publicInto.Add(a.XZ);
+            }
+        }
+
+        bool IsPedestrian(Agent a)
+        {
+            foreach (var p in pedestrians) if (p.agent == a) return true;
+            return false;
         }
 
         /// <summary>Advances a pedestrian; returns true when they should be removed.</summary>

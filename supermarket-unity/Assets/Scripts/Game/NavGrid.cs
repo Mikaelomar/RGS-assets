@@ -139,13 +139,21 @@ namespace Supermarket
         public List<Vector2> Find(float ax, float az, float bx, float bz, bool staff = false, int maxIter = 40000)
         {
             Ensure();
-            var sa = NearestWalkable(ax, az, staff, 3);
-            var sb = NearestWalkable(bx, bz, staff, 4);
+            // somebody squeezed off the grid (against a shelf, in a door jamb) steps back onto it on their own side of
+            // the wall first; a goal inside furniture becomes the nearest free spot on the same side
+            bool startOff = !Walkable(ax, az, staff), goalOff = !Walkable(bx, bz, staff);
+            var sa = startOff ? NearestOnThisSide(ax, az, staff, 3) : new Vector2(ax, az);
+            var sb = goalOff ? NearestOnThisSide(bx, bz, staff, 4) : new Vector2(bx, bz);
             if (sa == null || sb == null) return null;
             int start = Idx(sa.Value.x, sa.Value.y);
             int goal = Idx(sb.Value.x, sb.Value.y);
             if (start < 0 || goal < 0) return null;
-            if (start == goal) return new List<Vector2> { new Vector2(bx, bz) };
+            if (start == goal)
+            {
+                var one = new List<Vector2> { goalOff ? sb.Value : new Vector2(bx, bz) };
+                if (startOff) one.Insert(0, sa.Value);
+                return one;
+            }
             cur++;
             if (cur > 4000000000u)
             {
@@ -202,9 +210,56 @@ namespace Supermarket
                     anchor = k - 1;
                 }
             }
-            pts.Add(new Vector2(bx, bz));
-            if (!Walkable(bx, bz, staff)) pts[pts.Count - 1] = sb.Value;
+            pts.Add(goalOff ? sb.Value : new Vector2(bx, bz));
+            if (startOff) pts.Insert(0, sa.Value);
             return pts;
+        }
+
+        readonly List<long> near = new List<long>(512);
+        static readonly RaycastHit[] rayHits = new RaycastHit[16];
+
+        /// <summary>The nearest walkable cell centre to (x, z) that is reachable in a straight line without passing
+        /// through a wall, a counter or a locked door (the plain nearest one can be behind a thin wall); null when
+        /// there is no walkable cell nearby.</summary>
+        Vector2? NearestOnThisSide(float x, float z, bool staff, float maxR)
+        {
+            int cx0 = Mathf.FloorToInt((x - X0) / CELL), cz0 = Mathf.FloorToInt((z - Z0) / CELL);
+            int R = Mathf.CeilToInt(maxR / CELL);
+            near.Clear();
+            for (int dz = -R; dz <= R; dz++)
+                for (int dx = -R; dx <= R; dx++)
+                {
+                    int cx = cx0 + dx, cz = cz0 + dz;
+                    if (cx < 0 || cz < 0 || cx >= W || cz >= H) continue;
+                    int i = cz * W + cx;
+                    if (Passable(i, staff)) near.Add(((long)(dx * dx + dz * dz) << 32) | (uint)i);
+                }
+            if (near.Count == 0) return null;
+            near.Sort();
+            for (int k = 0; k < near.Count && k < 24; k++)
+            {
+                var c = CellCenter((int)(near[k] & 0xffffffff));
+                if (!SolidBetween(x, z, c.x, c.y)) return c;
+            }
+            return CellCenter((int)(near[0] & 0xffffffff));
+        }
+
+        /// <summary>True when a wall, a piece of furniture or a locked door is in the way at hip height.</summary>
+        bool SolidBetween(float ax, float az, float bx, float bz)
+        {
+            var from = WS.U(ax, 0.8f, az);
+            var d = WS.U(bx, 0.8f, bz) - from;
+            float len = d.magnitude;
+            if (len < 1e-3f) return false;
+            int n = Physics.RaycastNonAlloc(from, d / len, rayHits, len, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var c = rayHits[i].collider;
+                if (c == null || c is CharacterController || c.attachedRigidbody != null) continue;
+                if (store != null && store.IsDoorBlocker(c, out bool locked) && !locked) continue;
+                return true;
+            }
+            return false;
         }
 
         static float H_(int i, int gx, int gz)

@@ -274,9 +274,11 @@ namespace Supermarket
             UpdateAudio();
             store.SetOpenSign(state.open);
             store.doorAgents.Clear();
+            store.publicDoorAgents.Clear();
             store.doorAgents.Add(player.WebXZ);
             if (pallets.Pushing) store.doorAgents.Add(pallets.PushXZ);
             forklift.AddDoorAgents(store.doorAgents);
+            if (people != null) people.AddDoorAgents(store.doorAgents, store.publicDoorAgents);
             if (!Paused)
             {
                 if (people != null) people.Tick(dt);

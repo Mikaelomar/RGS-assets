@@ -177,8 +177,16 @@ namespace Supermarket
                 if (stuckT > 2.5f && goal.HasValue)
                 {
                     stuckT = 0;
-                    pos.x += ((float)rng.NextDouble() - 0.5f) * 0.4f;
-                    pos.z += ((float)rng.NextDouble() - 0.5f) * 0.4f;
+                    // a small sidestep, but never into a shelf or a wall (from there the way on could be through it)
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float jx = pos.x + ((float)rng.NextDouble() - 0.5f) * 0.4f;
+                        float jz = pos.z + ((float)rng.NextDouble() - 0.5f) * 0.4f;
+                        if (!nav.Walkable(jx, jz, staff)) continue;
+                        pos.x = jx;
+                        pos.z = jz;
+                        break;
+                    }
                     GoTo(goal.Value.x, goal.Value.y, nav);
                 }
             }
