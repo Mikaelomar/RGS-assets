@@ -127,7 +127,11 @@ Päivityksiin nosta `AndroidBuild.cs`-tiedostossa `Version` (esim. 2.0.1) ja `Ve
 - **Mainokset (AdMob)**:
   - Välimainoksia näytetään vain taukokohdissa, enintään noin 10 tunnissa, ja ennen jokaista on 3 sekunnin laskuri.
   - Vapaaehtoisista palkintomainoksista saa rahaa tai energiaa.
-  - EU:ssa näytetään suostumuslomake (Google UMP), ja valikossa on PRIVACY SETTINGS.
+  - Peli on tehty lapsille (Google Playn perhekäytäntö). Siksi kaikki mainospyynnöt merkitään lapsille
+    (`AgeRestrictedTreatment.Child`) ja mainokset rajataan kaikille sopiviin (G). Mainostunnusta (AD_ID) ei käytetä:
+    editoriskripti `KidsManifest` poistaa sen luvan jokaisesta Android-buildista.
+  - Suostumuslomaketta ei kysytä lapselta (alle suostumusiän), joten mainokset ovat aina ei-henkilökohtaisia.
+    Valikon PRIVACY SETTINGS näkyy, jos Google sitä vaatii.
 
 ## 6. Rakenne
 

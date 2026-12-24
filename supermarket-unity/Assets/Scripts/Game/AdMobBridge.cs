@@ -1,6 +1,9 @@
 // AdMob through the Google Mobile Ads Unity plugin (compiled only when the plugin is in the project: the
 // editor script AdsSetup sets GOOGLE_MOBILE_ADS). First the consent form (GDPR, Google UMP), then the SDK,
 // then one interstitial and one rewarded ad are kept loaded; a failed load is retried with a growing delay.
+// The game is made for children (Google Play Families policy): every ad request gets the child age treatment,
+// ads are limited to the G rating (suitable for all ages), and the advertising ID is never sent (the AD_ID
+// permission is removed from the app by the editor script KidsManifest).
 #if GOOGLE_MOBILE_ADS
 using System;
 using System.Collections.Generic;
@@ -49,9 +52,16 @@ namespace Supermarket
             interstitialId = testing ? (ios ? TestInterstitialIos : TestInterstitialAndroid) : p["interstitial"].S();
             rewardedId = testing ? (ios ? TestRewardedIos : TestRewardedAndroid) : p["rewarded"].S();
             MobileAds.RaiseAdEventsOnUnityMainThread = true;
+            // Child replaces the older child-directed and under-age-of-consent tags
+            MobileAds.SetRequestConfiguration(new RequestConfiguration
+            {
+                AgeRestrictedTreatment = AgeRestrictedTreatment.Child,
+                MaxAdContentRating = MaxAdContentRating.G,
+            });
 
-            // the consent form when the player's region needs one (EU/UK); ads start once they may be requested
-            var request = new ConsentRequestParameters();
+            // the consent step when the player's region needs one (EU/UK); a child under the age of consent is never
+            // asked: ads are then only non-personalized. Ads start once they may be requested.
+            var request = new ConsentRequestParameters { TagForUnderAgeOfConsent = true };
             ConsentInformation.Update(request, updateError =>
             {
                 Post(() =>
