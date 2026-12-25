@@ -147,9 +147,11 @@ Päivityksiin nosta `AndroidBuild.cs`-tiedostossa `Version` (esim. 2.0.1) ja `Ve
 - `Assets/Resources/Characters`: hahmot, niiden tekstuurit, `characters.json` ja animaatiot (`anims.bytes`).
 - `Assets/Resources/Shaders`, `Fonts`, `UI`: varjostimet, fontit ja emojikuvat.
 - `Assets/Resources/Music`: kaupan musiikki (Ogg Vorbis, soitetaan suoratoistona).
+- `Assets/Resources/Announcements`: kaupan kuulutukset (Ogg Vorbis, teksteinä `Tools/Audio/announcements.txt`).
 - `Tools/Ads`: Google Mobile Ads -lisäosa. `Tools/Characters`: työkalut hahmojen tekoon Rocketbox-kirjastosta.
   `Tools/UI`: emojikuvien teko. `Tools/Audio/make_store_music.py`: kaupan musiikin sävellys ja teko
-  (FluidSynth ja Fluid R3 -äänipankki).
+  (FluidSynth ja Fluid R3 -äänipankki). `Tools/Audio/make_announcements.ps1`: kuulutusten teko
+  (sherpa-onnx ja Kokoro-puheääni, ilman verkkoyhteyttä).
 
 Selainversion koordinaatit säilyvät koodissa sellaisinaan: Unity-sijainti on (x, y, −z) ja kääntökulma −ry.
 
@@ -173,3 +175,5 @@ Hahmojen ja animaatioiden lisääminen: katso `Tools/Characters/README.md`.
 - Google Mobile Ads Unity -lisäosa: Apache License 2.0 (`Tools/Ads/LICENSE-GoogleMobileAds.txt`).
 - Musiikin soitinäänet: Fluid R3 -äänipankki, MIT-lisenssi, Copyright (c) 2000-2002, 2008 Frank Wen
   (`Assets/Resources/Music/FLUID-R3-LICENSE.txt`).
+- Kuulutusten puheäänet: Kokoro-82M (hexgrad), Apache License 2.0, sherpa-onnx-muodossa
+  (kokoro-multi-lang-v1_0).

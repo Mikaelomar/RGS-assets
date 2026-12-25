@@ -1116,6 +1116,7 @@ namespace Supermarket
             (null, "Supermarket Life\nby Supermarket Life Games"),
             (null, "Game design, code, 3D models of the store and the town, textures, music and sounds made for this game."),
             (null, "The music is played with the Fluid R3 soundfont by Frank Wen (MIT License)."),
+            (null, "The store announcements are spoken by the Kokoro text-to-speech voices by hexgrad (Apache License 2.0)."),
             (null, "People and their motion-captured animations: Microsoft Rocketbox Avatar Library (MIT License)."),
             (null, "Emoji icons: Noto Color Emoji (Apache License 2.0). Fonts: Lilita One and Nunito (SIL Open Font License)."),
             (null, "Made with Unity. All brands and products in the game are fictional."),
