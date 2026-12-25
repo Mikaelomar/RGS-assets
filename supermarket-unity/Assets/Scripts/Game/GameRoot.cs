@@ -336,33 +336,22 @@ namespace Supermarket
 
         float birdT = 3;
 
-        /// <summary>Where the player hears from, and the ambience: the music from the store's speakers, rain, birds in
-        /// the town (the passing cars sound from City) and the hum of the nearest cooler.</summary>
+        /// <summary>Where the player hears from, the music from the store's speakers and now and then a small bird
+        /// outside. (No background noise: no street, car, rain or cooler sounds.)</summary>
         void UpdateAudio()
         {
             var p = player.WebPos;
             GameAudio.SetListener(p.x, p.z, player.yaw);
             bool outside = !store.IsIndoors(p.x, p.z);
-            GameAudio.OutdoorGain = outside ? 1 : 0.12f;
             GameAudio.MusicPlace(outside ? 0.35f : 1);
-            GameAudio.SetLoop("rain", dayNight.rain * (outside ? 0.6f : 0.2f));
-            // small birds sing in the trees on dry days
+            // a small bird sings in the trees now and then on dry days
             bool dry = state.weather != "rain" && state.weather != "snow";
             if (outside && dry && state.minutes >= 6 * 60 && state.minutes < 19 * 60 && (birdT -= Time.deltaTime) <= 0)
             {
-                birdT = Random.Range(2.5f, 8f);
+                birdT = Random.Range(6f, 15f);
                 float a = Random.value * Mathf.PI * 2, d = Random.Range(6f, 16f);
-                GameAudio.Play("bird", new Vector3(p.x + Mathf.Cos(a) * d, 0, p.z + Mathf.Sin(a) * d), Random.Range(0.3f, 0.6f), 30);
+                GameAudio.Play("bird", new Vector3(p.x + Mathf.Cos(a) * d, 0, p.z + Mathf.Sin(a) * d), Random.Range(0.15f, 0.3f), 30);
             }
-            float hum = 0;
-            if (furniture.powerOn)
-                foreach (var f in furniture.items.Values)
-                {
-                    if (f.hidden || !f.def.coolTarget.HasValue || f.s.broken) continue;
-                    float d = Vector3.Distance(Interaction.FurnBounds(f).center, new Vector3(p.x, 0, p.z));
-                    hum = Mathf.Max(hum, Mathf.Clamp01(1 - d / 6));
-                }
-            GameAudio.SetLoop("hum", hum * 0.25f);
         }
 
         /// <summary>The player stepped away from the register: a natural break (an ad may be shown).</summary>

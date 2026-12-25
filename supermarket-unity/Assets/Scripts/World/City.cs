@@ -9,7 +9,7 @@ namespace Supermarket
 {
     public class City : MonoBehaviour
     {
-        class Car { public Transform t; public float speed; public float lane; public int dir; public float x; public bool heard; }
+        class Car { public Transform t; public float speed; public float lane; public int dir; public float x; }
         readonly List<Car> cars = new List<Car>();
         /// <summary>Things on the road the cars must not hit (web x/z), e.g. the delivery truck.</summary>
         public readonly List<Vector2> blockers = new List<Vector2>();
@@ -157,16 +157,6 @@ namespace Supermarket
                 if (c.dir > 0 && c.x > 260) c.x = -160;
                 if (c.dir < 0 && c.x < -160) c.x = 260;
                 c.t.position = WS.U(c.x, roadY, c.lane);
-                // the sound of a car driving past peaks 1.6 s after it starts: start it that far before the car is
-                // level with the player (quietly through the store's walls)
-                var ear = GameAudio.Listener;
-                float toEar = (ear.x - c.x) * c.dir;
-                if (!c.heard && toEar > 0 && toEar < speed * 1.6f && speed > 3)
-                {
-                    c.heard = true;
-                    GameAudio.Play("car", new Vector3(ear.x, 0, c.lane), 0.6f * GameAudio.OutdoorGain, 45);
-                }
-                else if (toEar < -20 || toEar > 60) c.heard = false;
             }
         }
     }

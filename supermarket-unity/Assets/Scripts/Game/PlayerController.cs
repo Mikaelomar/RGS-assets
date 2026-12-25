@@ -25,7 +25,6 @@ namespace Supermarket
         public bool headBob = true;
         Vector3 vel;
         float vy, bobPhase;
-        int lastStep;
         // play area like the web version (web x0, x1, z0, z1)
         public Vector4 bounds = new Vector4(-60, 135, -52, 19.2f);
 
@@ -130,16 +129,8 @@ namespace Supermarket
             float moved = new Vector2(d.x, d.z).magnitude;
             float spd = moved / Mathf.Max(dt, 1e-4f);
             moving = spd > 0.4f;
-            if (moving)
-            {
-                bobPhase += dt * spd * 2.1f;
-                int stepIdx = Mathf.FloorToInt(bobPhase / Mathf.PI);
-                if (stepIdx != lastStep)
-                {
-                    lastStep = stepIdx;
-                    GameAudio.Play("step", null, run ? 0.9f : 0.6f);
-                }
-            }
+            // (no footstep sounds: synthesized steps only sounded like puffs of wind)
+            if (moving) bobPhase += dt * spd * 2.1f;
             else bobPhase = DampTo(bobPhase, Mathf.Round(bobPhase / Mathf.PI) * Mathf.PI, 6, dt);
             ApplyCamera(dt);
         }

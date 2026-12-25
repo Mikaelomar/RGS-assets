@@ -1,10 +1,11 @@
 // Sound effects, ambience and the store music (a port of core/Audio.ts).
 // The effects are synthesized: rendered once into AudioClips from the web game's recipes (tones with exponential
 // envelopes and pitch glides, filtered noise bursts) and played on a pool of 2D sources with the web version's
-// distance fade and stereo pan. The ambience loops (cooler hum, rain, truck engine, floor scrubber) are generated
-// live on the audio thread. The store music is two recorded pieces (Resources/Music, made by
-// Tools/Audio/make_store_music.py) played one after the other from the store's ceiling speakers: outside the
-// store it is softer and muffled by the walls.
+// distance fade and stereo pan. There is no background noise: no wind-like street, crowd, car, rain or fridge
+// sounds and no footsteps, only the store music, the sounds of what the player does and a few quiet events. The
+// one live loop is the forklift's soft electric motor (pure tones, generated on the audio thread). The store music
+// is two recorded pieces (Resources/Music, made by Tools/Audio/make_store_music.py) played one after the other
+// from the store's ceiling speakers: outside the store it is softer and muffled by the walls.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -29,7 +30,7 @@ namespace Supermarket
 
         // the store music
         static readonly string[] Tracks = { "aisle_bossa", "sunny_checkout" };
-        const float MUSIC_LEVEL = 0.9f;
+        const float MUSIC_LEVEL = 1.2f; // (the source volume is capped at 1 at the loudest setting)
         static bool musicOn;
         AudioSource music;
         AudioLowPassFilter musicLp;
@@ -37,8 +38,6 @@ namespace Supermarket
         int track;
         float musicFade, musicGap = 0.5f, musicStarted = -10, place = 1, placeNow = 1;
 
-        /// <summary>How much of the town is heard: 1 outside, little through the store's walls.</summary>
-        public static float OutdoorGain { get; set; } = 1;
         /// <summary>Where the player hears from (web x, z).</summary>
         public static Vector2 Listener => new Vector2(lx, lz);
 
@@ -67,7 +66,7 @@ namespace Supermarket
             uint seed = 0x9e3779b9u;
             foreach (var name in Names)
             {
-                int variants = name == "coins" || name == "repair" || name == "car" ? 3 : name == "step" ? 4 : name == "bird" ? 6 : 1;
+                int variants = name == "coins" || name == "repair" ? 3 : name == "bird" ? 6 : 1;
                 var list = new AudioClip[variants];
                 for (int v = 0; v < variants; v++) list[v] = Render(name, ref seed);
                 clips[name] = list;
@@ -182,7 +181,7 @@ namespace Supermarket
             if (I != null) I.place = Mathf.Clamp01(gain);
         }
 
-        /// <summary>An ambience loop ("hum", "rain", "engine", "scrubber"); the level 0..1 is approached smoothly.</summary>
+        /// <summary>A live loop (only "engine", the forklift motor); the level 0..1 is approached smoothly.</summary>
         public static void SetLoop(string name, float target)
         {
             if (I == null || I.live == null) return;
@@ -229,22 +228,22 @@ namespace Supermarket
         static readonly string[] Names =
         {
             "beep", "click", "tab", "key", "pop", "pickup", "thud", "drop", "chaching", "drawer", "coins", "cash", "approved", "error",
-            "chime", "door", "notify", "warn", "success", "levelup", "trash", "mop", "spray", "horn", "reverse", "step", "repair",
-            "buzz", "alarm", "unlock", "coffee", "flush", "scrubber", "car", "bird",
+            "chime", "door", "notify", "warn", "success", "levelup", "trash", "mop", "spray", "horn", "reverse", "repair",
+            "buzz", "alarm", "unlock", "coffee", "flush", "scrubber", "bird",
         };
 
         static AudioClip Render(string name, ref uint seed)
         {
-            var buf = new float[(int)(CLIP_RATE * (name == "car" ? 4.2f : 2.2f))];
+            var buf = new float[(int)(CLIP_RATE * 2.2f)];
             var r = new Recipe(buf, CLIP_RATE, seed);
-            const Wave Sine = Wave.Sine, Square = Wave.Square, Saw = Wave.Saw, Tri = Wave.Triangle;
+            const Wave Sine = Wave.Sine, Tri = Wave.Triangle;
             const Filter LP = Filter.Low, HP = Filter.High, BP = Filter.Band;
             switch (name)
             {
-                case "beep": r.Tone(Square, 1950, 0, 0.09f, 0.12f); break;
+                case "beep": r.Tone(Sine, 1850, 0, 0.085f, 0.13f, 0.003f); break; // a clean scanner beep
                 case "click": r.Tone(Tri, 900, 0, 0.05f, 0.15f, 0.002f, 600); break;
                 case "tab": r.Tone(Sine, 660, 0, 0.07f, 0.15f, 0.002f); break;
-                case "key": r.Tone(Square, 1200, 0, 0.04f, 0.06f); break;
+                case "key": r.Tone(Sine, 1050, 0, 0.035f, 0.07f, 0.002f); break;
                 case "pop":
                     r.Tone(Sine, 520, 0, 0.08f, 0.25f, 0.003f, 300);
                     r.Noise(0, 0.04f, 0.05f, HP, 3000);
@@ -281,9 +280,9 @@ namespace Supermarket
                     r.Tone(Sine, 1320, 0, 0.12f, 0.15f);
                     r.Tone(Sine, 1760, 0.14f, 0.2f, 0.15f);
                     break;
-                case "error":
-                    r.Tone(Saw, 160, 0, 0.28f, 0.18f);
-                    r.Tone(Saw, 150, 0.02f, 0.28f, 0.12f);
+                case "error": // a soft falling "uh-oh", not a buzzer
+                    r.Tone(Tri, 440, 0, 0.13f, 0.16f, 0.004f);
+                    r.Tone(Tri, 330, 0.12f, 0.22f, 0.16f, 0.004f);
                     break;
                 case "chime":
                     r.Tone(Sine, 1046, 0, 0.7f, 0.2f, 0.004f);
@@ -320,25 +319,27 @@ namespace Supermarket
                     r.Tone(Sine, 140, 0.1f, 0.2f, 0.3f, 0.003f, 60);
                     break;
                 case "mop": r.Noise(0, 0.45f, 0.18f, BP, 900, 0.5f, 1800); break;
-                case "spray": r.Noise(0, 0.3f, 0.15f, HP, 5000); break;
+                case "spray": r.Noise(0, 0.22f, 0.1f, BP, 4000, 0.8f); break;
                 case "horn":
-                    r.Tone(Saw, 311, 0, 0.5f, 0.15f, 0.02f);
-                    r.Tone(Saw, 392, 0, 0.5f, 0.12f, 0.02f);
+                    r.Tone(Tri, 311, 0, 0.45f, 0.16f, 0.02f);
+                    r.Tone(Tri, 392, 0, 0.45f, 0.13f, 0.02f);
                     break;
                 case "reverse":
-                    for (int i = 0; i < 4; i++) r.Tone(Square, 1050, i * 0.5f, 0.25f, 0.08f);
+                    for (int i = 0; i < 3; i++) r.Tone(Sine, 1000, i * 0.5f, 0.22f, 0.08f);
                     break;
-                case "step": r.Noise(0, 0.06f, 0.08f + r.Rand01() * 0.03f, LP, 700 + r.Rand01() * 400); break;
                 case "repair":
                     for (int i = 0; i < 3; i++)
                     {
                         r.Noise(i * 0.16f, 0.08f, 0.25f, BP, 3000, 3);
-                        r.Tone(Square, 300 + r.Rand01() * 200, i * 0.16f, 0.06f, 0.06f);
+                        r.Tone(Tri, 300 + r.Rand01() * 200, i * 0.16f, 0.06f, 0.08f);
                     }
                     break;
-                case "buzz": r.Tone(Saw, 110, 0, 0.6f, 0.12f); break;
+                case "buzz":
+                    r.Tone(Tri, 165, 0, 0.5f, 0.14f);
+                    r.Tone(Sine, 330, 0, 0.5f, 0.06f);
+                    break;
                 case "alarm":
-                    for (int i = 0; i < 6; i++) r.Tone(Square, i % 2 == 1 ? 880 : 660, i * 0.18f, 0.17f, 0.12f);
+                    for (int i = 0; i < 6; i++) r.Tone(Tri, i % 2 == 1 ? 880 : 660, i * 0.18f, 0.17f, 0.13f);
                     break;
                 case "unlock":
                 {
@@ -353,16 +354,6 @@ namespace Supermarket
                     break;
                 case "flush": r.Noise(0, 1.6f, 0.25f, LP, 1800, 0.6f, 300); break;
                 case "scrubber": r.Noise(0, 0.5f, 0.12f, LP, 300, 0.7f); break;
-                case "car":
-                {
-                    // a car driving past: tyre and engine noise that swells as it comes, peaks as it passes
-                    // (at 1.6 s) and fades away with its pitch dropping
-                    float pitch = 0.85f + r.Rand01() * 0.3f;
-                    r.Noise(0, 1.7f, 0.2f, LP, 420 * pitch, 0.7f, 1000 * pitch, 1.55f);
-                    r.Noise(1.6f, 2.4f, 0.2f, LP, 950 * pitch, 0.7f, 330 * pitch, 0.06f);
-                    r.Noise(0.8f, 1.6f, 0.035f, BP, 2600 * pitch, 1.5f, 1500 * pitch, 0.7f);
-                    break;
-                }
                 case "bird":
                 {
                     // a small songbird: a few quick whistled chirps
@@ -580,14 +571,13 @@ namespace Supermarket
         }
     }
 
-    /// <summary>The ambience loops, generated on the audio thread: the cooler hum, rain, the truck or forklift engine
-    /// and the floor scrubber.</summary>
+    /// <summary>The live loop, generated on the audio thread: the forklift's soft electric motor.</summary>
     public class LiveAudio : MonoBehaviour
     {
-        public static readonly string[] Loops = { "hum", "rain", "engine", "scrubber" };
+        public static readonly string[] Loops = { "engine" };
         public volatile float sfx = 0.8f;
-        public readonly float[] target = new float[4];
-        readonly float[] cur = new float[4];
+        public readonly float[] target = new float[Loops.Length];
+        readonly float[] cur = new float[Loops.Length];
         volatile int rate = 48000;
         uint seed = 0x2545F491u;
 
@@ -604,10 +594,7 @@ namespace Supermarket
         {
             loops = new[]
             {
-                new Loop { noise = new NoiseLayer[0], tones = new[] { T(Wave.Sine, 58, 0.25f), T(Wave.Sine, 117, 0.08f) } },
-                new Loop { noise = new[] { N(Filter.High, 1600, 0.3f, 0.3f), N(Filter.Band, 5000, 0.5f, 0.12f, 6, 0.05f) }, tones = new ToneLayer[0] },
-                new Loop { noise = new[] { N(Filter.Low, 250, 0.8f, 0.3f) }, tones = new[] { T(Wave.Saw, 42, 0.12f), T(Wave.Saw, 63, 0.06f) } },
-                new Loop { noise = new[] { N(Filter.Low, 600, 0.6f, 0.25f) }, tones = new[] { T(Wave.Saw, 75, 0.07f) } },
+                new Loop { noise = new NoiseLayer[0], tones = new[] { T(Wave.Sine, 110, 0.07f), T(Wave.Sine, 220, 0.035f), T(Wave.Sine, 330, 0.015f) } },
             };
             SetRate(rate);
         }

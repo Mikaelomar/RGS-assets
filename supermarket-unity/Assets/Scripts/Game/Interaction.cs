@@ -1020,10 +1020,10 @@ namespace Supermarket
                     if (cleaned > 0) GainXP(cleaned * 6);
                 }
                 S.energy = Mathf.Max(0, S.energy - dt * 0.1f);
-                if (Random.value < dt * 2.2f) GameAudio.Play("mop", t.point, 0.6f);
+                if (Random.value < dt * 1.2f) GameAudio.Play("mop", t.point, 0.45f);
             }
             // repairing, wiping fridge glass, cleaning the restroom
-            if (t.t == TK.Furn && carry == null && Random.value < dt * 3)
+            if (t.t == TK.Furn && carry == null && Random.value < dt * 1.5f)
             {
                 var fs = t.f.s;
                 bool scrub = (t.f.def.interact == "toilet" || t.f.def.interact == "sink") && g.cleaning != null;

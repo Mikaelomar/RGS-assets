@@ -459,7 +459,7 @@ namespace Supermarket
                 if (beepT <= 0)
                 {
                     beepT = 0.7f;
-                    GameAudio.Play("reverse", null, 0.35f);
+                    GameAudio.Play("reverse", null, 0.25f);
                 }
             }
             else beepT = 0;

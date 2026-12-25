@@ -132,16 +132,8 @@ namespace Supermarket
                 }
             }
             for (int i = trucks.Count - 1; i >= 0; i--) UpdateTruck(trucks[i], dt);
-            // the engine rumble of the nearest delivery truck
-            float eng = 0;
-            var pp = g.player.WebXZ;
-            foreach (var tr in trucks)
-            {
-                float dx = tr.x - pp.x, dz = Data.street.laneNear - pp.y;
-                eng = Mathf.Max(eng, Mathf.Clamp01(1 - Mathf.Sqrt(dx * dx + dz * dz) / 30));
-            }
-            // (a truck on the street is heard only faintly through the store's walls)
-            GameAudio.SetLoop("engine", Mathf.Max(eng * 0.6f * GameAudio.OutdoorGain, g.forklift != null ? g.forklift.EngineLevel : 0));
+            // the soft hum of the forklift's electric motor while the player drives it (trucks make no engine noise)
+            GameAudio.SetLoop("engine", g.forklift != null ? g.forklift.EngineLevel : 0);
         }
 
         /// <summary>Truck positions (web x, z) that street traffic must not drive through.</summary>
@@ -236,7 +228,7 @@ namespace Supermarket
                 for (int i = 0; i < l.qty; i++) tr.queue.Enqueue(new Drop { pid = l.pid, fid = l.fid });
             tr.root.position = WS.U(tr.x, Data.street.roadY, Data.street.laneNear);
             trucks.Add(tr);
-            GameAudio.Play("horn", new Vector3(Data.layout.deliverySpot.x, 0, 8), 0.6f);
+            GameAudio.Play("horn", new Vector3(Data.layout.deliverySpot.x, 0, 8), 0.4f);
         }
 
         void UpdateTruck(Truck tr, float dt)
@@ -255,7 +247,7 @@ namespace Supermarket
                     tr.x = stopX;
                     tr.phase = "unload";
                     tr.t = 0;
-                    GameAudio.Play("reverse", new Vector3(tr.x, 0, 8), 0.4f);
+                    GameAudio.Play("reverse", new Vector3(tr.x, 0, 8), 0.3f);
                     CollectEmptyPallets();
                 }
             }
