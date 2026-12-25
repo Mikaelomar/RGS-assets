@@ -201,12 +201,12 @@ namespace Supermarket
                         k.eye = a.Length > 6 ? F(a[6]) : 0;
                         k.ease = !(a.Length > 7 && a[7] == "0");
                     }
-                    path.Add(k);
+                    shots.Add(k);
                     break;
                 }
-                case "hold": path.Add(new Key { hold = true, dur = F(a[1]) }); break;
+                case "hold": shots.Add(new Key { hold = true, dur = F(a[1]) }); break;
                 case "stop":
-                    path.Clear();
+                    shots.Clear();
                     flying = false;
                     g.player.eyeOffset = 0;
                     Log("path stopped");
@@ -217,7 +217,7 @@ namespace Supermarket
 
         // ---------------------------------------------------------------- the camera path (filming)
         struct Key { public float x, z, yaw, pitch, eye, dur; public bool cut, hold, ease; }
-        readonly List<Key> path = new List<Key>();
+        readonly List<Key> shots = new List<Key>();
         Key from;
         bool flying;
         float segT;
@@ -226,7 +226,7 @@ namespace Supermarket
         void LateUpdate()
         {
             var g = GameRoot.I;
-            if (path.Count == 0 || g == null || g.player == null) return;
+            if (shots.Count == 0 || g == null || g.player == null) return;
             if (!flying)
             {
                 var p = g.player.WebPos;
@@ -234,7 +234,7 @@ namespace Supermarket
                 flying = true;
                 segT = 0;
             }
-            var k = path[0];
+            var k = shots[0];
             var to = k.hold ? from : k;
             segT += Time.unscaledDeltaTime;
             float u = k.cut || k.dur <= 0 ? 1 : Mathf.Clamp01(segT / k.dur);
@@ -244,9 +244,9 @@ namespace Supermarket
                 Mathf.Lerp(from.pitch, to.pitch, e) * Mathf.Deg2Rad);
             if (u < 1) return;
             from = to;
-            path.RemoveAt(0);
+            shots.RemoveAt(0);
             segT = 0;
-            if (path.Count == 0)
+            if (shots.Count == 0)
             {
                 flying = false;
                 Log("path done");
