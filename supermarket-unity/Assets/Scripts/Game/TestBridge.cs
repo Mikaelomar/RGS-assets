@@ -14,6 +14,7 @@
 //   hud 0|1 | tips 0|1         the whole HUD, or the task card, toasts and markers, off or on
 //   fixall                     repairs everything, removes spills, dirt and litter, puts the mop away
 //   tidyboxes                  sends the boxes and pallets lying outdoors back to the supplier (refunded)
+//   restock | agents | xmas 0|1  fills every shelf to the top | where the staff and shoppers are | Christmas trees
 //   seasonal 0|1 | fov deg | announce id (a store announcement now)
 //   cut x z yawDeg pitchDeg [eye]          a camera path, run in order: jump to a pose (eye: meters above the eyes),
 //   fly x z yawDeg pitchDeg sec [eye] [0]  glide to a pose (eased in and out, 0 = steady speed),
@@ -179,6 +180,20 @@ namespace Supermarket
                 case "tips": Hud.hideTips = a[1] == "0"; Log("tips " + a[1]); break;
                 case "fixall": Log(FixAll(g)); break;
                 case "tidyboxes": Log(TidyBoxes(g)); break;
+                case "restock": Log(Restock(g)); break;
+                case "agents": Agents(g); break;
+                case "xmas":
+                {
+                    int n = 0;
+                    foreach (var f in g.furniture.items.Values)
+                        if (f.def.id == "xmas_tree" && f.root != null)
+                        {
+                            f.root.gameObject.SetActive(a[1] == "1");
+                            n++;
+                        }
+                    Log("xmas trees " + a[1] + " (" + n + ")");
+                    break;
+                }
                 case "seasonal":
                     g.settings.seasonal = a[1] == "1";
                     g.ApplySettings();
@@ -281,6 +296,47 @@ namespace Supermarket
             g.state.stats["hasMop"] = 0;
             Markers.items.Clear();
             return "fixall: repaired " + broken + ", spills " + spills + ", litter " + litter.Count;
+        }
+
+        /// <summary>Fills every shelf, rack, cooler and freezer to the top with fresh goods; an empty slot that has no
+        /// product yet gets one that belongs there (a different one along the piece).</summary>
+        static string Restock(GameRoot g)
+        {
+            var S = g.state;
+            int slots = 0, items = 0, assigned = 0;
+            foreach (var r in new List<SlotRef>(g.shelves.All))
+            {
+                var st = r.Stock;
+                if (st == null || r.f.hidden || (r.f.s.broken && r.f.def.coolTarget.HasValue)) continue;
+                string pid = st.pid;
+                if (pid == null)
+                {
+                    var options = Data.products.FindAll(p => System.Array.IndexOf(p.display, r.slot.def.kind) >= 0
+                        && p.level <= S.level && string.IsNullOrEmpty(p.season));
+                    if (options.Count == 0) continue;
+                    pid = options[(r.f.s.uid * 7 + r.slot.index * 3) % options.Count].id;
+                    assigned++;
+                }
+                if (!Data.productMap.TryGetValue(pid, out var pd)) continue;
+                int n = g.shelves.Capacity(r, pid) - (st.pid == pid ? st.count : 0);
+                if (n <= 0) continue;
+                int k = g.shelves.Place(r, pid, n, pd.shelfLife > 0 ? S.day + pd.shelfLife : 0);
+                if (k <= 0) continue;
+                slots++;
+                items += k;
+            }
+            return "restock: " + slots + " slots, " + items + " items, " + assigned + " newly assigned";
+        }
+
+        /// <summary>Where the staff and the shoppers are (role or state, web x z).</summary>
+        static void Agents(GameRoot g)
+        {
+            if (g.staff != null)
+                foreach (var e in g.staff.list)
+                    Log("S " + e.role + " " + e.status + (e.agent != null ? " at " + N(e.agent.pos.x) + " " + N(e.agent.pos.z) : " away"));
+            if (g.customers != null)
+                foreach (var c in g.customers.list)
+                    if (c.agent != null) Log("C " + c.state + " at " + N(c.agent.pos.x) + " " + N(c.agent.pos.z));
         }
 
         /// <summary>Clears the street: the loose product boxes, empty boxes and pallets lying outdoors go back to the
