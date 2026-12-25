@@ -1,0 +1,16 @@
+# The store's announcements (Assets/Resources/Announcements/<id>.ogg), made by make_announcements.ps1.
+# id | voice (Kokoro v1.0 speaker: 3 = af_heart, 16 = am_michael) | what is said
+welcome|3|Hello, shoppers, and welcome! Our store is now open. We hope you enjoy your visit today.
+fruit|3|Attention, shoppers: fresh fruit and vegetables have just arrived in our produce section. Come and take a look!
+bakery|16|Fresh bread and warm pastries are now ready at our bakery. Get them while they're warm!
+frozen|3|Feeling hot? Ice cream and frozen treats are waiting for you in our freezers.
+dairy|3|Fresh milk, cheese and yogurt are always nice and cold in our dairy section.
+offers|3|Don't forget to check out today's special offers, all around the store.
+snacks|16|Looking for a tasty snack? Our snacks and drinks have something for everyone.
+bags|3|Thank you for shopping with us. Please remember to bring your reusable bags next time.
+thanks|3|Thank you for shopping with us today. Have a wonderful day!
+staff|16|Need a hand? Just ask one of our friendly team members. We're always happy to help.
+checkouts|16|More checkouts are now open. Thank you for your patience.
+cleanup|16|Attention, staff: we have a little spill to clean up. Thank you!
+closing|3|Attention, shoppers: our store will be closing soon. Please bring your final purchases to the checkout. Thank you, and good night!
+christmas|3|Season's greetings, shoppers! Discover festive treats and gifts all around the store.

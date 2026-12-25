@@ -96,6 +96,7 @@ namespace Supermarket
             GraphicsQuality.Dropped += OnQualityDropped;
             GameAudio.Init(transform, settings.sfx, settings.music);
             GameAudio.Music(true);
+            Announcer.enabled = settings.announcements;
 
             var saved = SaveSystem.Read("auto");
             bool fresh = saved == null;
@@ -334,24 +335,15 @@ namespace Supermarket
             GameAudio.Play("success");
         }
 
-        float birdT = 3;
-
-        /// <summary>Where the player hears from, the music from the store's speakers and now and then a small bird
-        /// outside. (No background noise: no street, car, rain or cooler sounds.)</summary>
+        /// <summary>Where the player hears from, the music and the announcements from the store's speakers. (A quiet
+        /// store: no background noise, no street, car, bird, rain or cooler sounds.)</summary>
         void UpdateAudio()
         {
             var p = player.WebPos;
             GameAudio.SetListener(p.x, p.z, player.yaw);
             bool outside = !store.IsIndoors(p.x, p.z);
             GameAudio.MusicPlace(outside ? 0.35f : 1);
-            // a small bird sings in the trees now and then on dry days
-            bool dry = state.weather != "rain" && state.weather != "snow";
-            if (outside && dry && state.minutes >= 6 * 60 && state.minutes < 19 * 60 && (birdT -= Time.deltaTime) <= 0)
-            {
-                birdT = Random.Range(6f, 15f);
-                float a = Random.value * Mathf.PI * 2, d = Random.Range(6f, 16f);
-                GameAudio.Play("bird", new Vector3(p.x + Mathf.Cos(a) * d, 0, p.z + Mathf.Sin(a) * d), Random.Range(0.15f, 0.3f), 30);
-            }
+            Announcer.Tick(this, outside);
         }
 
         /// <summary>The player stepped away from the register: a natural break (an ad may be shown).</summary>
@@ -734,6 +726,8 @@ namespace Supermarket
             player.cam.fieldOfView = st.fov;
             player.headBob = st.headBob;
             GameAudio.SetVolumes(st.sfx, st.music);
+            Announcer.enabled = st.announcements;
+            if (!st.announcements) GameAudio.StopAnnouncement();
             Haptics.enabled = st.vibration;
             if (GraphicsQuality.Setting != st.quality) GraphicsQuality.Set(st.quality);
             if (Season.enabled != st.seasonal)

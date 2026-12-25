@@ -228,7 +228,7 @@ namespace Supermarket
                 for (int i = 0; i < l.qty; i++) tr.queue.Enqueue(new Drop { pid = l.pid, fid = l.fid });
             tr.root.position = WS.U(tr.x, Data.street.roadY, Data.street.laneNear);
             trucks.Add(tr);
-            GameAudio.Play("horn", new Vector3(Data.layout.deliverySpot.x, 0, 8), 0.4f);
+            GameAudio.Play("horn", new Vector3(Data.layout.deliverySpot.x, 0, 8), 0.25f);
         }
 
         void UpdateTruck(Truck tr, float dt)
@@ -247,7 +247,6 @@ namespace Supermarket
                     tr.x = stopX;
                     tr.phase = "unload";
                     tr.t = 0;
-                    GameAudio.Play("reverse", new Vector3(tr.x, 0, 8), 0.3f);
                     CollectEmptyPallets();
                 }
             }
@@ -325,7 +324,7 @@ namespace Supermarket
             tr.palletAt = new Vector3(at.x, gy, at.y);
             tr.onPallet = 0;
             for (int i = 0; i < 4; i++) tr.stackTop[i] = gy + rt.size.y;
-            GameAudio.Play("thud", tr.palletAt, 0.7f);
+            GameAudio.Play("thud", tr.palletAt, 0.45f);
         }
 
         /// <summary>Stacks a product box on the delivery pallet (2 x 2 stacks, two high). False when it is full or was moved.</summary>
@@ -345,7 +344,7 @@ namespace Supermarket
             tr.stackTop[stack] = y + size.y;
             var bs = new BoxState { uid = uid, pid = p.id, count = DeliveredCount(p), exp = p.shelfLife > 0 ? S.day + p.shelfLife : 0, x = x, y = y, z = z, ry = 0, kind = "box" };
             g.AddBox(bs);
-            GameAudio.Play("thud", new Vector3(x, 0, z), 0.6f);
+            GameAudio.Play("thud", new Vector3(x, 0, z), 0.35f);
             return true;
         }
 
@@ -383,7 +382,7 @@ namespace Supermarket
                 var bs = new BoxState { uid = uid, pid = "apple", count = 0, exp = 0, x = x, y = 1.4f, z = z, ry = Random.Range(-0.2f, 0.2f), kind = "furniture", furn = item.fid };
                 g.AddBox(bs, new Vector3(0, 0.5f, -1.0f));
             }
-            GameAudio.Play("thud", new Vector3(x, 0, z), 0.7f);
+            GameAudio.Play("thud", new Vector3(x, 0, z), 0.4f);
         }
 
         /// <summary>Occasionally the supplier sends the wrong product (you keep it, the ordered one is refunded).</summary>

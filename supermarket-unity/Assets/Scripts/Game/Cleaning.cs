@@ -159,7 +159,6 @@ namespace Supermarket
             var sp = new Spill { uid = Uid.Next(), x = x, z = z, size = size > 0 ? size : Random.Range(0.45f, 0.8f), kind = kind };
             spills.Add(sp);
             MakeSpillMesh(sp);
-            GameAudio.Play("drop", new Vector3(x, 0, z), 0.4f);
         }
 
         public Spill SpillAt(float x, float z)

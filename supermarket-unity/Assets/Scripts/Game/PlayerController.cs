@@ -23,6 +23,8 @@ namespace Supermarket
         public bool moving;
         /// <summary>Settings: the camera bobs and sways while walking (off for players who get motion sick).</summary>
         public bool headBob = true;
+        /// <summary>Raises the camera above the eyes (only the test build's bridge uses it, for filming).</summary>
+        public float eyeOffset;
         Vector3 vel;
         float vy, bobPhase;
         // play area like the web version (web x0, x1, z0, z1)
@@ -139,7 +141,7 @@ namespace Supermarket
         {
             float k = headBob ? 1 : 0;
             float bob = Mathf.Sin(bobPhase * 2) * 0.03f * (moving ? 1f : 0.3f) * k;
-            cam.transform.localPosition = new Vector3(0, EYE + bob, 0);
+            cam.transform.localPosition = new Vector3(0, EYE + bob + eyeOffset, 0);
             // the body turns with the yaw, the camera pitches; web pitch up = Unity negative X rotation
             transform.rotation = WS.Yaw(yaw);
             cam.transform.localRotation = Quaternion.Euler(-pitch * Mathf.Rad2Deg, 0, Mathf.Sin(bobPhase) * 0.004f * Mathf.Rad2Deg * k);

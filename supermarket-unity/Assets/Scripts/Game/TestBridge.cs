@@ -10,6 +10,14 @@
 //   nearbox uid dist           stand dist meters from a box, looking at it
 //   cash v | xp n | energy v | time hh mm | speed s | rush | save | newgame [notut] | mark text
 //   expandall | upgrades | hire role [n] | furnish (fills the expanded store with stocked shelves) | toast text
+// Filming (screenshots and the promo video):
+//   hud 0|1 | tips 0|1         the whole HUD, or the task card, toasts and markers, off or on
+//   fixall                     repairs everything, removes spills, dirt and litter, puts the mop away
+//   tidyboxes                  sends the boxes and pallets lying outdoors back to the supplier (refunded)
+//   seasonal 0|1 | fov deg | announce id (a store announcement now)
+//   cut x z yawDeg pitchDeg [eye]          a camera path, run in order: jump to a pose (eye: meters above the eyes),
+//   fly x z yawDeg pitchDeg sec [eye] [0]  glide to a pose (eased in and out, 0 = steady speed),
+//   hold sec | stop                        stay, or end the path ("path done" in the log at the end)
 #if SUPERMARKET_TEST_BUILD
 using System.Collections.Generic;
 using System.Globalization;
@@ -167,8 +175,133 @@ namespace Supermarket
                     Toasts.Show(string.Join(" ", a, 1, a.Length - 1));
                     Log("toast shown");
                     break;
+                case "hud": Hud.hideHud = a[1] == "0"; Log("hud " + a[1]); break;
+                case "tips": Hud.hideTips = a[1] == "0"; Log("tips " + a[1]); break;
+                case "fixall": Log(FixAll(g)); break;
+                case "tidyboxes": Log(TidyBoxes(g)); break;
+                case "seasonal":
+                    g.settings.seasonal = a[1] == "1";
+                    g.ApplySettings();
+                    Log("seasonal " + a[1]);
+                    break;
+                case "fov":
+                    g.player.cam.fieldOfView = F(a[1]);
+                    Log("fov " + a[1]);
+                    break;
+                case "announce": Log("announce " + a[1] + " " + GameAudio.Announce(a[1])); break;
+                case "cut":
+                case "fly":
+                {
+                    bool cut = a[0] == "cut";
+                    var k = new Key { x = F(a[1]), z = F(a[2]), yaw = F(a[3]), pitch = F(a[4]), cut = cut, ease = true };
+                    if (cut) k.eye = a.Length > 5 ? F(a[5]) : 0;
+                    else
+                    {
+                        k.dur = F(a[5]);
+                        k.eye = a.Length > 6 ? F(a[6]) : 0;
+                        k.ease = !(a.Length > 7 && a[7] == "0");
+                    }
+                    path.Add(k);
+                    break;
+                }
+                case "hold": path.Add(new Key { hold = true, dur = F(a[1]) }); break;
+                case "stop":
+                    path.Clear();
+                    flying = false;
+                    g.player.eyeOffset = 0;
+                    Log("path stopped");
+                    break;
                 default: Log("unknown command " + a[0]); break;
             }
+        }
+
+        // ---------------------------------------------------------------- the camera path (filming)
+        struct Key { public float x, z, yaw, pitch, eye, dur; public bool cut, hold, ease; }
+        readonly List<Key> path = new List<Key>();
+        Key from;
+        bool flying;
+        float segT;
+
+        /// <summary>After the player has moved: the camera follows the path (smoothstep between the poses).</summary>
+        void LateUpdate()
+        {
+            var g = GameRoot.I;
+            if (path.Count == 0 || g == null || g.player == null) return;
+            if (!flying)
+            {
+                var p = g.player.WebPos;
+                from = new Key { x = p.x, z = p.z, yaw = g.player.yaw * Mathf.Rad2Deg, pitch = g.player.pitch * Mathf.Rad2Deg, eye = g.player.eyeOffset };
+                flying = true;
+                segT = 0;
+            }
+            var k = path[0];
+            var to = k.hold ? from : k;
+            segT += Time.unscaledDeltaTime;
+            float u = k.cut || k.dur <= 0 ? 1 : Mathf.Clamp01(segT / k.dur);
+            float e = k.ease ? u * u * (3 - 2 * u) : u;
+            g.player.eyeOffset = Mathf.Lerp(from.eye, to.eye, e);
+            g.player.SetPose(Mathf.Lerp(from.x, to.x, e), Mathf.Lerp(from.z, to.z, e), Mathf.LerpAngle(from.yaw, to.yaw, e) * Mathf.Deg2Rad,
+                Mathf.Lerp(from.pitch, to.pitch, e) * Mathf.Deg2Rad);
+            if (u < 1) return;
+            from = to;
+            path.RemoveAt(0);
+            segT = 0;
+            if (path.Count == 0)
+            {
+                flying = false;
+                Log("path done");
+            }
+        }
+
+        /// <summary>A tidy store for the camera: everything repaired, no spills, dirt or litter, the mop put away.</summary>
+        static string FixAll(GameRoot g)
+        {
+            int broken = 0;
+            foreach (var f in g.furniture.items.Values)
+                if (f.s.broken)
+                {
+                    g.power.Repaired(f);
+                    broken++;
+                }
+            int spills = 0;
+            if (g.cleaning != null)
+            {
+                var ids = new List<int>();
+                foreach (var sp in g.cleaning.spills) ids.Add(sp.uid);
+                foreach (int id in ids) g.cleaning.RemoveSpill(id);
+                spills = ids.Count;
+                System.Array.Clear(g.cleaning.dirt, 0, g.cleaning.dirt.Length);
+                typeof(CleaningSystem).GetField("texDirty", BindingFlags.NonPublic | BindingFlags.Instance)?.SetValue(g.cleaning, true);
+            }
+            var litter = new List<int>();
+            foreach (var b in g.boxes.items.Values)
+                if (b.Kind == "litter") litter.Add(b.s.uid);
+            foreach (int id in litter) g.RemoveBox(id);
+            g.state.player.tool = "none";
+            g.state.stats["hasMop"] = 0;
+            Markers.items.Clear();
+            return "fixall: repaired " + broken + ", spills " + spills + ", litter " + litter.Count;
+        }
+
+        /// <summary>Clears the street: the loose product boxes, empty boxes and pallets lying outdoors go back to the
+        /// supplier (product boxes are refunded at cost).</summary>
+        static string TidyBoxes(GameRoot g)
+        {
+            var ids = new List<int>();
+            double refund = 0;
+            foreach (var b in g.boxes.items.Values)
+            {
+                if (b.held || b.go == null || b.s.rackF != 0) continue;
+                string k = b.Kind;
+                if (k != "box" && k != "pallet" && k != "trash") continue;
+                var p = b.WebPos;
+                if (g.store.IsIndoors(p.x, p.z)) continue;
+                if (k == "box" && b.def != null) refund += b.def.cost * b.s.count;
+                ids.Add(b.s.uid);
+            }
+            foreach (int id in ids) g.RemoveBox(id);
+            if (refund > 0) g.eco.Earn(Util.R2(refund), "refund");
+            return "tidyboxes: removed " + ids.Count + ", refund " + N((float)refund);
         }
 
         /// <summary>Fills the empty sales floor of a fully expanded store like a player at the top level would: aisles

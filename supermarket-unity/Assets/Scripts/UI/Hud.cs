@@ -20,6 +20,9 @@ namespace Supermarket
 
     public class Hud : MonoBehaviour
     {
+        /// <summary>For filming the game (the test build's bridge): no HUD at all, or no task card, toasts and markers.</summary>
+        public static bool hideHud, hideTips;
+
         GameRoot g;
         GameInput input;
         float hintTimer = 10;
@@ -136,7 +139,7 @@ namespace Supermarket
         // ------------------------------------------------------------------ drawing
         void OnGUI()
         {
-            if (g == null || g.state == null || Event.current.type != EventType.Repaint) return;
+            if (g == null || g.state == null || Event.current.type != EventType.Repaint || hideHud) return;
             UiKit.Begin(input);
             var st = g.state;
             var safe = UiKit.safe;
@@ -256,7 +259,7 @@ namespace Supermarket
             // the task card: under the OPEN sign while walking; at the register between its screen and the terminal
             actionRects.Clear();
             cardRect = new Rect();
-            if (!modalUi)
+            if (!modalUi && !hideTips)
             {
                 float cardY = openRect.yMax + 8 * s + (g.CanEndDay ? 48 * s : 0);
                 if (AtRegister)
@@ -561,7 +564,7 @@ namespace Supermarket
         /// <summary>Bobbing emoji over places in the world; edge markers become arrows at the screen edge when out of view.</summary>
         void DrawMarkers(Camera cam, Rect safe)
         {
-            if (Markers.items.Count == 0) return;
+            if (Markers.items.Count == 0 || hideTips) return;
             float size = 30 * s, m = 40 * s;
             float bob = (0.5f - 0.5f * Mathf.Cos(Time.unscaledTime * Mathf.PI * 2)) * 10 * s;
             foreach (var mk in Markers.items)
@@ -745,6 +748,7 @@ namespace Supermarket
 
         void DrawToasts(Rect safe, float y)
         {
+            if (hideTips) return;
             // Mike's task card on the left stays readable: the messages go in the free space between the card and
             // the round buttons on the right, or under the card when that space is too narrow (portrait)
             float zoneL = safe.x + 20 * s, zoneR = safe.xMax - 20 * s;
@@ -978,7 +982,9 @@ namespace Supermarket
                         st.sensitivity = st.sensitivity >= 2.4f ? 0.4f : Mathf.Round((st.sensitivity + 0.2f) * 10) / 10;
                         g.ApplySettings();
                     }, true));
-                    items.Add(($"INVERT LOOK UP/DOWN: {OnOff(st.invertY)}", UiKit.Blue, () => { st.invertY = !st.invertY; g.ApplySettings(); }, true));
+                    // said the way it feels: what moving the finger (or the mouse) up does
+                    items.Add(($"{(input.touchMode ? "SWIPE UP" : "MOUSE UP")}: LOOK {(st.invertY ? "DOWN" : "UP")}", UiKit.Blue,
+                        () => { st.invertY = !st.invertY; g.ApplySettings(); }, true));
                     items.Add(($"FIELD OF VIEW: {st.fov:0}", UiKit.Blue, () =>
                     {
                         st.fov = st.fov >= 90 ? 60 : st.fov + 5;
@@ -995,6 +1001,7 @@ namespace Supermarket
                         st.music = st.music >= 0.99f ? 0 : Mathf.Min(1, Mathf.Round((st.music + 0.2f) * 5) / 5);
                         g.ApplySettings();
                     }, true));
+                    items.Add(($"STORE ANNOUNCEMENTS: {OnOff(st.announcements)}", UiKit.Blue, () => { st.announcements = !st.announcements; g.ApplySettings(); }, true));
                     if (Application.isMobilePlatform)
                         items.Add(($"VIBRATION: {OnOff(st.vibration)}", UiKit.Blue, () =>
                         {

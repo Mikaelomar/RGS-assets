@@ -1103,7 +1103,6 @@ namespace Supermarket
                         {
                             bx.s.count -= placed;
                             g.boxes.RefreshContents(bx);
-                            if (UnityEngine.Random.value < 0.3f) GameAudio.Play("pop", sl.slot.centerWeb, 0.3f);
                         }
                         else
                         {
@@ -1287,7 +1286,6 @@ namespace Supermarket
                     else if (a.arrived || t.t > 40)
                     {
                         SetProp(e, PropKind.None);
-                        GameAudio.Play("drop", a.pos, 0.5f);
                         e.task = null;
                     }
                     break;
@@ -1515,7 +1513,6 @@ namespace Supermarket
                         Toasts.Show($"{e.name} repaired the {f.def.name}", ToastKind.Good, 3, "🔧");
                     }
                     else f.s.cond = 100;
-                    if (UnityEngine.Random.value < 0.5f) GameAudio.Play("repair", Interaction.FurnBounds(f).center, 0.5f);
                 }
                 Pose(a, null);
                 e.task = null;
@@ -1532,12 +1529,29 @@ namespace Supermarket
             Wander(e, dt, new Vector2(-11, -15));
         }
 
-        /// <summary>The store manager orders products that are running out (every 45 s while on duty).</summary>
+        /// <summary>Loose boxes of products still waiting to be unpacked (at the delivery spot, on the floor, carried);
+        /// boxes kept on the storage racks do not count.</summary>
+        int WaitingBoxes()
+        {
+            int n = 0;
+            foreach (var b in g.boxes.items.Values)
+                if (b.Kind == "box" && b.s.count > 0 && b.s.rackF == 0) n++;
+            return n;
+        }
+
+        // the manager orders at most a truckload at a time, and nothing while this many boxes still wait to be
+        // unpacked: in a big store the team could not keep up and the boxes piled up on the street
+        const int AUTO_ORDER_BOXES = 12, AUTO_ORDER_WAITING = 30;
+
+        /// <summary>The store manager orders products that are running out (every 45 s while on duty), the emptiest
+        /// first.</summary>
         void AutoOrder(float dt)
         {
             if ((autoOrderT -= dt) > 0) return;
             autoOrderT = 45;
-            var lines = new List<OrderLine>();
+            int waiting = WaitingBoxes();
+            if (waiting >= AUTO_ORDER_WAITING) return;
+            var want = new List<(OrderLine line, float fill)>();
             var seen = new HashSet<string>();
             foreach (var r in g.shelves.All)
             {
@@ -1548,8 +1562,20 @@ namespace Supermarket
                 bool pending = false;
                 foreach (var o in S.orders) foreach (var l in o.lines) if (l.pid == st.pid) pending = true;
                 int slots = g.shelves.AssignedSlots(st.pid).Count;
-                if (!pending && shelf + boxes < Mathf.Max(p.perBox, slots * 8))
-                    lines.Add(new OrderLine { pid = st.pid, qty = Mathf.Max(1, Mathf.Min(4, Mathf.CeilToInt(slots / 2f))) });
+                int need = Mathf.Max(p.perBox, slots * 8);
+                if (!pending && shelf + boxes < need)
+                    want.Add((new OrderLine { pid = st.pid, qty = Mathf.Max(1, Mathf.Min(4, Mathf.CeilToInt(slots / 2f))) }, (shelf + boxes) / (float)need));
+            }
+            want.Sort((a, b) => a.fill.CompareTo(b.fill));
+            var lines = new List<OrderLine>();
+            int room = Mathf.Min(AUTO_ORDER_BOXES, AUTO_ORDER_WAITING - waiting);
+            foreach (var w in want)
+            {
+                if (room <= 0) break;
+                var line = w.line;
+                line.qty = Mathf.Min(line.qty, room);
+                room -= line.qty;
+                lines.Add(line);
             }
             if (lines.Count == 0) return;
             double total = 0;

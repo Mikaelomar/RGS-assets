@@ -1,11 +1,14 @@
-// Sound effects, ambience and the store music (a port of core/Audio.ts).
+// Sound effects, the store announcements and the store music (a port of core/Audio.ts).
+// A quiet store, like a real one: very soft background music, now and then the store's own announcement (a chime
+// and a recorded voice, see Announcer; the music dips under it), and the sounds of what the player does (the
+// scanner beep, the till, the mop...). There is no background noise: no wind-like street, crowd, car, rain, fridge
+// or bird sounds, no footsteps and no sounds from the customers or the staff working.
 // The effects are synthesized: rendered once into AudioClips from the web game's recipes (tones with exponential
 // envelopes and pitch glides, filtered noise bursts) and played on a pool of 2D sources with the web version's
-// distance fade and stereo pan. There is no background noise: no wind-like street, crowd, car, rain or fridge
-// sounds and no footsteps, only the store music, the sounds of what the player does and a few quiet events. The
-// one live loop is the forklift's soft electric motor (pure tones, generated on the audio thread). The store music
-// is two recorded pieces (Resources/Music, made by Tools/Audio/make_store_music.py) played one after the other
-// from the store's ceiling speakers: outside the store it is softer and muffled by the walls.
+// distance fade and stereo pan. The one live loop is the forklift's soft electric motor (pure tones, generated on
+// the audio thread). The store music is two recorded pieces (Resources/Music, made by
+// Tools/Audio/make_store_music.py) played one after the other from the store's ceiling speakers; the announcements
+// are recorded clips (Resources/Announcements). Outside the store both are softer and muffled by the walls.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -30,13 +33,22 @@ namespace Supermarket
 
         // the store music
         static readonly string[] Tracks = { "aisle_bossa", "sunny_checkout" };
-        const float MUSIC_LEVEL = 1.2f; // (the source volume is capped at 1 at the loudest setting)
+        // very soft, in the background like in a real store (about -36 dBFS at the default setting)
+        const float MUSIC_LEVEL = 0.45f;
         static bool musicOn;
         AudioSource music;
         AudioLowPassFilter musicLp;
         AudioClip[] tracks = new AudioClip[0];
         int track;
         float musicFade, musicGap = 0.5f, musicStarted = -10, place = 1, placeNow = 1;
+
+        // the store's announcements: the chime, then a recorded voice; the music dips under it
+        const float ANNOUNCE_LEVEL = 0.9f;
+        AudioSource voice;
+        AudioLowPassFilter voiceLp;
+        readonly Dictionary<string, AudioClip> voiceClips = new Dictionary<string, AudioClip>();
+        AudioClip voiceNext;
+        float voiceAt, duckNow = 1;
 
         /// <summary>Where the player hears from (web x, z).</summary>
         public static Vector2 Listener => new Vector2(lx, lz);
@@ -66,7 +78,7 @@ namespace Supermarket
             uint seed = 0x9e3779b9u;
             foreach (var name in Names)
             {
-                int variants = name == "coins" || name == "repair" ? 3 : name == "bird" ? 6 : 1;
+                int variants = name == "coins" || name == "repair" ? 3 : 1;
                 var list = new AudioClip[variants];
                 for (int v = 0; v < variants; v++) list[v] = Render(name, ref seed);
                 clips[name] = list;
@@ -105,18 +117,34 @@ namespace Supermarket
             }
             tracks = found.ToArray();
             track = tracks.Length > 0 ? rng.Next(tracks.Length) : 0;
+            // the announcements: their own source, muffled outside like the music
+            var vg = new GameObject("Announcements");
+            vg.transform.SetParent(transform, false);
+            voice = vg.AddComponent<AudioSource>();
+            voice.playOnAwake = false;
+            voice.loop = false;
+            voice.spatialBlend = 0;
+            voice.dopplerLevel = 0;
+            voice.priority = 1;
+            voiceLp = vg.AddComponent<AudioLowPassFilter>();
+            voiceLp.cutoffFrequency = 22000;
+            voiceLp.lowpassResonanceQ = 0.8f;
         }
 
-        /// <summary>The playlist: one piece after the other with a short pause, faded in and out, softer outside.</summary>
+        /// <summary>The playlist: one piece after the other with a short pause, faded in and out, softer outside and
+        /// under the announcements.</summary>
         void Update()
         {
-            if (music == null || tracks.Length == 0 || AudioListener.pause) return;
+            if (AudioListener.pause) return;
             float dt = Time.unscaledDeltaTime;
+            placeNow = Mathf.MoveTowards(placeNow, place, dt * 1.5f);
+            float muffle = Mathf.Lerp(1200, 22000, Mathf.InverseLerp(0.35f, 1, placeNow));
+            UpdateVoice(dt, muffle);
+            if (music == null || tracks.Length == 0) return;
             bool want = musicOn && MusicVolume > 0.001f;
             musicFade = Mathf.MoveTowards(musicFade, want ? 1 : 0, dt / 1.2f);
-            placeNow = Mathf.MoveTowards(placeNow, place, dt * 1.5f);
-            music.volume = MusicVolume * MUSIC_LEVEL * musicFade * placeNow;
-            musicLp.cutoffFrequency = Mathf.Lerp(1200, 22000, Mathf.InverseLerp(0.35f, 1, placeNow));
+            music.volume = MusicVolume * MUSIC_LEVEL * musicFade * placeNow * duckNow;
+            musicLp.cutoffFrequency = muffle;
             if (!want)
             {
                 if (musicFade <= 0 && music.isPlaying) music.Stop();
@@ -129,6 +157,22 @@ namespace Supermarket
             music.Play();
             musicStarted = Time.unscaledTime;
             musicGap = 2.5f;
+        }
+
+        void UpdateVoice(float dt, float muffle)
+        {
+            if (voice == null) return;
+            if (voiceNext != null && Time.unscaledTime >= voiceAt)
+            {
+                voice.clip = voiceNext;
+                voiceNext = null;
+                voice.Play();
+            }
+            bool on = voiceNext != null || voice.isPlaying;
+            // the music dips quickly under the voice and comes back slowly after it
+            duckNow = Mathf.MoveTowards(duckNow, on ? 0.3f : 1, dt * (on ? 2f : 0.6f));
+            voice.volume = Mathf.Clamp01(SfxVolume * ANNOUNCE_LEVEL * Mathf.Lerp(0.4f, 1, Mathf.InverseLerp(0.35f, 1, placeNow)));
+            voiceLp.cutoffFrequency = muffle;
         }
 
         void OnDestroy()
@@ -171,8 +215,38 @@ namespace Supermarket
                 if (I == null || I.music == null) return "none";
                 var m = I.music;
                 return (m.clip != null ? m.clip.name : "-") + (m.isPlaying ? " playing " : " stopped ") + m.time.ToString("0.0")
-                    + "s vol " + m.volume.ToString("0.00") + " lp " + Mathf.RoundToInt(I.musicLp.cutoffFrequency) + " of " + I.tracks.Length;
+                    + "s vol " + m.volume.ToString("0.00") + " lp " + Mathf.RoundToInt(I.musicLp.cutoffFrequency) + " of " + I.tracks.Length
+                    + " duck " + I.duckNow.ToString("0.00") + " ann " + (I.voice != null && I.voice.isPlaying && I.voice.clip != null
+                        ? I.voice.clip.name + " vol " + I.voice.volume.ToString("0.00") : I.voiceNext != null ? "chime" : "-");
             }
+        }
+
+        /// <summary>Starts a store announcement: the chime, then the voice clip Resources/Announcements/id. False if one
+        /// is already on, the effects are muted or there is no such clip.</summary>
+        public static bool Announce(string id)
+        {
+            if (I == null || I.voice == null || SfxVolume <= 0 || Announcing) return false;
+            if (!I.voiceClips.TryGetValue(id, out var clip))
+            {
+                clip = Resources.Load<AudioClip>("Announcements/" + id);
+                I.voiceClips[id] = clip;
+            }
+            if (clip == null) return false;
+            Play("pa", null, 0.8f);
+            I.voiceNext = clip;
+            I.voiceAt = Time.unscaledTime + 1.45f;
+            return true;
+        }
+
+        /// <summary>An announcement is on (its chime or its voice).</summary>
+        public static bool Announcing => I != null && I.voice != null && (I.voiceNext != null || I.voice.isPlaying);
+
+        /// <summary>Stops the announcement (the setting was turned off).</summary>
+        public static void StopAnnouncement()
+        {
+            if (I == null || I.voice == null) return;
+            I.voiceNext = null;
+            I.voice.Stop();
         }
 
         /// <summary>How the music is heard: 1 in the store under the speakers, lower (and muffled) outside.</summary>
@@ -229,7 +303,7 @@ namespace Supermarket
         {
             "beep", "click", "tab", "key", "pop", "pickup", "thud", "drop", "chaching", "drawer", "coins", "cash", "approved", "error",
             "chime", "door", "notify", "warn", "success", "levelup", "trash", "mop", "spray", "horn", "reverse", "repair",
-            "buzz", "alarm", "unlock", "coffee", "flush", "scrubber", "bird",
+            "buzz", "alarm", "unlock", "coffee", "flush", "scrubber", "pa",
         };
 
         static AudioClip Render(string name, ref uint seed)
@@ -354,17 +428,14 @@ namespace Supermarket
                     break;
                 case "flush": r.Noise(0, 1.6f, 0.25f, LP, 1800, 0.6f, 300); break;
                 case "scrubber": r.Noise(0, 0.5f, 0.12f, LP, 300, 0.7f); break;
-                case "bird":
+                case "pa":
                 {
-                    // a small songbird: a few quick whistled chirps
-                    int chirps = 2 + (int)(r.Rand01() * 4);
-                    float t = 0, f0 = 3000 + r.Rand01() * 1800;
-                    for (int i = 0; i < chirps; i++)
+                    // the store's announcement chime: three soft bell notes going up (C, E, G)
+                    float[] f = { 523.25f, 659.25f, 783.99f };
+                    for (int i = 0; i < f.Length; i++)
                     {
-                        float d = 0.05f + r.Rand01() * 0.07f;
-                        bool up = r.Rand01() < 0.5f;
-                        r.Tone(Sine, up ? f0 * 0.8f : f0 * 1.25f, t, d, 0.08f, 0.008f, up ? f0 * 1.3f : f0 * 0.85f);
-                        t += d + 0.04f + r.Rand01() * 0.08f;
+                        r.Tone(Sine, f[i], i * 0.36f, 1.25f, 0.11f, 0.012f);
+                        r.Tone(Sine, f[i] * 2, i * 0.36f, 0.6f, 0.025f, 0.012f);
                     }
                     break;
                 }

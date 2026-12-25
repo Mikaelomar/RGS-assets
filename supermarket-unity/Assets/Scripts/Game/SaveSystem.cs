@@ -16,6 +16,10 @@ namespace Supermarket
 
     public class Settings
     {
+        /// <summary>The settings format. 2: the up/down look direction starts again from the normal "swipe up looks up"
+        /// (on test phones it had been left inverted, which felt upside down).</summary>
+        const int Version = 2;
+
         public float sensitivity = 1;
         public bool invertY;
         public float sfx = 0.8f, music = 0.35f;
@@ -25,17 +29,25 @@ namespace Supermarket
         public string quality = "auto";
         /// <summary>Seasonal events by the calendar (Christmas).</summary>
         public bool seasonal = true;
+        /// <summary>The store's own announcements over the ceiling speakers.</summary>
+        public bool announcements = true;
 
-        public JNode ToJson() => JNode.Obj().Set("sensitivity", JNode.Of(sensitivity)).Set("invertY", JNode.Of(invertY))
+        public JNode ToJson() => JNode.Obj().Set("v", JNode.Of(Version)).Set("sensitivity", JNode.Of(sensitivity)).Set("invertY", JNode.Of(invertY))
             .Set("sfx", JNode.Of(sfx)).Set("music", JNode.Of(music)).Set("vibration", JNode.Of(vibration)).Set("showFps", JNode.Of(showFps))
-            .Set("headBob", JNode.Of(headBob)).Set("fov", JNode.Of(fov)).Set("quality", JNode.Of(quality)).Set("seasonal", JNode.Of(seasonal));
+            .Set("headBob", JNode.Of(headBob)).Set("fov", JNode.Of(fov)).Set("quality", JNode.Of(quality)).Set("seasonal", JNode.Of(seasonal))
+            .Set("announcements", JNode.Of(announcements));
 
-        public static Settings FromJson(JNode j) => new Settings
+        public static Settings FromJson(JNode j)
         {
-            sensitivity = j["sensitivity"].F(1), invertY = j["invertY"].B(), sfx = j["sfx"].F(0.8f), music = j["music"].F(0.35f),
-            vibration = j["vibration"].B(true), showFps = j["showFps"].B(), headBob = j["headBob"].B(true), fov = j["fov"].F(70),
-            quality = j["quality"].S("auto"), seasonal = j["seasonal"].B(true),
-        };
+            var s = new Settings
+            {
+                sensitivity = j["sensitivity"].F(1), invertY = j["invertY"].B(), sfx = j["sfx"].F(0.8f), music = j["music"].F(0.35f),
+                vibration = j["vibration"].B(true), showFps = j["showFps"].B(), headBob = j["headBob"].B(true), fov = j["fov"].F(70),
+                quality = j["quality"].S("auto"), seasonal = j["seasonal"].B(true), announcements = j["announcements"].B(true),
+            };
+            if (j["v"].I() < 2) s.invertY = false;
+            return s;
+        }
     }
 
     public static class SaveSystem
